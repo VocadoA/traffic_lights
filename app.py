@@ -56,84 +56,144 @@ st.markdown(
 .signal-grid-5 {
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 0.75rem;
+    gap: 0.65rem;
     width: 100%;
 }
 .signal-grid-3 {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0.75rem;
+    gap: 0.65rem;
     width: 100%;
+}
+.oil-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.7rem;
+    width: 100%;
+    margin-bottom: 1rem;
+}
+.oil-card {
+    background-color: #1E293B;
+    color: #F8FAFC;
+    border: 1px solid #334155;
+    border-left: 4px solid #38BDF8;
+    border-radius: 12px;
+    padding: 0.7rem 1rem;
+    box-sizing: border-box;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+.oil-left {
+    display: flex;
+    flex-direction: column;
+    gap: 0.12rem;
+    min-width: 0;
+}
+.oil-name {
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: #F8FAFC;
+}
+.oil-meta {
+    font-size: 0.72rem;
+    color: #94A3B8;
+}
+.oil-right {
+    text-align: right;
+    flex-shrink: 0;
+}
+.oil-price {
+    font-size: 1.2rem;
+    font-weight: 800;
+    color: #FFFFFF;
+    line-height: 1.2;
+}
+.oil-delta {
+    font-size: 0.75rem;
+    font-weight: 600;
+    margin-top: 0.1rem;
 }
 .signal-card {
     background-color: #1E293B;
     color: #F8FAFC;
     border: 1px solid #334155;
-    border-top: 5px solid var(--accent-color);
-    border-radius: 14px;
-    padding: 1rem 0.9rem 0.95rem 0.9rem;
+    border-top: 4px solid var(--accent-color);
+    border-radius: 12px;
+    padding: 0.76rem 0.66rem 0.72rem 0.66rem;
     text-align: center;
     box-sizing: border-box;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    gap: 0.45rem;
+    gap: 0.34rem;
     min-width: 0;
 }
 .card-title {
-    font-size: 0.94rem;
+    font-size: 0.83rem;
     font-weight: 700;
     color: #F8FAFC;
-    line-height: 1.3;
+    line-height: 1.28;
+    word-break: keep-all;
 }
 .card-ticker {
-    font-size: 0.76rem;
+    font-size: 0.68rem;
     color: #94A3B8;
     font-family: monospace;
-    margin-top: 0.1rem;
+    margin-top: 0.08rem;
 }
 .traffic-light-wrap {
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    margin: 0.3rem 0;
-    gap: 0.38rem;
+    margin: 0.18rem 0;
+    gap: 0.28rem;
 }
 .traffic-bulb {
-    width: 46px;
-    height: 46px;
+    width: 34px;
+    height: 34px;
     border-radius: 50%;
     background: var(--accent-color);
-    box-shadow: 0 0 16px var(--glow-color), inset 0 -4px 8px rgba(0, 0, 0, 0.3), inset 0 4px 8px rgba(255, 255, 255, 0.35);
-    border: 3px solid rgba(255, 255, 255, 0.2);
+    box-shadow: 0 0 12px var(--glow-color), inset 0 -3px 6px rgba(0, 0, 0, 0.3), inset 0 3px 6px rgba(255, 255, 255, 0.35);
+    border: 2.5px solid rgba(255, 255, 255, 0.2);
+    flex-shrink: 0;
 }
 .status-badge {
-    font-size: 1.18rem;
+    font-size: 0.9rem;
     font-weight: 800;
     color: var(--accent-color);
     letter-spacing: -0.02em;
+    line-height: 1.25;
+    white-space: nowrap;
 }
 .metric-value {
-    font-size: 1.55rem;
+    font-size: clamp(1rem, 1.3vw, 1.2rem);
     font-weight: 800;
     color: #FFFFFF;
     letter-spacing: -0.02em;
     line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 .metric-delta {
-    font-size: 0.83rem;
+    font-size: 0.72rem;
     font-weight: 600;
-    margin-top: 0.12rem;
+    margin-top: 0.1rem;
+    line-height: 1.25;
+    word-break: keep-all;
 }
 .metric-sub {
-    font-size: 0.77rem;
+    font-size: 0.69rem;
     color: #CBD5E1;
     border-top: 1px solid #334155;
-    padding-top: 0.5rem;
-    margin-top: 0.3rem;
-    line-height: 1.45;
+    padding-top: 0.4rem;
+    margin-top: 0.24rem;
+    line-height: 1.38;
     word-break: keep-all;
 }
 .metric-sub b {
@@ -141,12 +201,12 @@ st.markdown(
 }
 .rsi-tag {
     display: inline-block;
-    margin-top: 0.35rem;
-    padding: 0.12rem 0.5rem;
+    margin-top: 0.26rem;
+    padding: 0.1rem 0.42rem;
     border-radius: 999px;
     background-color: rgba(148, 163, 184, 0.14);
     border: 1px solid #475569;
-    font-size: 0.74rem;
+    font-size: 0.66rem;
     font-weight: 700;
     color: #E2E8F0;
 }
@@ -233,7 +293,7 @@ st.markdown(
     line-height: 1.4;
     word-break: keep-all;
 }
-@media (max-width: 1100px) {
+@media (max-width: 1200px) {
     .signal-grid-5 {
         grid-template-columns: repeat(3, minmax(0, 1fr));
     }
@@ -241,6 +301,7 @@ st.markdown(
 @media (max-width: 768px) {
     .signal-grid-5,
     .signal-grid-3,
+    .oil-grid,
     .stage-grid {
         grid-template-columns: 1fr;
     }
@@ -317,9 +378,33 @@ class IndicatorResult:
     error_message: Optional[str] = None
 
 
+SOXX_BOX_LOW = 140.0
+SOXX_BOX_HIGH = 146.0
+SOXX_AVG_VOLUME = 47_490_000
+
+
+@dataclass
+class OilQuote:
+    key: str
+    title: str
+    ticker_used: str
+    price_str: str
+    delta_str: str
+    delta_color: str
+    as_of_date: str
+    error_message: Optional[str] = None
+
+
 # -----------------------------------------------------------------------------
 # 데이터 수집 및 보조 지표 계산 함수
 # -----------------------------------------------------------------------------
+def _format_kr_volume(volume: float) -> str:
+    """거래량을 한국어 단위(만 주)로 보기 쉽게 포맷합니다."""
+    if abs(volume) >= 10_000:
+        return f"{volume / 10_000:,.0f}만 주"
+    return f"{volume:,.0f}주"
+
+
 def _download_history(tickers: list[str], period: str = "3y") -> tuple[str, pd.DataFrame]:
     """후보 티커 목록에서 최근 3년 일봉 데이터를 순차 시도해 가져옵니다."""
     last_error: Optional[Exception] = None
@@ -329,7 +414,10 @@ def _download_history(tickers: list[str], period: str = "3y") -> tuple[str, pd.D
             if df is not None and not df.empty and "Close" in df.columns:
                 if isinstance(df.columns, pd.MultiIndex):
                     df.columns = df.columns.get_level_values(0)
-                df = df[["Close"]].dropna().copy()
+                keep_cols = ["Close"]
+                if "Volume" in df.columns:
+                    keep_cols.append("Volume")
+                df = df[keep_cols].dropna(subset=["Close"]).copy()
                 if not df.empty:
                     if getattr(df.index, "tz", None) is not None:
                         df.index = df.index.tz_localize(None)
@@ -406,8 +494,8 @@ def _daily_change(df: pd.DataFrame) -> tuple[float, float, float, str, str, str]
 
 
 @st.cache_data(ttl=1800, show_spinner=False)
-def _fetch_raw_indicators() -> tuple[list[dict], str]:
-    """기존 5개 + 신규 3개 핵심 지표의 최근 3년 일봉 데이터를 수집하고 판정합니다."""
+def _fetch_raw_indicators() -> tuple[list[dict], list[dict], dict[str, dict], str]:
+    """신호등 10개 지표, 국제 유가(WTI/브렌트유), S&P 500 차트용 최근 3년 일봉 데이터를 수집합니다."""
     downloaded: dict[str, tuple[str, pd.DataFrame]] = {}
     download_errors: dict[str, Exception] = {}
 
@@ -465,7 +553,7 @@ def _fetch_raw_indicators() -> tuple[list[dict], str]:
         latest, diff, pct, delta_color, sign, as_of = _daily_change(df)
         if latest <= 4.7:
             signal, status_text = "green", "안전"
-        elif latest < 5.0:
+        elif latest <= 5.0:
             signal, status_text = "yellow", "안정"
         else:
             signal, status_text = "red", "경고"
@@ -480,7 +568,7 @@ def _fetch_raw_indicators() -> tuple[list[dict], str]:
                 "value_str": f"{latest:.2f}%",
                 "delta_str": f"{sign}{diff:.2f}%p ({sign}{pct:.2f}%)",
                 "delta_color": delta_color,
-                "detail_html": f"≤4.7% 초록 · &lt;5.0% 노랑 · ≥5.0% 빨강<br>기준일: {as_of}",
+                "detail_html": f"≤4.7% 초록 · ≤5.0% 노랑 · &gt;5.0% 빨강<br>기준일: {as_of}",
                 "as_of_date": as_of,
                 "latest_close": latest,
                 "ma20": None,
@@ -731,14 +819,171 @@ def _fetch_raw_indicators() -> tuple[list[dict], str]:
     except Exception as exc:  # noqa: BLE001
         records.append(_make_error_record("soxx_qqq", "extra", "반도체 상대강도", "SOXX / QQQ", exc))
 
+    # 9) [신규] SOXX 박스권 돌파 여부 ($140 ~ $146)
+    try:
+        symbol, soxx_df = get_series("soxx_etf", ["SOXX"])
+        latest, diff, pct, delta_color, sign, as_of = _daily_change(soxx_df)
+        if latest >= SOXX_BOX_HIGH:
+            signal, status_text = "green", "상단 돌파"
+        elif latest >= SOXX_BOX_LOW:
+            signal, status_text = "yellow", "박스권 내"
+        else:
+            signal, status_text = "red", "하단 이탈"
+        records.append(
+            {
+                "key": "soxx_box",
+                "group": "extra",
+                "title": "SOXX 박스권",
+                "ticker_used": f"{symbol} ($140~$146)",
+                "signal": signal,
+                "status_text": status_text,
+                "value_str": f"${latest:,.2f}",
+                "delta_str": f"{sign}{diff:,.2f} ({sign}{pct:.2f}%)",
+                "delta_color": delta_color,
+                "detail_html": (
+                    f"박스권: <b>${SOXX_BOX_LOW:.0f} ~ ${SOXX_BOX_HIGH:.0f}</b><br>"
+                    f"≥$146 초록 · 사이 노랑 · &lt;$140 빨강 | {as_of}"
+                ),
+                "as_of_date": as_of,
+                "latest_close": latest,
+                "ma20": None,
+                "ma50": None,
+                "ma200": None,
+                "rsi14": None,
+                "df": soxx_df,
+                "error_message": None,
+            }
+        )
+    except Exception as exc:  # noqa: BLE001
+        records.append(_make_error_record("soxx_box", "extra", "SOXX 박스권", "SOXX ($140~$146)", exc))
+
+    # 10) [신규] SOXX 거래량 확인 (기준 평균: 4,749만 주)
+    try:
+        symbol, soxx_df = get_series("soxx_etf", ["SOXX"])
+        if "Volume" not in soxx_df.columns:
+            raise ValueError("SOXX 거래량 컬럼을 불러오지 못했습니다.")
+        vol_series = soxx_df["Volume"].dropna()
+        if vol_series.empty:
+            raise ValueError("SOXX 거래량 데이터가 비어 있습니다.")
+        latest_vol = float(vol_series.iloc[-1])
+        vol_as_of = vol_series.index[-1].strftime("%Y-%m-%d")
+        vol_diff = latest_vol - SOXX_AVG_VOLUME
+        vol_ratio_pct = (latest_vol / SOXX_AVG_VOLUME) * 100.0
+        diff_sign = "+" if vol_diff >= 0 else "-"
+        if latest_vol >= SOXX_AVG_VOLUME:
+            signal, status_text = "green", "평균 이상"
+            vol_delta_color = "#4ADE80"
+        else:
+            signal, status_text = "red", "평균 미달"
+            vol_delta_color = "#F87171"
+        records.append(
+            {
+                "key": "soxx_vol",
+                "group": "extra",
+                "title": "SOXX 거래량",
+                "ticker_used": f"{symbol} Volume",
+                "signal": signal,
+                "status_text": status_text,
+                "value_str": _format_kr_volume(latest_vol),
+                "delta_str": f"평균 대비 {vol_ratio_pct:.1f}% ({diff_sign}{abs(vol_diff) / 10_000:,.0f}만)",
+                "delta_color": vol_delta_color,
+                "detail_html": (
+                    f"평균 기준: <b>{_format_kr_volume(SOXX_AVG_VOLUME)}</b><br>"
+                    f"이상 초록 · 미달 빨강 | {vol_as_of}"
+                ),
+                "as_of_date": vol_as_of,
+                "latest_close": latest_vol,
+                "ma20": None,
+                "ma50": None,
+                "ma200": None,
+                "rsi14": None,
+                "df": soxx_df,
+                "error_message": None,
+            }
+        )
+    except Exception as exc:  # noqa: BLE001
+        records.append(_make_error_record("soxx_vol", "extra", "SOXX 거래량", "SOXX Volume", exc))
+
+    # 국제 유가 현황 (WTI 원유, 브렌트유)
+    oil_specs = [
+        ("wti", "🛢️ WTI 원유 선물", ["CL=F"]),
+        ("brent", "🛢️ 브렌트유 선물", ["BZ=F"]),
+    ]
+    oil_records: list[dict] = []
+    for key, title, tickers in oil_specs:
+        try:
+            symbol, df = get_series(key, tickers)
+            latest, diff, pct, delta_color, sign, as_of = _daily_change(df)
+            oil_records.append(
+                {
+                    "key": key,
+                    "title": title,
+                    "ticker_used": symbol,
+                    "price_str": f"${latest:,.2f}",
+                    "delta_str": f"{sign}{diff:,.2f} ({sign}{pct:.2f}%)",
+                    "delta_color": delta_color,
+                    "as_of_date": as_of,
+                    "error_message": None,
+                }
+            )
+        except Exception as exc:  # noqa: BLE001
+            oil_records.append(
+                {
+                    "key": key,
+                    "title": title,
+                    "ticker_used": tickers[0],
+                    "price_str": "-",
+                    "delta_str": "수신 실패",
+                    "delta_color": "#94A3B8",
+                    "as_of_date": "-",
+                    "error_message": str(exc),
+                }
+            )
+
+    # 하단 차트용 S&P 500 데이터 (^GSPC, 실패 시 SPY)
+    extra_charts: dict[str, dict] = {}
+    try:
+        symbol, raw_df = get_series("sp500", ["^GSPC", "SPY"])
+        df = raw_df.copy()
+        df["MA20"] = df["Close"].rolling(window=20).mean()
+        df["MA50"] = df["Close"].rolling(window=50).mean()
+        df["MA200"] = df["Close"].rolling(window=200).mean()
+        latest, diff, pct, delta_color, sign, as_of = _daily_change(df)
+        prefix = "$" if symbol == "SPY" else ""
+        extra_charts["sp500"] = {
+            "key": "sp500",
+            "group": "chart",
+            "title": "S&P 500 지수",
+            "ticker_used": symbol,
+            "signal": "green",
+            "status_text": "",
+            "value_str": f"{prefix}{latest:,.2f}",
+            "delta_str": f"{sign}{diff:,.2f} ({sign}{pct:.2f}%)",
+            "delta_color": delta_color,
+            "detail_html": "",
+            "as_of_date": as_of,
+            "latest_close": latest,
+            "ma20": float(df["MA20"].iloc[-1]) if not pd.isna(df["MA20"].iloc[-1]) else None,
+            "ma50": float(df["MA50"].iloc[-1]) if not pd.isna(df["MA50"].iloc[-1]) else None,
+            "ma200": float(df["MA200"].iloc[-1]) if not pd.isna(df["MA200"].iloc[-1]) else None,
+            "rsi14": None,
+            "df": df,
+            "error_message": None,
+        }
+    except Exception as exc:  # noqa: BLE001
+        extra_charts["sp500"] = _make_error_record("sp500", "chart", "S&P 500 지수", "^GSPC", exc)
+
     updated_at = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-    return records, updated_at
+    return records, oil_records, extra_charts, updated_at
 
 
-def load_all_indicators() -> tuple[list[IndicatorResult], str]:
-    """캐시된 원시 데이터를 IndicatorResult 객체 목록으로 변환합니다."""
-    records, updated_at = _fetch_raw_indicators()
-    return [IndicatorResult(**record) for record in records], updated_at
+def load_all_indicators() -> tuple[list[IndicatorResult], list[OilQuote], dict[str, IndicatorResult], str]:
+    """캐시된 원시 데이터를 IndicatorResult / OilQuote 객체로 변환합니다."""
+    records, oil_records, extra_charts, updated_at = _fetch_raw_indicators()
+    indicators = [IndicatorResult(**record) for record in records]
+    oils = [OilQuote(**item) for item in oil_records]
+    charts = {k: IndicatorResult(**v) for k, v in extra_charts.items()}
+    return indicators, oils, charts, updated_at
 
 
 # -----------------------------------------------------------------------------
@@ -768,8 +1013,33 @@ def _build_signal_card_html(item: IndicatorResult) -> str:
 
 def render_signal_grid(items: list[IndicatorResult], grid_class: str) -> None:
     """지표 카드 목록을 지정된 반응형 그리드로 렌더링합니다."""
-    cards_html = "".join(_build_signal_card_html(item) for item in items)
+    cards_html = "".join(_build_signal_card_html(item) for item in items).replace("$", "&#36;")
     st.markdown(f'<div class="{grid_class}">{cards_html}</div>', unsafe_allow_html=True)
+
+
+def render_oil_bar(oils: list[OilQuote]) -> None:
+    """WTI 원유 및 브렌트유 현재가 카드를 렌더링합니다."""
+    cards_html = ""
+    for item in oils:
+        meta_txt = (
+            f"{item.ticker_used} · 기준일: {item.as_of_date} (USD / 배럴)"
+            if not item.error_message
+            else f"{item.ticker_used} · 오류: {item.error_message}"
+        )
+        cards_html += (
+            '<div class="oil-card">'
+            '<div class="oil-left">'
+            f'<div class="oil-name">{item.title}</div>'
+            f'<div class="oil-meta">{meta_txt}</div>'
+            "</div>"
+            '<div class="oil-right">'
+            f'<div class="oil-price">{item.price_str}</div>'
+            f'<div class="oil-delta" style="color: {item.delta_color};">{item.delta_str}</div>'
+            "</div>"
+            "</div>"
+        )
+    cards_html = cards_html.replace("$", "&#36;")
+    st.markdown(f'<div class="oil-grid">{cards_html}</div>', unsafe_allow_html=True)
 
 
 def _build_stage_box_html(
@@ -905,7 +1175,7 @@ def render_split_buy_section(indicator_map: dict[str, IndicatorResult]) -> None:
 
 def render_ma_chart(item: IndicatorResult, months: Optional[int], close_color: str) -> None:
     """종가와 20일·50일·200일 이동평균선이 함께 표시되는 인터랙티브 라인 차트를 렌더링합니다."""
-    st.subheader(f"{item.title} ({item.ticker_used})")
+    st.markdown(f"#### {item.title} (`{item.ticker_used}`)")
 
     required_cols = {"Close", "MA20", "MA50", "MA200"}
     if item.df is None or not required_cols.issubset(item.df.columns):
@@ -980,16 +1250,16 @@ def main() -> None:
             st.rerun()
 
     with st.spinner("최근 3년 미국 증시 데이터를 불러오는 중입니다..."):
-        indicators, updated_at = load_all_indicators()
+        indicators, oils, extra_charts, updated_at = load_all_indicators()
 
-    # 종합 신호 요약 바 (전체 8개 지표 기준)
+    # 종합 신호 요약 바 (전체 신호등 기준)
     green_cnt = sum(1 for x in indicators if x.signal == "green")
     yellow_cnt = sum(1 for x in indicators if x.signal == "yellow")
     red_cnt = sum(1 for x in indicators if x.signal == "red")
 
     summary_html = (
         '<div class="summary-bar">'
-        "<strong>📊 전체 신호등 요약 (8개)</strong>"
+        f"<strong>📊 전체 신호등 요약 ({len(indicators)}개)</strong>"
         f'<span class="summary-pill" style="background:{SIGNAL_STYLES["green"]["pill_bg"]}; color:{SIGNAL_STYLES["green"]["accent"]};">'
         f"🟢 초록불 {green_cnt}개</span>"
         f'<span class="summary-pill" style="background:{SIGNAL_STYLES["yellow"]["pill_bg"]}; color:{SIGNAL_STYLES["yellow"]["accent"]};">'
@@ -1001,21 +1271,25 @@ def main() -> None:
     )
     st.markdown(summary_html, unsafe_allow_html=True)
 
+    # 국제 유가 현황 (WTI 원유 · 브렌트유)
+    st.markdown('<div class="section-label">🛢️ 국제 유가 현황 (WTI · 브렌트유)</div>', unsafe_allow_html=True)
+    render_oil_bar(oils)
+
     # 1줄: 기존 핵심 신호등 5개 (^VIX, ^TNX, QQQ, ^SOX, XLP)
     core_items = [x for x in indicators if x.group == "core"]
     extra_items = [x for x in indicators if x.group == "extra"]
 
-    st.markdown('<div class="section-label">📌 핵심 시장 지표 (5)</div>', unsafe_allow_html=True)
+    st.markdown(f'<div class="section-label">📌 핵심 시장 지표 ({len(core_items)})</div>', unsafe_allow_html=True)
     render_signal_grid(core_items, "signal-grid-5")
 
     st.divider()
 
-    # 2줄: 추세 전환 분할 매매용 신규 신호등 3개 (HYG/IEF, DX-Y.NYB, SOXX/QQQ)
+    # 2줄: 추세 전환 & 유동성 보조 필터 + SOXX 박스권/거래량 신호등 5개
     st.markdown(
-        '<div class="section-label">🧭 추세 전환 & 유동성 보조 필터 (3)</div>',
+        f'<div class="section-label">🧭 추세 전환 & 유동성 · SOXX 필터 ({len(extra_items)})</div>',
         unsafe_allow_html=True,
     )
-    render_signal_grid(extra_items, "signal-grid-3")
+    render_signal_grid(extra_items, "signal-grid-5")
 
     st.divider()
 
@@ -1025,7 +1299,7 @@ def main() -> None:
 
     st.divider()
 
-    # 하단: QQQ & ^SOX 종가 + 20일·50일·200일 이동평균선 차트
+    # 하단: QQQ, S&P 500, ^SOX 종가 + 20일·50일·200일 이동평균선 차트
     chart_header_col, range_col = st.columns([3.5, 2], vertical_alignment="center")
     with chart_header_col:
         st.header("📈 주요 지수 종가 & 이동평균선 (20 / 50 / 200일)")
@@ -1040,32 +1314,42 @@ def main() -> None:
     months_map = {"전체 (3년)": None, "최근 1년": 12, "최근 6개월": 6}
     selected_months = months_map[period_choice]
 
-    left_chart_col, right_chart_col = st.columns(2, gap="large")
-    with left_chart_col:
+    col_qqq, col_sp500, col_sox = st.columns(3, gap="medium")
+    with col_qqq:
         render_ma_chart(indicator_map["qqq"], months=selected_months, close_color="#38BDF8")
-    with right_chart_col:
+    with col_sp500:
+        render_ma_chart(extra_charts["sp500"], months=selected_months, close_color="#F472B6")
+    with col_sox:
         render_ma_chart(indicator_map["sox"], months=selected_months, close_color="#A78BFA")
 
     # 하단 안내 문구
     with st.expander("ℹ️ 지표 및 신호등 / 분할 매수 기준 안내"):
         st.markdown(
             """
+            **0. 국제 유가 현황**
+            - **WTI 원유 선물 (`CL=F`)** / **브렌트유 선물 (`BZ=F`)**: 최근 거래일 종가 및 전일 대비 등락률 표시
+
             **1. 핵심 시장 지표 (상단 1줄)**
             - **VIX 지수 (`^VIX`)**: 종가 ≤ 25 → 🟢 안전 / 종가 > 25 → 🔴 경고
-            - **미국 10년물 국채 금리 (`^TNX`)**: 종가 ≤ 4.7% → 🟢 안전 / 4.7% 초과 ~ 5.0% 미만 → 🟡 안정 / 5.0% 이상 → 🔴 경고
+            - **미국 10년물 국채 금리 (`^TNX`)**: 종가 ≤ 4.7% → 🟢 안전 / 4.7% 초과 ~ 5.0% 이하 → 🟡 안정 / 5.0% 초과 → 🔴 경고
             - **나스닥100 (`QQQ`)**: 종가 ≥ 200일선 → 🟢 상승추세 / 미만 → 🔴 하락추세 *(하단 RSI 14일 병기)*
             - **필라델피아 반도체 지수 (`^SOX`)**: 종가 ≥ 200일선 → 🟢 상승추세 / 미만 → 🔴 하락추세 *(하단 RSI 14일 병기, 조회 실패 시 `SOXX` 대체)*
             - **XLP 필수소비재 지수 (`XLP`)**: 종가 ≥ 20일선 → 🔴 상승추세 / 미만 → 🟢 하락추세
 
-            **2. 추세 전환 & 유동성 보조 필터 (2줄)**
+            **2. 추세 전환 & 유동성 · SOXX 필터 (2줄)**
             - **신용 위험 필터 (`HYG / IEF`)**: 비율 ≥ 20일선 → 🟢 안전 / 미만 → 🔴 신용경계
             - **달러 인덱스 (`DX-Y.NYB`)**: 종가 < 20일선(약달러) → 🟢 유동성 우호 / 종가 ≥ 20일선(강달러) → 🔴 강달러 부담
             - **반도체 상대강도 (`SOXX / QQQ`)**: 비율 ≥ 20일선 → 🟢 반도체 주도 / 미만 → 🔴 상대 약세
+            - **SOXX 박스권 (`SOXX`)**: 종가 ≥ \\$146 → 🟢 상단 돌파 / \\$140 이상 ~ \\$146 미만 → 🟡 박스권 내 / \\$140 미만 → 🔴 하단 이탈
+            - **SOXX 거래량 (`SOXX`)**: 일일 거래량 ≥ 4,749만 주 → 🟢 평균 이상 / 4,749만 주 미만 → 🔴 평균 미달
 
             **3. QLD / SOXL 3단계 분할 매수 신호**
             - **1차 매수 (탐색)**: `VIX ≤ 25` **AND** `HYG/IEF 초록불` **AND** `현재가 > 20일선`
             - **2차 매수 (확신)**: `현재가 > 50일선` **OR** `20일선 > 50일선 (정배열)`
             - **3차 매수 (추세 완성)**: `현재가 > 200일선`
+
+            **4. 하단 이동평균선 차트**
+            - **나스닥100 (`QQQ`)**, **S&P 500 (`^GSPC`)**, **필라델피아 반도체 지수 (`^SOX`)** 종가 및 20·50·200일 이동평균선 제공
             """
         )
 
