@@ -345,9 +345,11 @@ def run_alert_check(cooldown_min: int = DEFAULT_COOLDOWN_MINUTES, dry_run: bool 
 
     msg = (
         f"🚨 <b>미국 증시 이상 신호 경보</b>\n"
-        f"<code>{now_str}</code>\n\n"
-        + "\n".join(fired)
-        + "\n\n<i>※ 동일 경보는 3시간 쿨다운 적용 · yfinance/FRED 기준</i>"
+        f"<code>{now_str}</code>\n"
+        f"━━━━━━━━━━━━━━━━━━\n"
+        + "\n\n".join(fired)
+        + "\n━━━━━━━━━━━━━━━━━━\n"
+        + "<i>※ 동일 경보 3시간 쿨다운 · yfinance/FRED</i>"
     )
     ok = send_telegram(msg, dry_run=dry_run)
     if ok and not dry_run:
@@ -400,12 +402,14 @@ def run_daily_briefing(dry_run: bool = False) -> int:
 
     # KBE 계산
     kbe_bear = False
+    kbe_dd_val: Optional[float] = None
     kbe_str = "수신 실패"
     if "KBE" in hist and len(hist["KBE"]) >= 20:
         kc = hist["KBE"]["Close"].astype(float)
         k_cur = float(kc.iloc[-1])
         k_hi = float(kc.tail(252).max())
         k_dd = (k_cur / k_hi - 1.0) * 100.0
+        kbe_dd_val = k_dd
         k_m20 = float(kc.rolling(20).mean().iloc[-1])
         kbe_bear = k_dd <= -20.0
         k_emoji = "🔴" if kbe_bear else ("🟡" if (k_cur < k_m20 or k_dd <= -15.0) else "🟢")
@@ -422,31 +426,41 @@ def run_daily_briefing(dry_run: bool = False) -> int:
     step0_ok = len(step0_reasons) == 0
 
     t10_inv = t10y2y is not None and t10y2y < 0.0
-    lev_locked = t10_inv or kbe_bear
+    lev_lock_reasons: list[str] = []
+    if t10_inv:
+        lev_lock_reasons.append("금리차 역전")
+    if kbe_bear:
+        lev_lock_reasons.append(f"KBE {kbe_dd_val:.1f}%" if kbe_dd_val is not None else "KBE ≤-20%")
+    lev_locked = len(lev_lock_reasons) > 0
 
     # QQQ & SOXX 이평선·거래량·단계 판정
     vix_ok = vix_v is not None and vix_v <= VIX_ENTRY_MAX
     vix_2d = vix_ok and (vix_prev is not None and vix_prev <= VIX_ENTRY_MAX)
 
-    # 상대강도
-    def _ratio_above20(num: str, den: str) -> tuple[Optional[bool], str]:
+    # 상대강도 (RSP/SPY는 20일선 하회가 대형 기술주 우위=🟢, 상회가 순환매=🟡)
+    def _ratio_above20(num: str, den: str, invert_color: bool = False) -> tuple[Optional[bool], str]:
         if num not in hist or den not in hist:
             return None, "-"
         mm = pd.concat([hist[num]["Close"].rename("N"), hist[den]["Close"].rename("D")], axis=1, join="inner").dropna()
         if len(mm) < 20:
             return None, "-"
         rr = mm["N"] / mm["D"]
-        ok = float(rr.iloc[-1]) >= float(rr.rolling(20).mean().iloc[-1])
-        return ok, f"{'🟢' if ok else '🔴'} {float(rr.iloc[-1]):.4f}"
+        above = float(rr.iloc[-1]) >= float(rr.rolling(20).mean().iloc[-1])
+        if invert_color:
+            em = "🟡" if above else "🟢"
+            lbl = "순환매" if above else "기술주 우위"
+            return above, f"{em} {float(rr.iloc[-1]):.4f} ({lbl})"
+        em = "🟢" if above else "🔴"
+        return above, f"{em} {float(rr.iloc[-1]):.4f}"
 
     qqq_spy_ok, qqq_spy_txt = _ratio_above20("QQQ", "SPY")
     soxx_qqq_ok, soxx_qqq_txt = _ratio_above20("SOXX", "QQQ")
-    rsp_spy_ok, rsp_spy_txt = _ratio_above20("RSP", "SPY")
+    rsp_spy_ok, rsp_spy_txt = _ratio_above20("RSP", "SPY", invert_color=True)
 
     def _eval_etf(sym: str, tb_hi: float, box_hi: float, is_soxx: bool) -> dict:
         df = hist.get(sym)
         if df is None or len(df) < 200:
-            return {"summary": f"{sym}: 데이터 부족", "stage": "관망", "vol_txt": "-"}
+            return {"line1": f"▸ <b>{sym}</b> 데이터 부족", "line2": "", "stage": "관망", "vol_txt": "-"}
         c = df["Close"].astype(float)
         p, prev = float(c.iloc[-1]), float(c.iloc[-2])
         pct = (p / prev - 1.0) * 100.0
@@ -485,7 +499,8 @@ def run_daily_briefing(dry_run: bool = False) -> int:
             stg = "⏸️ 관망"
 
         return {
-            "summary": f"<b>{sym}</b> ${p:,.2f} ({pct:+.2f}%) | 20일 ${m20:,.1f} · 50일 ${m50:,.1f} · 200일 ${m200:,.1f}",
+            "line1": f"▸ <b>{sym}</b>  <b>${p:,.2f}</b> ({pct:+.2f}%)",
+            "line2": f"   <code>20일 ${m20:,.1f} · 50일 ${m50:,.1f} · 200일 ${m200:,.1f}</code>",
             "stage": stg,
             "vol_txt": vol_txt,
         }
@@ -500,33 +515,49 @@ def run_daily_briefing(dry_run: bool = False) -> int:
 
     vix_badge = "🟢" if vix_ok else ("🟡" if (vix_v is not None and vix_v <= VIX_BLOCK_MIN) else "🔴")
     step0_line = "✅ 통과" if step0_ok else f"🛑 차단 ({', '.join(step0_reasons)})"
-    lev_note = "\n🔒 <b>레버리지 잠금 활성</b> (1배 현물 전용)" if lev_locked else ""
+    lev_note = f"\n🔒 <b>레버리지 잠금</b> ({' · '.join(lev_lock_reasons)} → 1배 전용)" if lev_locked else ""
+
+    tnx_txt = f"{tnx_v:.2f}%" if tnx_v is not None else "-"
+    r10_txt = f"{real10:.2f}%" if real10 is not None else "-"
+    t10_txt = f"{t10y2y:+.2f}%p" if t10y2y is not None else "-"
+    vix_txt = f"{vix_v:.2f}" if vix_v is not None else "-"
+    vix_p_txt = f"{vix_prev:.2f}" if vix_prev is not None else "-"
 
     lines = [
-        f"🌅 <b>미국 정규장 확정 종가 3분 컷 브리핑</b>",
-        f"<code>{now_kst.strftime('%Y-%m-%d %H:%M KST')} · 종가 기준일 {tnx_dt}</code>",
+        f"🌅 <b>미국 정규장 확정 종가 브리핑</b>",
+        f"<code>{now_kst.strftime('%Y-%m-%d %H:%M KST')} | 종가 {tnx_dt}</code>",
         "",
-        f"<b>🎯 분할매수 판정</b>",
-        f"• QQQ: <b>{q_ev['stage']}</b>",
-        f"• SOXX: <b>{s_ev['stage']}</b>{lev_note}",
+        "<blockquote>"
+        f"🎯 <b>오늘의 분할매수 판정</b>\n"
+        f"• QQQ  : <b>{q_ev['stage']}</b>\n"
+        f"• SOXX : <b>{s_ev['stage']}</b>{lev_note}"
+        "</blockquote>",
         "",
-        f"<b>🛑 STEP 0 (비상 차단기):</b> {step0_line}",
-        f"• 명목 10Y: {f'{tnx_v:.2f}%' if tnx_v is not None else '-'} (&lt;5.25%) | 실질: {f'{real10:.2f}%' if real10 is not None else '-'} (&lt;3.0%)",
-        f"• 장단기(10Y-2Y): {f'{t10y2y:+.2f}%p' if t10y2y is not None else '-'} ({t10_dt})",
-        "",
-        f"<b>🟢 STEP 1 (진입 허가)</b>",
-        f"• VIX: {vix_badge} {f'{vix_v:.2f}' if vix_v is not None else '-'} (전일 {f'{vix_prev:.2f}' if vix_prev is not None else '-'} · ≤24 허용)",
-        f"• HYG/IEF: {hyg_str} | KBE: {kbe_str}",
-        f"• {q_ev['summary']}",
-        f"• {s_ev['summary']}",
-        "",
-        f"<b>🎯 STEP 2 · 3 (상대강도 &amp; 돌파 거래량)</b>",
-        f"• QQQ/SPY {qqq_spy_txt} · SOXX/QQQ {soxx_qqq_txt} · RSP/SPY {rsp_spy_txt}",
-        f"• 거래량 검증: QQQ {q_ev['vol_txt']} · SOXX {s_ev['vol_txt']}",
-        "",
-        f"<b>🚀 레버리지 &amp; 🛢️ 유가</b>",
-        f"• QLD {f'${qld_p:,.2f} ({qld_pct:+.2f}%)' if qld_p is not None else '-'} | SOXL {f'${soxl_p:,.2f} ({soxl_pct:+.2f}%)' if soxl_p is not None else '-'}",
-        f"• WTI {f'${wti_p:,.2f} ({wti_pct:+.2f}%)' if wti_p is not None else '-'} | 브렌트유 {f'${brent_p:,.2f} ({brent_pct:+.2f}%)' if brent_p is not None else '-'}",
+        f"🛑 <b>STEP 0 · 비상 차단기</b>  {step0_line}",
+        f"• 명목 10Y: <b>{tnx_txt}</b> (&lt;5.25%)",
+        f"• 실질 10Y: <b>{r10_txt}</b> (&lt;3.0%)",
+        f"• 장단기차: <b>{t10_txt}</b> ({t10_dt})",
+        "──────────────────",
+        f"🟢 <b>STEP 1 · 진입 허가</b>",
+        f"• VIX: {vix_badge} <b>{vix_txt}</b> (전일 {vix_p_txt} · ≤24)",
+        f"• HYG/IEF: {hyg_str}",
+        f"• 은행 KBE: {kbe_str}",
+        q_ev["line1"],
+        q_ev["line2"],
+        s_ev["line1"],
+        s_ev["line2"],
+        "──────────────────",
+        f"🎯 <b>STEP 2·3 · 섹터 &amp; 거래량</b>",
+        f"• QQQ/SPY  : {qqq_spy_txt}",
+        f"• SOXX/QQQ : {soxx_qqq_txt}",
+        f"• RSP/SPY  : {rsp_spy_txt}",
+        f"• 거래량(1.2x): QQQ {q_ev['vol_txt']} | SOXX {s_ev['vol_txt']}",
+        "──────────────────",
+        f"🚀 <b>레버리지 &amp; 🛢️ 유가</b>",
+        f"• QLD  : <b>{f'${qld_p:,.2f}' if qld_p is not None else '-'}</b> ({f'{qld_pct:+.2f}%' if qld_pct is not None else '-'})",
+        f"• SOXL : <b>{f'${soxl_p:,.2f}' if soxl_p is not None else '-'}</b> ({f'{soxl_pct:+.2f}%' if soxl_pct is not None else '-'})",
+        f"• WTI  : <b>{f'${wti_p:,.2f}' if wti_p is not None else '-'}</b> ({f'{wti_pct:+.2f}%' if wti_pct is not None else '-'})",
+        f"• 브렌트: <b>{f'${brent_p:,.2f}' if brent_p is not None else '-'}</b> ({f'{brent_pct:+.2f}%' if brent_pct is not None else '-'})",
     ]
     msg = "\n".join(lines)
     ok = send_telegram(msg, dry_run=dry_run)
