@@ -2,10 +2,11 @@ name: Market Alert & Daily Briefing Bot
 
 on:
   schedule:
-    # 1) 평일(월~금 UTC) 20분마다 이상 신호·STEP 0 차단기 감시
+    # 1) 평일(월~금 UTC) 20분마다 이상 신호·STEP 0 차단기 감시 (:00, :20, :40)
     - cron: "*/20 * * * 1-5"
-    # 2) 매일 아침 07:00 KST (UTC 22:00, 월~금 = 화~토 새벽 미국 정규장 마감 직후) 확정 종가 요약 브리핑
-    - cron: "0 22 * * 1-5"
+    # 2) 매일 아침 07:05 KST (UTC 22:05, 월~금 = 화~토 미국 정규장 마감 직후) 확정 종가 요약 브리핑
+    #    ※ :00은 */20과 겹쳐 중복 병합되므로 :05로 분리 (정각 큐 지연도 회피)
+    - cron: "5 22 * * 1-5"
   workflow_dispatch:
     inputs:
       mode:
@@ -31,12 +32,11 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-          cache: "pip"
 
       - name: Install lightweight dependencies
         run: |
-          python -m pip install --upgrade pip
-          pip install yfinance pandas numpy requests
+          python -m pip install --upgrade pip -q
+          pip install -q yfinance pandas numpy requests
 
       - name: Restore alert cooldown state
         uses: actions/cache/restore@v4
@@ -53,13 +53,17 @@ jobs:
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             MODE="${{ inputs.mode }}"
-          elif [ "${{ github.event.schedule }}" = "0 22 * * 1-5" ]; then
+          elif [ "${{ github.event.schedule }}" = "5 22 * * 1-5" ]; then
             MODE="briefing"
           else
             MODE="alert"
           fi
-          echo "Running alert_bot.py in mode: $MODE"
+          echo "Schedule=${{ github.event.schedule }} | Mode=$MODE"
           python alert_bot.py --mode "$MODE"
+
+      - name: Ensure state file exists
+        if: always()
+        run: test -f alert_state.json || echo "{}" > alert_state.json
 
       - name: Save alert cooldown state
         if: always()
