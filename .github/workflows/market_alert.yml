@@ -2,11 +2,9 @@ name: Market Alert & Daily Briefing Bot
 
 on:
   schedule:
-    # 1) 평일(월~금 UTC) 20분마다 이상 신호·STEP 0 차단기 감시 (:00, :20, :40)
-    - cron: "*/20 * * * 1-5"
-    # 2) 매일 아침 07:05 KST (UTC 22:05, 월~금 = 화~토 미국 정규장 마감 직후) 확정 종가 요약 브리핑
-    #    ※ :00은 */20과 겹쳐 중복 병합되므로 :05로 분리 (정각 큐 지연도 회피)
-    - cron: "5 22 * * 1-5"
+    # 평일(월~금 UTC = 화~토 새벽 미국장 마감 포함) 15분마다 실행:
+    # 이상 신호 감시 + 미국장 종료 직후(16:05 ET, 겨울 06:05 / 서머타임 05:05 KST) 종가 확정 시 자동 1회 브리핑
+    - cron: "*/15 * * * 1-5"
   workflow_dispatch:
     inputs:
       mode:
@@ -15,6 +13,7 @@ on:
         default: "briefing"
         type: choice
         options:
+          - auto
           - alert
           - briefing
           - test
@@ -53,12 +52,10 @@ jobs:
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             MODE="${{ inputs.mode }}"
-          elif [ "${{ github.event.schedule }}" = "5 22 * * 1-5" ]; then
-            MODE="briefing"
           else
-            MODE="alert"
+            MODE="auto"
           fi
-          echo "Schedule=${{ github.event.schedule }} | Mode=$MODE"
+          echo "Event=${{ github.event_name }} | Mode=$MODE"
           python alert_bot.py --mode "$MODE"
 
       - name: Ensure state file exists
