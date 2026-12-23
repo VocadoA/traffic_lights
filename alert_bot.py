@@ -38,6 +38,13 @@ import pandas as pd
 import requests
 import yfinance as yf
 
+try:
+    from zoneinfo import ZoneInfo
+
+    US_EASTERN = ZoneInfo("America/New_York")
+except Exception:  # noqa: BLE001
+    US_EASTERN = timezone(timedelta(hours=-5))
+
 KST = timezone(timedelta(hours=9))
 BASE_DIR = Path(__file__).resolve().parent
 ENV_FILE_PATH = BASE_DIR / ".env"
@@ -60,9 +67,10 @@ DEFAULT_PRICE_CONFIG: dict[str, float] = {
     "qqq_box_high": 672.00,
     "soxx_track_b_low": 123.40,
     "soxx_track_b_high": 125.00,
+    "soxx_pivot_mid": 135.00,
     "soxx_box_high": 146.00,
-    "brent_warn": 95.00,
-    "brent_alert": 100.00,
+    "brent_warn": 92.00,
+    "brent_alert": 95.00,
 }
 
 
@@ -264,52 +272,79 @@ def run_alert_check(cooldown_min: int = DEFAULT_COOLDOWN_MINUTES, dry_run: bool 
     state = _load_state()
     alerts: list[tuple[str, str]] = []  # (key, message_line)
 
-    # 1) 유가 급등 1차 경보기 (WTI CL=F · 브렌트유 BZ=F)
-    for sym, name in [("CL=F", "WTI 원유"), ("BZ=F", "브렌트유")]:
-        q = _fetch_intraday_quote(sym, prepost=True)
-        if not q:
-            continue
-        p, pct = q["price"], q["pct"]
-        if pct >= 5.0:
-            alerts.append((f"{sym}_up5", f"🚨 <b>[긴급] {name} +{pct:.2f}% 급등</b> (${p:,.2f}) — 지정학/인플레 쇼크 경계"))
-        elif pct >= 3.0:
-            alerts.append((f"{sym}_up3", f"⚠️ <b>[주의] {name} +{pct:.2f}% 급등</b> (${p:,.2f})"))
+    # 1) 유가 급등 1차 경보기 (브렌트유 BZ=F 단일화: +4% 주의 / +6% 긴급 + 절대 가격선)
+    brent_q = _fetch_intraday_quote("BZ=F", prepost=True)
+    if brent_q:
+        p, pct = brent_q["price"], brent_q["pct"]
+        if pct >= 6.0:
+            alerts.append(("BZ=F_up6", f"🚨 <b>[긴급] 브렌트유 +{pct:.2f}% 급등</b> (${p:,.2f}) — 지정학/인플레 쇼크 경계"))
+        elif pct >= 4.0:
+            alerts.append(("BZ=F_up4", f"⚠️ <b>[주의] 브렌트유 +{pct:.2f}% 급등</b> (${p:,.2f})"))
 
-        if sym == "BZ=F":
-            if p >= cfg["brent_alert"]:
-                alerts.append(("brent_lvl_alert", f"🚨 <b>[긴급] 브렌트유 ${cfg['brent_alert']:,.0f} 돌파</b> (현재 ${p:,.2f})"))
-            elif p >= cfg["brent_warn"]:
-                alerts.append(("brent_lvl_warn", f"⚠️ <b>[주의] 브렌트유 ${cfg['brent_warn']:,.0f} 도달</b> (현재 ${p:,.2f})"))
+        if p >= cfg["brent_alert"]:
+            alerts.append(("brent_lvl_alert", f"🚨 <b>[긴급] 브렌트유 ${cfg['brent_alert']:,.0f} 돌파</b> (현재 ${p:,.2f})"))
+        elif p >= cfg["brent_warn"]:
+            alerts.append(("brent_lvl_warn", f"⚠️ <b>[주의] 브렌트유 ${cfg['brent_warn']:,.0f} 도달</b> (현재 ${p:,.2f})"))
 
-    # 2) VIX 공포 확산 경보기 (^VIX)
+    # 2) VIX 공포 확산 경보기 (^VIX: >26 긴급 또는 VIX≥20 & +15% 주의 / +25% 긴급)
     vix_q = _fetch_intraday_quote("^VIX", prepost=False)
     if vix_q:
         vp, vpct = vix_q["price"], vix_q["pct"]
         if vp > VIX_BLOCK_MIN:
-            alerts.append(("vix_block", f"🛑 <b>VIX {vp:.2f} (&gt;26 진입 차단선 돌파)</b> ({vpct:+.1f}%)"))
-        elif vp > VIX_ENTRY_MAX:
-            alerts.append(("vix_buffer", f"🟡 <b>VIX {vp:.2f} (24~26 완충 대기 진입)</b> ({vpct:+.1f}%)"))
+            alerts.append(("vix_block", f"🛑 <b>[긴급] VIX {vp:.2f} (&gt;26 진입 차단선 돌파)</b> ({vpct:+.1f}%)"))
 
-        if vpct >= 15.0:
-            alerts.append(("vix_up15", f"🚨 <b>[긴급] VIX 하루 +{vpct:.1f}% 폭등</b> (현재 {vp:.2f})"))
-        elif vpct >= 10.0:
-            alerts.append(("vix_up10", f"⚠️ <b>[주의] VIX 하루 +{vpct:.1f}% 급등</b> (현재 {vp:.2f})"))
+        if vp >= 20.0:
+            if vpct >= 25.0:
+                alerts.append(("vix_up25", f"🚨 <b>[긴급] VIX 하루 +{vpct:.1f}% 폭등</b> (현재 {vp:.2f})"))
+            elif vpct >= 15.0:
+                alerts.append(("vix_up15", f"⚠️ <b>[주의] VIX 하루 +{vpct:.1f}% 급등</b> (현재 {vp:.2f})"))
 
-    # 3) 포트폴리오 급락 경보 (QQQ · SOXX · 나스닥100 선물 NQ=F · 코스피200 ^KS200)
-    for sym, name in [
-        ("NQ=F", "나스닥100 선물"),
-        ("QQQ", "QQQ"),
-        ("SOXX", "SOXX"),
-        ("^KS200", "코스피200"),
-    ]:
-        q = _fetch_intraday_quote(sym, prepost=True)
+    # 3) 포트폴리오 급락 경보 (종목별 변동성 차등 적용 + QQQ/NQ=F 중복 병합)
+    qqq_q = _fetch_intraday_quote("QQQ", prepost=True)
+    nq_q = _fetch_intraday_quote("NQ=F", prepost=True)
+
+    def _nasdaq_sev(q: Optional[dict]) -> Optional[str]:
         if not q:
-            continue
-        p, pct = q["price"], q["pct"]
-        if pct <= -3.5:
-            alerts.append((f"{sym}_dn35", f"🚨 <b>[긴급] {name} {pct:.2f}% 급락</b> ({p:,.2f})"))
-        elif pct <= -2.0:
-            alerts.append((f"{sym}_dn2", f"📉 <b>[주의] {name} {pct:.2f}% 하락</b> ({p:,.2f})"))
+            return None
+        if q["pct"] <= -4.0:
+            return "urgent"
+        if q["pct"] <= -2.5:
+            return "warn"
+        return None
+
+    q_sev = _nasdaq_sev(qqq_q)
+    n_sev = _nasdaq_sev(nq_q)
+    if q_sev or n_sev:
+        is_urgent = (q_sev == "urgent") or (n_sev == "urgent")
+        nasdaq_key = "nasdaq_dn40" if is_urgent else "nasdaq_dn25"
+        prefix = "🚨 <b>[긴급]" if is_urgent else "📉 <b>[주의]"
+        if q_sev and n_sev:
+            alerts.append(
+                (
+                    nasdaq_key,
+                    f"{prefix} 나스닥100 급락</b> — QQQ {qqq_q['pct']:.2f}% (${qqq_q['price']:,.2f}) · NQ=F {nq_q['pct']:.2f}% ({nq_q['price']:,.2f})",
+                )
+            )
+        elif q_sev:
+            alerts.append((nasdaq_key, f"{prefix} QQQ {qqq_q['pct']:.2f}% 하락</b> (${qqq_q['price']:,.2f})"))
+        else:
+            alerts.append((nasdaq_key, f"{prefix} 나스닥100 선물(NQ=F) {nq_q['pct']:.2f}% 하락</b> ({nq_q['price']:,.2f}) <i>(정규장 외 선물)</i>"))
+
+    soxx_q = _fetch_intraday_quote("SOXX", prepost=True)
+    if soxx_q:
+        sp, spct = soxx_q["price"], soxx_q["pct"]
+        if spct <= -6.0:
+            alerts.append(("SOXX_dn60", f"🚨 <b>[긴급] SOXX {spct:.2f}% 폭락</b> (${sp:,.2f})"))
+        elif spct <= -4.0:
+            alerts.append(("SOXX_dn40", f"📉 <b>[주의] SOXX {spct:.2f}% 급락</b> (${sp:,.2f})"))
+
+    ks_q = _fetch_intraday_quote("^KS200", prepost=True)
+    if ks_q:
+        kp, kpct = ks_q["price"], ks_q["pct"]
+        if kpct <= -3.5:
+            alerts.append(("KS200_dn35", f"🚨 <b>[긴급] 코스피200 {kpct:.2f}% 급락</b> ({kp:,.2f})"))
+        elif kpct <= -2.0:
+            alerts.append(("KS200_dn20", f"📉 <b>[주의] 코스피200 {kpct:.2f}% 하락</b> ({kp:,.2f})"))
 
     # 4) STEP 0 비상 차단기 & 레버리지 잠금 경보 (^TNX, DFII10, T10Y2Y, KBE)
     tnx_q = _fetch_intraday_quote("^TNX", prepost=False)
@@ -564,9 +599,43 @@ def run_daily_briefing(dry_run: bool = False) -> int:
     return 0 if ok else 1
 
 
+def maybe_run_post_close_briefing(now_utc: Optional[datetime] = None, dry_run: bool = False) -> int:
+    """미국 정규장 종료 직후(16:05~21:00 ET · 서머타임 자동 반영) 오늘 종가가 yfinance에 반영되면 즉시 1회 브리핑을 발송합니다."""
+    ref_utc = now_utc if now_utc is not None else datetime.now(timezone.utc)
+    ny_now = ref_utc.astimezone(US_EASTERN)
+
+    # 미국 평일(월~금) 정규장 종료 5분 후(16:05 ET) ~ 21:00 ET 사이만 자동 발송 체크
+    if ny_now.weekday() > 4:
+        return 0
+    ny_mins = ny_now.hour * 60 + ny_now.minute
+    if not (16 * 60 + 5 <= ny_mins <= 21 * 60):
+        return 0
+
+    ny_today = ny_now.strftime("%Y-%m-%d")
+    state = _load_state()
+    if state.get("last_briefing_us_date") == ny_today:
+        return 0
+
+    # yfinance에 오늘(ny_today) 확정 종가가 실제로 올라왔는지 확인 (휴장일 중복 발송 자동 방지)
+    qqq_hist = _fetch_daily_history(["QQQ"], period="10d").get("QQQ")
+    if qqq_hist is None or qqq_hist.empty:
+        return 0
+    latest_bar_day = qqq_hist.index[-1].strftime("%Y-%m-%d")
+    if latest_bar_day != ny_today:
+        print(f"[{ny_now.strftime('%Y-%m-%d %H:%M ET')}] 아직 오늘({ny_today}) 확정 종가 미반영 (최신: {latest_bar_day}) — 다음 주기 대기")
+        return 0
+
+    rc = run_daily_briefing(dry_run=dry_run)
+    if rc == 0 and not dry_run:
+        state = _load_state()
+        state["last_briefing_us_date"] = ny_today
+        _save_state(state)
+    return rc
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="미국 증시 4단계 Waterfall 텔레그램 알람 & 아침 브리핑 봇")
-    parser.add_argument("--mode", choices=["alert", "briefing", "test"], default="alert")
+    parser.add_argument("--mode", choices=["auto", "alert", "briefing", "test"], default="auto")
     parser.add_argument("--cooldown", type=int, default=DEFAULT_COOLDOWN_MINUTES, help="동일 경보 쿨다운(분)")
     parser.add_argument("--dry-run", action="store_true", help="텔레그램 전송 없이 콘솔 출력만 테스트")
     args = parser.parse_args()
@@ -577,7 +646,13 @@ def main() -> int:
         return 0 if ok else 1
     if args.mode == "briefing":
         return run_daily_briefing(dry_run=args.dry_run)
-    return run_alert_check(cooldown_min=args.cooldown, dry_run=args.dry_run)
+    if args.mode == "alert":
+        return run_alert_check(cooldown_min=args.cooldown, dry_run=args.dry_run)
+
+    # auto 모드: 이상 신호 감시 + 미국장 종료 직후(확정 종가 반영 시) 자동 1회 브리핑
+    rc1 = run_alert_check(cooldown_min=args.cooldown, dry_run=args.dry_run)
+    rc2 = maybe_run_post_close_briefing(dry_run=args.dry_run)
+    return 0 if (rc1 == 0 and rc2 == 0) else 1
 
 
 if __name__ == "__main__":

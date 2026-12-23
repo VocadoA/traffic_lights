@@ -59,8 +59,8 @@ TNX_KILL_SWITCH = 5.25
 REAL10Y_KILL_SWITCH = 3.0
 BOJ_TEMP_DEADLINE = date(2026, 12, 18)
 VOLUME_BREAKOUT_MULT = 1.20
-BRENT_WARN_LEVEL = 95.0
-BRENT_ALERT_LEVEL = 100.0
+BRENT_WARN_LEVEL = 92.0
+BRENT_ALERT_LEVEL = 95.0
 
 # 신규 박스권 상수 (차트 표시선 및 분할 매수 엔진 · STEP 3 공용)
 BOX_LEVELS: dict[str, dict[str, object]] = {
@@ -71,6 +71,7 @@ BOX_LEVELS: dict[str, dict[str, object]] = {
     },
     "SOXX": {
         "track_b_band": (123.40, 125.00),
+        "pivot_mid": 135.00,
         "box_high": 146.00,
     },
 }
@@ -88,6 +89,7 @@ DEFAULT_PRICE_CONFIG: dict[str, float] = {
     "qqq_box_high": float(QQQ_BOX_HIGH),
     "soxx_track_b_low": float(SOXX_TRACK_B_LOW),
     "soxx_track_b_high": float(SOXX_TRACK_B_HIGH),
+    "soxx_pivot_mid": float(BOX_LEVELS["SOXX"]["pivot_mid"]),
     "soxx_box_high": float(SOXX_BOX_HIGH),
     "brent_warn": float(BRENT_WARN_LEVEL),
     "brent_alert": float(BRENT_ALERT_LEVEL),
@@ -2667,6 +2669,12 @@ def render_price_config_editor(price_cfg: dict[str, float]) -> None:
         "</tr>"
         "<tr>"
         '<td><b>SOXX</b></td>'
+        "<td>단기 변곡선</td>"
+        f'<td class="col-center"><span class="mech-badge mb-blue">${price_cfg["soxx_pivot_mid"]:,.2f}</span></td>'
+        "<td>차트 회색 참고선</td>"
+        "</tr>"
+        "<tr>"
+        '<td><b>SOXX</b></td>'
         "<td>큰 박스 상단 (SOXL 관문)</td>"
         f'<td class="col-center"><span class="mech-badge mb-green">${price_cfg["soxx_box_high"]:,.2f}</span></td>'
         "<td><b>STEP 2 배분 가이드 · SOXL 진입 관문 · STEP 3 돌파 검증 · 차트 초록선</b></td>"
@@ -2693,6 +2701,7 @@ def render_price_config_editor(price_cfg: dict[str, float]) -> None:
             st.markdown("**SOXX 고정 가격대 ($)**")
             s_tb_lo = st.number_input("SOXX 트랙 B / 박스 하단", value=float(price_cfg["soxx_track_b_low"]), step=0.5, format="%.2f")
             s_tb_hi = st.number_input("SOXX 트랙 B 상단", value=float(price_cfg["soxx_track_b_high"]), step=0.5, format="%.2f")
+            s_mid = st.number_input("SOXX 단기 변곡선", value=float(price_cfg["soxx_pivot_mid"]), step=0.5, format="%.2f")
             s_hi = st.number_input("SOXX 큰 박스 상단 (SOXL 관문)", value=float(price_cfg["soxx_box_high"]), step=0.5, format="%.2f")
         with c3:
             st.markdown("**브렌트유 상단 알람 ($)**")
@@ -2711,6 +2720,7 @@ def render_price_config_editor(price_cfg: dict[str, float]) -> None:
             "qqq_box_high": float(q_hi),
             "soxx_track_b_low": min(float(s_tb_lo), float(s_tb_hi)),
             "soxx_track_b_high": max(float(s_tb_lo), float(s_tb_hi)),
+            "soxx_pivot_mid": float(s_mid),
             "soxx_box_high": float(s_hi),
             "brent_warn": min(float(b_warn), float(b_alert)),
             "brent_alert": max(float(b_warn), float(b_alert)),
@@ -3136,7 +3146,7 @@ TREND_LOOKBACK_OPTIONS: dict[str, tuple[int, str]] = {
     "120일 (6M)": (120, "6M"),
 }
 TREND_MIN_GAP = 5  # 하단 지지선 최소 경과 거래일
-TREND_EXCLUDE_RECENT = 5  # 최근 돌파·급등락 캔들이 추세선을 끌어올리지 않도록 최근 5거래일 제외
+TREND_EXCLUDE_RECENT = 2  # 최근 1~2일 돌파 캔들이 추세선을 끌어올리지 않도록 최근 2거래일 제외
 
 
 def _compute_envelope_trendlines(
@@ -3909,10 +3919,12 @@ def main() -> None:
     soxx_bands: Optional[list[tuple[float, float, str, str]]] = None
     if show_ref_lines:
         s_hi_v = float(price_cfg["soxx_box_high"])
+        s_mid_v = float(price_cfg["soxx_pivot_mid"])
         s_lo_b = float(price_cfg["soxx_track_b_low"])
         s_hi_b = float(price_cfg["soxx_track_b_high"])
         soxx_refs = [
             {"level": s_hi_v, "label": f"큰 박스 상단 {_fmt_price_compact(s_hi_v)}", "color": "#4ADE80", "width": 1.6, "opacity": 0.90, "dash": [6, 4], "dy": -4},
+            {"level": s_mid_v, "label": f"단기 변곡 {_fmt_price_compact(s_mid_v)}", "color": "#94A3B8", "width": 1.2, "opacity": 0.40, "dash": [4, 4], "dy": -4},
         ]
         soxx_bands = [(s_lo_b, s_hi_b, f"트랙B 저점 {_fmt_price_compact(s_lo_b)}–{_fmt_price_compact(s_hi_b)}", "#F87171")]
 
@@ -3977,50 +3989,7 @@ def main() -> None:
     )
 
     # -------------------------------------------------------------------------
-    # 하단 접이식 영역: 참고용(브렌트유·비트코인) + 4단계 Waterfall 가이드
-    # -------------------------------------------------------------------------
-    with st.expander("📌 참고용 지표 (브렌트유 알람 · 비트코인) & 4단계 Waterfall 기준 안내"):
-        ref_lines_md = []
-        brent = reference_quotes.get("brent", {})
-        if "price" in brent:
-            ref_lines_md.append(
-                f"- **브렌트유 선물 (`BZ=F`):** **\\${brent['price']:,.2f}** "
-                f"({brent['sign']}{brent['diff']:,.2f}, {brent['sign']}{brent['pct']:.2f}% | {brent['as_of']}) "
-                f"— *평소 화면 비노출, \\$95 / \\$100 도달 시 상단 알람 자동 표시*"
-            )
-        btc = reference_quotes.get("btc", {})
-        if "price" in btc:
-            ref_lines_md.append(
-                f"- **비트코인 (`BTC-USD`):** **\\${btc['price']:,.0f}** "
-                f"({btc['sign']}{btc['diff']:,.0f}, {btc['sign']}{btc['pct']:.2f}% | {btc['as_of']}) "
-                f"— *PQC 개별 악재 왜곡으로 참고용 강등*"
-            )
-        ref_section = "\n".join(ref_lines_md) if ref_lines_md else "- 참고 지표 수신 대기 중"
-
-        st.markdown(
-            f"""
-            **참고용 지표 (메인 신호등 제외)**
-            {ref_section}
-
-            ---
-
-            **4단계 Waterfall 체크 순서 (3분 컷)**
-            1. **STEP 0 [비상 차단기 — Kill Switch]**: `미 10년 명목금리 < 5.25%` **AND** `미 10년 실질금리 < 3.0%` 필수. `장단기 금리차(T10Y2Y) < 0.00%p` 또는 `은행주(KBE) ≤ -20%` 시 레버리지(QLD·SOXL) 전면 금지(1배 현물만 허용). *(2026-12-18까지 `USD/JPY` 배너 우측 한시 표시)*
-            2. **STEP 1 [진입 허가]**: `VIX ≤ 24` 허용 / `24~26` 완충 대기 / `> 26` 차단 + `HYG/IEF` (+은행주 `KBE` 신용 보조) + `QQQ · SOXX` 20·50·200일선 확인.
-            3. **STEP 2 [종목 선택]**: `QQQ/SPY` → `SOXX/QQQ` + 시장 확산/로테이션 `RSP/SPY`. `SOXX/QQQ < 20일선` 또는 `SOXX < \\$146`이면 1배 QQQ로 물량 압축, 반도체·SOXL 신규 진입 보류.
-            4. **STEP 3 [돌파 검증]**: 저항선(20일선 또는 `QQQ \\$672` · `SOXX \\$146`) 돌파 당일에만 **20일 평균 거래량 × 1.2배 이상** 유입 여부 확인 (장중에는 경과 시간 환산 예상치 적용).
-
-            **이원화 1·2·3단계 분할 매수 기준 (QQQ·SOXX 두 카드 합산 한도 · 전 단계 `STEP 0` 통과 필수)**
-            - **1차 매수 (선발대 · 합산 15~20% · 1배 현물 전용, QQQ 압축 우선)**: `STEP 0` + `VIX ≤ 24 (2일 연속)` + `HYG/IEF 저점지지·초록 (2일 연속)`
-            - **2차 매수 (본대 · 합산 35~40%)**:
-              - **트랙 A (추세 전환 · 1배 현물 + QLD/SOXL 1차)**: `STEP 0` + `VIX ≤ 24` + `HYG/IEF 초록` + **`현재가 > 20일선 (종가 2일 안착)`** *(SOXL은 `SOXX/QQQ` 초록 AND `SOXX ≥ \\$146.00` 추가 요구 · 금리차 역전 또는 KBE ≤ -20% 시 1배 현물 전용)*
-              - **트랙 B (투매 저점 · 1배 현물 전용 / 레버리지 금지)**: `STEP 0` + 저점 밴드 도달 (`QQQ \\$608.00–\\$615.00` / `SOXX \\$123.40–\\$125.00`)
-            - **3차 매수 (추세 완성 · 합산 30~35%, 잔여 10~15% 버퍼 · 주도 본주 + QLD/SOXL 2차)**: `STEP 0` + `VIX ≤ 24` + `HYG/IEF 초록` + **`현재가 > max(50일, 200일)`** *(금리차 역전 또는 KBE ≤ -20% 시 1배 현물 전용)*
-            """
-        )
-
-    # -------------------------------------------------------------------------
-    # 대시보드 최하단: 레버리지 ETF 현황 (SOXL · QLD) + 국제 유가 현황 (WTI · 브렌트유)
+    # 대시보드 최하단: 레버리지 ETF 현황 (SOXL · QLD) + 국제 유가 현황 + 비트코인 1줄 참고
     # -------------------------------------------------------------------------
     st.divider()
     st.markdown('<div class="section-label">🚀 레버리지 ETF 현황 (SOXL · QLD)</div>', unsafe_allow_html=True)
@@ -4029,6 +3998,21 @@ def main() -> None:
     st.divider()
     st.markdown('<div class="section-label">🛢️ 국제 유가 현황 (WTI 원유 · 브렌트유)</div>', unsafe_allow_html=True)
     render_oil_footer(reference_quotes)
+
+    btc_ref = reference_quotes.get("btc", {})
+    if "price" in btc_ref:
+        btc_html = (
+            '<div style="margin-top:0.55rem; padding:0.5rem 0.85rem; border-radius:9px; '
+            'background:#1E293B; border:1px solid #334155; font-size:0.80rem; color:#CBD5E1; '
+            'display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.4rem;">'
+            f'<span>₿ <b>비트코인 (BTC-USD · 참고용)</b>: '
+            f'<b style="color:#F8FAFC;">${float(btc_ref["price"]):,.0f}</b> '
+            f'<span style="color:{btc_ref.get("delta_color", "#CBD5E1")}; font-weight:700;">'
+            f'({btc_ref["sign"]}{float(btc_ref["diff"]):,.0f}, {btc_ref["sign"]}{float(btc_ref["pct"]):.2f}%)</span></span>'
+            f'<span style="font-size:0.74rem; color:#94A3B8;">기준일 {btc_ref.get("as_of", "-")} · PQC 개별 악재 왜곡으로 참고용</span>'
+            "</div>"
+        ).replace("$", "&#36;")
+        st.markdown(btc_html, unsafe_allow_html=True)
 
     # -------------------------------------------------------------------------
     # 맨 하단 고정 참조: KBE 2단 신용 방어선 & 단계별 투입 메커니즘 (HTML/CSS 커스텀)

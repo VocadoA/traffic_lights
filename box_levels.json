@@ -1,0 +1,12 @@
+{
+  "qqq_track_b_low": 608.0,
+  "qqq_track_b_high": 615.0,
+  "qqq_pivot_mid": 647.0,
+  "qqq_box_high": 672.0,
+  "soxx_track_b_low": 123.4,
+  "soxx_track_b_high": 125.0,
+  "soxx_pivot_mid": 135.0,
+  "soxx_box_high": 146.0,
+  "brent_warn": 92.0,
+  "brent_alert": 95.0
+}
