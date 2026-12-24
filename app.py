@@ -2,10 +2,12 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta, timezone
+import html
 import io
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import tempfile
 import time
@@ -124,6 +126,146 @@ def _fmt_price_compact(val: float) -> str:
     if abs(val * 10 - round(val * 10)) < 1e-6:
         return f"${val:,.1f}"
     return f"${val:,.2f}"
+
+
+# 섹터별 워치리스트 (11개 섹터 · 총 80종목 · US 68 / KR 12)
+SECTOR_WATCHLIST: list[tuple[str, list[tuple[str, str, str]]]] = [
+    (
+        "빅테크 · 하이퍼스케일러",
+        [
+            ("알파벳 A", "GOOGL", "US"),
+            ("아마존", "AMZN", "US"),
+            ("메타", "META", "US"),
+            ("마이크로소프트", "MSFT", "US"),
+            ("스페이스X", "SPCX", "US"),
+            ("앤트로픽", "ANT", "US"),
+            ("애플", "AAPL", "US"),
+        ],
+    ),
+    (
+        "반도체 · AI 서버",
+        [
+            ("엔비디아", "NVDA", "US"),
+            ("AMD", "AMD", "US"),
+            ("브로드컴", "AVGO", "US"),
+            ("퀄컴", "QCOM", "US"),
+            ("ARM 홀딩스(ADR)", "ARM", "US"),
+            ("슈퍼 마이크로 컴퓨터", "SMCI", "US"),
+            ("델 테크놀로지스", "DELL", "US"),
+        ],
+    ),
+    (
+        "메모리",
+        [
+            ("마이크론 테크놀로지", "MU", "US"),
+            ("SK하이닉스(ADR)", "SKHY", "US"),
+            ("SK하이닉스", "000660.KS", "KR"),
+            ("삼성전자", "005930.KS", "KR"),
+            ("샌디스크", "SNDK", "US"),
+            ("씨게이트", "STX", "US"),
+        ],
+    ),
+    (
+        "에너지 · 전력",
+        [
+            ("GE 버노바", "GEV", "US"),
+            ("블룸 에너지", "BE", "US"),
+            ("퍼스트 솔라", "FSLR", "US"),
+            ("이턴 코퍼레이션", "ETN", "US"),
+            ("넥스트에라 에너지", "NEE", "US"),
+            ("비스트라 에너지", "VST", "US"),
+            ("컨스텔레이션 에너지", "CEG", "US"),
+            ("파월 인더스트리스", "POWL", "US"),
+            ("셰브론", "CVX", "US"),
+            ("LS ELECTRIC", "010120.KS", "KR"),
+            ("HD현대일렉트릭", "267260.KS", "KR"),
+            ("삼성SDI", "006400.KS", "KR"),
+            ("두산에너빌리티", "034020.KS", "KR"),
+            ("두산퓨얼셀", "336260.KS", "KR"),
+        ],
+    ),
+    (
+        "보안",
+        [
+            ("크라우드스트라이크", "CRWD", "US"),
+            ("팔로알토 네트웍스", "PANW", "US"),
+            ("시스코 시스템즈", "CSCO", "US"),
+            ("포티넷", "FTNT", "US"),
+            ("체크포인트", "CHKP", "US"),
+        ],
+    ),
+    (
+        "반도체 소부장",
+        [
+            ("TSMC(ADR)", "TSM", "US"),
+            ("ASML 홀딩(ADR)", "ASML", "US"),
+            ("어플라이드 머티리얼즈", "AMAT", "US"),
+            ("램 리서치", "LRCX", "US"),
+            ("삼성전기", "009150.KS", "KR"),
+            ("한미반도체", "042700.KS", "KR"),
+            ("주성엔지니어링", "036930.KQ", "KR"),
+            ("원익IPS", "240810.KQ", "KR"),
+        ],
+    ),
+    (
+        "광통신 · 냉각 인프라",
+        [
+            ("루멘텀 홀딩스", "LITE", "US"),
+            ("코히런트", "COHR", "US"),
+            ("버티브 홀딩스", "VRT", "US"),
+            ("모덱서스 솔루션스", "MOD", "US"),
+        ],
+    ),
+    (
+        "소프트웨어 · AI · IT서비스",
+        [
+            ("팔란티어", "PLTR", "US"),
+            ("삼성에스디에스", "018260.KS", "KR"),
+            ("서비스나우", "NOW", "US"),
+            ("앱러빈", "APP", "US"),
+            ("세일즈포스", "CRM", "US"),
+            ("유니티 소프트웨어", "U", "US"),
+            ("액센츄어", "ACN", "US"),
+            ("레딧", "RDDT", "US"),
+        ],
+    ),
+    (
+        "네오클라우드",
+        [
+            ("코어위브", "CRWV", "US"),
+            ("네비우스 그룹", "NBIS", "US"),
+            ("아이렌", "IREN", "US"),
+            ("샤론AI", "SHAZ", "US"),
+        ],
+    ),
+    (
+        "금융 · 핀테크",
+        [
+            ("골드만삭스", "GS", "US"),
+            ("모건스탠리", "MS", "US"),
+            ("제이피모건 체이스", "JPM", "US"),
+            ("뱅크오브아메리카", "BAC", "US"),
+            ("비자", "V", "US"),
+            ("마스터카드", "MA", "US"),
+            ("로빈후드", "HOOD", "US"),
+        ],
+    ),
+    (
+        "가치 · 소비재 · 헬스케어",
+        [
+            ("버크셔 해서웨이 B", "BRK-B", "US"),
+            ("코카콜라", "KO", "US"),
+            ("월마트", "WMT", "US"),
+            ("코스트코", "COST", "US"),
+            ("맥도날드", "MCD", "US"),
+            ("달러 트리", "DLTR", "US"),
+            ("레나", "LEN", "US"),
+            ("일라이 릴리", "LLY", "US"),
+            ("존슨 앤 존슨", "JNJ", "US"),
+            ("유나이티드헬스 그룹", "UNH", "US"),
+        ],
+    ),
+]
 
 
 # -----------------------------------------------------------------------------
@@ -943,6 +1085,184 @@ st.markdown(
     font-size: 0.77rem;
     color: #CBD5E1;
     line-height: 1.5;
+}
+/* 섹터별 워치리스트 (토스 스타일 미니 스파크라인 카드) */
+.wl-summary-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.68rem 1rem;
+    border-radius: 12px;
+    background: #111827;
+    border: 1px solid #1F2937;
+    margin-bottom: 0.9rem;
+    font-size: 0.85rem;
+    color: #E2E8F0;
+}
+.wl-summary-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.18rem 0.62rem;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 0.8rem;
+}
+.wl-grid {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.9rem;
+    width: 100%;
+}
+.wl-col {
+    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+}
+@media (max-width: 960px) {
+    .wl-grid {
+        flex-direction: column;
+    }
+    .wl-col {
+        width: 100%;
+    }
+}
+.wl-sector-card {
+    background: #111827;
+    border: 1px solid #1F2937;
+    border-radius: 14px;
+    padding: 0.8rem 0.95rem 0.55rem;
+    box-sizing: border-box;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.24);
+}
+.wl-sector-hdr {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding-bottom: 0.58rem;
+    margin-bottom: 0.22rem;
+    border-bottom: 1px solid #1F2937;
+}
+.wl-sector-title {
+    font-size: 0.95rem;
+    font-weight: 800;
+    color: #F8FAFC;
+    letter-spacing: -0.01em;
+}
+.wl-sector-count {
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: #94A3B8;
+    margin-left: 0.35rem;
+}
+.wl-sector-avg {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.14rem 0.52rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    background: rgba(148, 163, 184, 0.12);
+    white-space: nowrap;
+}
+.wl-row {
+    display: flex;
+    align-items: center;
+    gap: 0.72rem;
+    padding: 0.52rem 0.35rem;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.10);
+    border-radius: 8px;
+    transition: background-color 0.14s ease;
+}
+.wl-row:last-child {
+    border-bottom: none;
+}
+.wl-row:hover {
+    background-color: rgba(148, 163, 184, 0.08);
+}
+.wl-spark {
+    width: 78px;
+    height: 32px;
+    flex: 0 0 78px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.wl-spark-empty {
+    width: 78px;
+    height: 32px;
+    border-radius: 6px;
+    background: rgba(148, 163, 184, 0.08);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #64748B;
+    font-size: 0.68rem;
+}
+.wl-info {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+.wl-name {
+    font-size: 0.89rem;
+    font-weight: 700;
+    color: #F1F5F9;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1.28;
+}
+.wl-meta {
+    display: flex;
+    align-items: center;
+    gap: 0.34rem;
+    margin-top: 0.1rem;
+    font-size: 0.71rem;
+    color: #94A3B8;
+    line-height: 1.2;
+}
+.wl-mkt-tag {
+    display: inline-block;
+    padding: 0.04rem 0.3rem;
+    border-radius: 4px;
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+}
+.wl-mkt-us {
+    background: rgba(56, 189, 248, 0.14);
+    color: #38BDF8;
+}
+.wl-mkt-kr {
+    background: rgba(251, 191, 36, 0.14);
+    color: #FBBF24;
+}
+.wl-price-col {
+    flex: 0 0 auto;
+    text-align: right;
+    line-height: 1.24;
+    white-space: nowrap;
+}
+.wl-price {
+    font-size: 0.9rem;
+    font-weight: 800;
+    color: #F8FAFC;
+    font-variant-numeric: tabular-nums;
+}
+.wl-pct {
+    font-size: 0.78rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+.wl-pct-sub {
+    font-size: 0.67rem;
+    font-weight: 600;
+    color: #94A3B8;
+    font-variant-numeric: tabular-nums;
 }
 </style>""",
     unsafe_allow_html=True,
@@ -3556,9 +3876,657 @@ def render_ma_chart(
 
 
 # -----------------------------------------------------------------------------
+# 섹터별 워치리스트 (3거래일 스파크라인 · 토스 스타일 다크모드 리스트)
+# -----------------------------------------------------------------------------
+def _extract_close_series(raw: object, ticker: str, tz_name: str) -> pd.Series:
+    """yf.download 결과(MultiIndex/단일 DataFrame)에서 해당 티커의 Close 시계열을 거래소 현지 시각으로 추출합니다."""
+    if raw is None or not isinstance(raw, pd.DataFrame) or raw.empty:
+        return pd.Series(dtype=float)
+    try:
+        if isinstance(raw.columns, pd.MultiIndex):
+            lvl0 = raw.columns.get_level_values(0)
+            lvl1 = raw.columns.get_level_values(-1)
+            if ticker in lvl0:
+                sub = raw[ticker]
+            elif ticker in lvl1:
+                sub = raw.xs(ticker, axis=1, level=-1)
+            else:
+                return pd.Series(dtype=float)
+        else:
+            sub = raw
+        if "Close" not in sub.columns:
+            return pd.Series(dtype=float)
+        close = pd.to_numeric(sub["Close"], errors="coerce").dropna().astype(float)
+        if close.empty:
+            return pd.Series(dtype=float)
+        idx = pd.DatetimeIndex(close.index)
+        if idx.tz is not None:
+            idx = idx.tz_convert(tz_name).tz_localize(None)
+        close = pd.Series(close.values, index=idx).sort_index()
+        return close[~close.index.duplicated(keep="last")]
+    except Exception:  # noqa: BLE001
+        return pd.Series(dtype=float)
+
+
+@st.cache_data(ttl=300, show_spinner=False)
+def load_sector_watchlist_data() -> tuple[dict[str, dict], str]:
+    """섹터별 워치리스트 전 종목의 최근 3거래일 시간봉 스파크라인 및 1일·3일 등락률을 일괄 조회합니다."""
+    us_tickers: list[str] = []
+    kr_tickers: list[str] = []
+    for _, items in SECTOR_WATCHLIST:
+        for _, sym, mkt in items:
+            if mkt == "KR":
+                kr_tickers.append(sym)
+            else:
+                us_tickers.append(sym)
+
+    quotes: dict[str, dict] = {}
+    groups = [
+        (us_tickers, "America/New_York"),
+        (kr_tickers, "Asia/Seoul"),
+    ]
+
+    for syms, tz_name in groups:
+        if not syms:
+            continue
+        try:
+            raw_1h = yf.download(
+                tickers=syms,
+                period="5d",
+                interval="1h",
+                auto_adjust=False,
+                progress=False,
+                group_by="ticker",
+                threads=True,
+            )
+        except Exception:  # noqa: BLE001
+            raw_1h = pd.DataFrame()
+        try:
+            raw_1d = yf.download(
+                tickers=syms,
+                period="10d",
+                interval="1d",
+                auto_adjust=False,
+                progress=False,
+                group_by="ticker",
+                threads=True,
+            )
+        except Exception:  # noqa: BLE001
+            raw_1d = pd.DataFrame()
+
+        for sym in syms:
+            s_1h = _extract_close_series(raw_1h, sym, tz_name)
+            s_1d = _extract_close_series(raw_1d, sym, tz_name)
+
+            if s_1h.empty and s_1d.empty:
+                quotes[sym] = {
+                    "price": None,
+                    "pct_1d": None,
+                    "pct_3d": None,
+                    "spark_values": [],
+                    "daily_closes": [],
+                    "as_of": "-",
+                    "source": "yfinance",
+                    "error": "데이터 없음",
+                }
+                continue
+
+            # 스파크라인: 최근 3거래일 1시간봉 (없으면 최근 4일 일봉 종가 폴백)
+            if not s_1h.empty:
+                h_days = s_1h.index.normalize()
+                uniq_days = pd.Index(h_days).unique().sort_values()
+                last3_days = uniq_days[-3:]
+                spark_s = s_1h[h_days.isin(last3_days)]
+                spark_values = [float(v) for v in spark_s.values]
+                last_h_date = pd.Timestamp(s_1h.index[-1]).normalize()
+            else:
+                spark_values = [float(v) for v in s_1d.tail(4).values]
+                last_h_date = None
+
+            # 최신가 결정 (시간봉 날짜가 일봉 날짜 이상이면 최신 시간봉 가격 사용)
+            if not s_1d.empty:
+                last_d_date = pd.Timestamp(s_1d.index[-1]).normalize()
+                if not s_1h.empty and last_h_date is not None and last_h_date >= last_d_date:
+                    latest_price = float(s_1h.iloc[-1])
+                    as_of = last_h_date.strftime("%Y-%m-%d")
+                else:
+                    latest_price = float(s_1d.iloc[-1])
+                    as_of = last_d_date.strftime("%Y-%m-%d")
+
+                # 1일 등락률
+                if not s_1h.empty and last_h_date is not None and last_h_date > last_d_date:
+                    prev_1d = float(s_1d.iloc[-1])
+                elif len(s_1d) >= 2:
+                    prev_1d = float(s_1d.iloc[-2])
+                else:
+                    prev_1d = float(s_1d.iloc[0])
+
+                # 3거래일 누적 등락률
+                if not s_1h.empty and last_h_date is not None and last_h_date > last_d_date:
+                    base_3d = float(s_1d.iloc[-3]) if len(s_1d) >= 3 else float(s_1d.iloc[0])
+                elif len(s_1d) >= 4:
+                    base_3d = float(s_1d.iloc[-4])
+                else:
+                    base_3d = float(s_1d.iloc[0])
+            else:
+                latest_price = float(s_1h.iloc[-1])
+                as_of = pd.Timestamp(s_1h.index[-1]).strftime("%Y-%m-%d")
+                prev_1d = float(spark_values[0]) if spark_values else latest_price
+                base_3d = float(spark_values[0]) if spark_values else latest_price
+
+            pct_1d = ((latest_price - prev_1d) / prev_1d * 100.0) if prev_1d else 0.0
+            pct_3d = ((latest_price - base_3d) / base_3d * 100.0) if base_3d else 0.0
+
+            daily_closes = (
+                [(pd.Timestamp(d).strftime("%Y-%m-%d"), float(v)) for d, v in s_1d.tail(6).items()]
+                if not s_1d.empty
+                else []
+            )
+            quotes[sym] = {
+                "price": latest_price,
+                "pct_1d": pct_1d,
+                "pct_3d": pct_3d,
+                "spark_values": spark_values,
+                "daily_closes": daily_closes,
+                "as_of": as_of,
+                "source": "yfinance",
+                "error": None,
+            }
+
+    fetched_kst = datetime.now(KST).strftime("%Y-%m-%d %H:%M:%S KST")
+    return quotes, fetched_kst
+
+
+def _to_toss_symbol(yf_sym: str, market: str) -> str:
+    """yfinance 티커를 토스증권 Open API 심볼 형식으로 변환합니다."""
+    if market == "KR":
+        return yf_sym.replace(".KS", "").replace(".KQ", "").strip()
+    return yf_sym.replace("-", ".").strip().upper()
+
+
+@st.cache_data(ttl=30, show_spinner=False)
+def _fetch_toss_watchlist_quotes() -> dict:
+    """토스증권 Open API로 워치리스트 전 종목(미국·국내 전체) 실시간 현재가를 20개씩 묶어 조회합니다."""
+    client_id, client_secret = _load_toss_credentials()
+    if not client_id or not client_secret:
+        return {
+            "status": "unconfigured",
+            "status_message": ".env 미설정 → yfinance 대체",
+            "quotes": {},
+            "latest_data_kst": None,
+        }
+
+    toss_syms: list[str] = []
+    reverse_map: dict[str, str] = {}
+    for _, items in SECTOR_WATCHLIST:
+        for _, yf_sym, mkt in items:
+            tsym = _to_toss_symbol(yf_sym, mkt)
+            key_u = tsym.upper()
+            if key_u not in reverse_map:
+                reverse_map[key_u] = yf_sym
+                toss_syms.append(tsym)
+
+    quotes: dict[str, dict] = {}
+    timestamps: list[datetime] = []
+    batch_size = 20
+    last_err: Optional[str] = None
+
+    for i in range(0, len(toss_syms), batch_size):
+        chunk = toss_syms[i : i + batch_size]
+        try:
+            payload = _toss_get_json(
+                "/api/v1/prices",
+                {"symbols": ",".join(chunk)},
+                client_id,
+                client_secret,
+            )
+            for row in payload.get("result", []) or []:
+                rsym = str(row.get("symbol", "")).upper()
+                raw_price = row.get("lastPrice")
+                yf_key = reverse_map.get(rsym)
+                if not yf_key or raw_price is None:
+                    continue
+                ts_kst = _parse_iso_to_kst(row.get("timestamp"))
+                if ts_kst is not None:
+                    timestamps.append(ts_kst)
+                quotes[yf_key] = {
+                    "price": float(raw_price),
+                    "timestamp_kst": ts_kst,
+                    "currency": str(row.get("currency", "USD")),
+                }
+        except PermissionError as exc:
+            return {
+                "status": "error",
+                "status_message": f"토스 연동 오류 → yfinance 대체 ({exc})",
+                "quotes": {},
+                "latest_data_kst": None,
+            }
+        except Exception as exc:  # noqa: BLE001
+            last_err = str(exc)
+            if not quotes and i == 0:
+                return {
+                    "status": "error",
+                    "status_message": f"토스 연동 오류 → yfinance 대체 ({exc})",
+                    "quotes": {},
+                    "latest_data_kst": None,
+                }
+            continue
+
+    if not quotes:
+        return {
+            "status": "error",
+            "status_message": f"토스 시세 응답 없음 → yfinance 대체{f' ({last_err})' if last_err else ''}",
+            "quotes": {},
+            "latest_data_kst": None,
+        }
+
+    return {
+        "status": "connected",
+        "status_message": f"토스 실시간 {len(quotes)}/{len(toss_syms)}종목 연동" + (" (일부 배치 오류)" if last_err else ""),
+        "quotes": quotes,
+        "latest_data_kst": max(timestamps) if timestamps else None,
+    }
+
+
+def _apply_toss_watchlist_overlay(base_quotes: dict[str, dict], toss_bundle: dict) -> dict[str, dict]:
+    """캐시된 yfinance 기본 시계열을 변경하지 않고 토스 실시간 현재가를 덮어쓴 새 딕셔너리를 반환합니다."""
+    toss_map = toss_bundle.get("quotes") or {}
+    out: dict[str, dict] = {}
+    for _, items in SECTOR_WATCHLIST:
+        for _, sym, mkt in items:
+            q = dict(base_quotes.get(sym, {}))
+            spark = list(q.get("spark_values", []))
+            tq = toss_map.get(sym)
+            if tq is not None and tq.get("price") is not None:
+                live_price = float(tq["price"])
+                live_ts_kst = tq.get("timestamp_kst")
+                if mkt == "KR":
+                    live_trade_date = (live_ts_kst or datetime.now(KST)).strftime("%Y-%m-%d")
+                else:
+                    live_trade_date = _to_us_trading_date(live_ts_kst).strftime("%Y-%m-%d")
+
+                daily_closes = q.get("daily_closes") or []
+                if daily_closes:
+                    last_d_date = daily_closes[-1][0]
+                    if live_trade_date > last_d_date:
+                        prev_1d = float(daily_closes[-1][1])
+                        base_3d = float(daily_closes[-3][1]) if len(daily_closes) >= 3 else float(daily_closes[0][1])
+                        spark.append(live_price)
+                    else:
+                        prev_1d = float(daily_closes[-2][1]) if len(daily_closes) >= 2 else float(daily_closes[0][1])
+                        base_3d = float(daily_closes[-4][1]) if len(daily_closes) >= 4 else float(daily_closes[0][1])
+                        if len(spark) >= 2:
+                            spark[-1] = live_price
+                        elif len(spark) == 1:
+                            spark.append(live_price)
+                        else:
+                            spark = [live_price]
+                    q["pct_1d"] = ((live_price - prev_1d) / prev_1d * 100.0) if prev_1d else 0.0
+                    q["pct_3d"] = ((live_price - base_3d) / base_3d * 100.0) if base_3d else 0.0
+                else:
+                    if len(spark) >= 2:
+                        spark[-1] = live_price
+                    elif len(spark) == 1:
+                        spark.append(live_price)
+                    else:
+                        spark = [live_price]
+
+                q["price"] = live_price
+                q["spark_values"] = spark
+                q["as_of"] = live_trade_date
+                q["source"] = "toss"
+                q["error"] = None
+            out[sym] = q
+    return out
+
+
+def _build_sparkline_svg(
+    values: list[float],
+    color: str,
+    grad_id: str,
+    width: int = 78,
+    height: int = 32,
+) -> str:
+    """최근 3거래일 가격 시계열을 그라데이션 영역 포함 초경량 인라인 SVG 스파크라인으로 생성합니다."""
+    clean = [float(v) for v in values if v is not None and np.isfinite(v)]
+    if len(clean) < 2:
+        return '<div class="wl-spark-empty">-</div>'
+
+    safe_id = re.sub(r"[^A-Za-z0-9]", "_", grad_id)
+    pad_x, pad_y = 2.5, 4.0
+    plot_w = width - pad_x * 2 - 2.0  # 우측 끝 점 여백
+    plot_h = height - pad_y * 2
+
+    vmin = min(clean)
+    vmax = max(clean)
+    span = vmax - vmin
+    n = len(clean)
+
+    def _xy(i: int, val: float) -> tuple[float, float]:
+        x = pad_x + (i / (n - 1)) * plot_w
+        if span <= 1e-12:
+            y = pad_y + plot_h / 2.0
+        else:
+            y = pad_y + (1.0 - (val - vmin) / span) * plot_h
+        return x, y
+
+    pts = [_xy(i, v) for i, v in enumerate(clean)]
+    line_pts = " ".join(f"{x:.1f},{y:.1f}" for x, y in pts)
+    area_pts = (
+        f"{pts[0][0]:.1f},{height - 1.5:.1f} "
+        + line_pts
+        + f" {pts[-1][0]:.1f},{height - 1.5:.1f}"
+    )
+    base_y = pts[0][1]
+    end_x, end_y = pts[-1]
+
+    return (
+        f'<svg width="{width}" height="{height}" viewBox="0 0 {width} {height}" '
+        f'xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'
+        f'<defs><linearGradient id="sg_{safe_id}" x1="0" y1="0" x2="0" y2="1">'
+        f'<stop offset="0%" stop-color="{color}" stop-opacity="0.32"/>'
+        f'<stop offset="100%" stop-color="{color}" stop-opacity="0.0"/>'
+        f'</linearGradient></defs>'
+        f'<line x1="{pad_x:.1f}" y1="{base_y:.1f}" x2="{end_x:.1f}" y2="{base_y:.1f}" '
+        f'stroke="rgba(148,163,184,0.28)" stroke-width="0.9" stroke-dasharray="2,2"/>'
+        f'<polygon points="{area_pts}" fill="url(#sg_{safe_id})"/>'
+        f'<polyline points="{line_pts}" fill="none" stroke="{color}" '
+        f'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>'
+        f'<circle cx="{end_x:.1f}" cy="{end_y:.1f}" r="2.1" fill="{color}"/>'
+        f'</svg>'
+    )
+
+
+def render_sector_watchlist_tab(use_live_toss: bool = True) -> None:
+    """섹터별 스파크라인 워치리스트 탭을 렌더링합니다."""
+    total_cnt = sum(len(items) for _, items in SECTOR_WATCHLIST)
+
+    c_scheme, c_basis, c_sort, c_cols = st.columns(
+        [1.55, 1.4, 1.0, 0.95], vertical_alignment="bottom"
+    )
+    with c_scheme:
+        color_scheme = st.radio(
+            "색상 기준",
+            options=["🇰🇷 상승 빨강 · 하락 파랑", "🇺🇸 상승 초록 · 하락 빨강"],
+            index=0,
+            horizontal=True,
+            key="wl_color_scheme",
+        )
+    with c_basis:
+        basis_choice = st.radio(
+            "표시 · 라인 색상 기준",
+            options=["1일 등락 기준", "3거래일 누적"],
+            index=0,
+            horizontal=True,
+            key="wl_basis_choice",
+            help="스파크라인 곡선은 항상 최근 3거래일 시간봉 흐름을 그리며, 곡선 색상과 대표 등락률이 선택한 기준에 맞춰 동기화됩니다.",
+        )
+    with c_sort:
+        sort_choice = st.selectbox(
+            "섹터 내 정렬",
+            options=["기본 순서", "상승률 순", "하락률 순"],
+            index=0,
+            key="wl_sort_choice",
+        )
+    with c_cols:
+        cols_choice = st.selectbox(
+            "카드 배치",
+            options=["2열 보기", "3열 보기", "1열 보기"],
+            index=0,
+            key="wl_cols_choice",
+        )
+
+    f_sec, f_q = st.columns([1.3, 2.2])
+    sector_names = ["전체"] + [name for name, _ in SECTOR_WATCHLIST]
+    with f_sec:
+        selected_sector = st.selectbox("섹터 필터", options=sector_names, index=0, key="wl_sector_filter")
+    with f_q:
+        search_q = st.text_input("종목명 / 티커 검색", value="", placeholder="예: 엔비디아, NVDA, 삼성, 005930", key="wl_search_q").strip().lower()
+
+    spinner_msg = (
+        f"섹터별 {total_cnt}종목의 토스 실시간 시세 및 최근 3거래일 흐름을 불러오는 중입니다..."
+        if use_live_toss
+        else f"섹터별 {total_cnt}종목의 yfinance 최근 3거래일 시세 데이터를 불러오는 중입니다..."
+    )
+    with st.spinner(spinner_msg):
+        base_quotes, fetched_kst = load_sector_watchlist_data()
+        toss_bundle: Optional[dict] = None
+        if use_live_toss:
+            toss_bundle = _fetch_toss_watchlist_quotes()
+            quotes = (
+                _apply_toss_watchlist_overlay(base_quotes, toss_bundle)
+                if toss_bundle.get("quotes")
+                else base_quotes
+            )
+        else:
+            quotes = base_quotes
+
+    if color_scheme.startswith("🇰🇷"):
+        up_color, down_color, flat_color = "#F04452", "#3182F6", "#94A3B8"
+        up_bg, down_bg = "rgba(240, 68, 82, 0.16)", "rgba(49, 130, 246, 0.16)"
+    else:
+        up_color, down_color, flat_color = "#22C55E", "#EF4444", "#94A3B8"
+        up_bg, down_bg = "rgba(34, 197, 94, 0.16)", "rgba(239, 68, 68, 0.16)"
+
+    use_3d_primary = basis_choice.startswith("3거래일")
+    primary_key = "pct_3d" if use_3d_primary else "pct_1d"
+    sub_key = "pct_1d" if use_3d_primary else "pct_3d"
+    sub_prefix = "1일" if use_3d_primary else "3일"
+    grid_cols = {"1열 보기": 1, "2열 보기": 2, "3열 보기": 3}.get(cols_choice, 2)
+
+    def _pick_color(val: Optional[float]) -> str:
+        if val is None or abs(val) < 0.005:
+            return flat_color
+        return up_color if val > 0 else down_color
+
+    def _fmt_price(val: Optional[float], mkt: str) -> str:
+        if val is None:
+            return "-"
+        return f"{val:,.0f}원" if mkt == "KR" else f"${val:,.2f}"
+
+    def _fmt_pct(val: Optional[float]) -> str:
+        if val is None:
+            return "-"
+        if abs(val) < 0.005:
+            return "0.00%"
+        return f"{val:+.2f}%"
+
+    # 필터링 및 요약 통계 계산
+    filtered_sectors: list[tuple[str, list[tuple[str, str, str]]]] = []
+    loaded_cnt = up_cnt = down_cnt = flat_cnt = 0
+    for sec_name, items in SECTOR_WATCHLIST:
+        if selected_sector != "전체" and sec_name != selected_sector:
+            continue
+        matched = [
+            it for it in items
+            if not search_q or (search_q in it[0].lower() or search_q in it[1].lower())
+        ]
+        if not matched:
+            continue
+        if sort_choice == "상승률 순":
+            matched = sorted(
+                matched,
+                key=lambda x: quotes.get(x[1], {}).get(primary_key) if quotes.get(x[1], {}).get(primary_key) is not None else -9999.0,
+                reverse=True,
+            )
+        elif sort_choice == "하락률 순":
+            matched = sorted(
+                matched,
+                key=lambda x: quotes.get(x[1], {}).get(primary_key) if quotes.get(x[1], {}).get(primary_key) is not None else 9999.0,
+            )
+        filtered_sectors.append((sec_name, matched))
+        for _, sym, _ in matched:
+            q = quotes.get(sym, {})
+            pv = q.get(primary_key)
+            if pv is None:
+                continue
+            loaded_cnt += 1
+            if abs(pv) < 0.005:
+                flat_cnt += 1
+            elif pv > 0:
+                up_cnt += 1
+            else:
+                down_cnt += 1
+
+    # 상단 요약 바
+    basis_note = "라인: 최근 3거래일 흐름 · 색상/대표%: 3거래일 누적" if use_3d_primary else "라인: 최근 3거래일 흐름 · 색상/대표%: 전일 대비(1일)"
+    if use_live_toss and toss_bundle is not None:
+        if toss_bundle.get("status") == "connected":
+            t_cnt = len(toss_bundle.get("quotes") or {})
+            t_ts = _format_kst_short(toss_bundle.get("latest_data_kst"))
+            src_pill = (
+                f'<span class="wl-summary-pill" style="background:rgba(56,189,248,0.16); color:#38BDF8;">'
+                f'⚡ 토스 실시간 {t_cnt}/{total_cnt} · {t_ts} (30초 캐시)</span>'
+            )
+        else:
+            warn_msg = html.escape(str(toss_bundle.get("status_message", "토스 연동 오류 → yfinance 대체")))
+            src_pill = (
+                f'<span class="wl-summary-pill" style="background:rgba(250,204,21,0.16); color:#FACC15;">'
+                f'⚠️ {warn_msg}</span>'
+            )
+    else:
+        src_pill = (
+            f'<span class="wl-summary-pill" style="background:rgba(148,163,184,0.14); color:#CBD5E1;">'
+            f'📊 yfinance 기준 · 조회 {fetched_kst} (5분 캐시)</span>'
+        )
+    summary_html = (
+        '<div class="wl-summary-bar">'
+        f'<strong>📊 워치리스트 요약 ({loaded_cnt}종목)</strong>'
+        f'<span class="wl-summary-pill" style="background:{up_bg}; color:{up_color};">▲ 상승 {up_cnt}</span>'
+        f'<span class="wl-summary-pill" style="background:{down_bg}; color:{down_color};">▼ 하락 {down_cnt}</span>'
+        f'<span class="wl-summary-pill" style="background:rgba(148,163,184,0.14); color:{flat_color};">— 보합 {flat_cnt}</span>'
+        f'{src_pill}'
+        f'<span style="margin-left:auto; font-size:0.75rem; color:#94A3B8;">{basis_note}</span>'
+        '</div>'
+    )
+    st.markdown(summary_html.replace("$", "&#36;"), unsafe_allow_html=True)
+
+    if not filtered_sectors:
+        st.info("검색 조건에 맞는 종목이 없습니다.")
+        return
+
+    # 섹터 카드 HTML 조립 (최단 열 우선 Masonry 배치 · 들여쓰기 0칸 · 달러 기호 &#36; 이스케이프)
+    eff_cols = min(grid_cols, len(filtered_sectors))
+    col_buckets: list[list[str]] = [[] for _ in range(eff_cols)]
+    col_heights: list[float] = [0.0] * eff_cols
+    for sec_name, items in filtered_sectors:
+        vals = [quotes.get(sym, {}).get(primary_key) for _, sym, _ in items]
+        valid_vals = [float(v) for v in vals if v is not None]
+        if valid_vals:
+            avg_v = sum(valid_vals) / len(valid_vals)
+            avg_col = _pick_color(avg_v)
+            avg_bg = up_bg if avg_v > 0.005 else (down_bg if avg_v < -0.005 else "rgba(148,163,184,0.12)")
+            avg_pill = f'<span class="wl-sector-avg" style="color:{avg_col}; background:{avg_bg};">평균 {avg_v:+.2f}%</span>'
+        else:
+            avg_pill = '<span class="wl-sector-avg" style="color:#94A3B8;">평균 -</span>'
+
+        rows_html: list[str] = []
+        for disp_name, sym, mkt in items:
+            q = quotes.get(sym, {})
+            price_val = q.get("price")
+            p_val = q.get(primary_key)
+            s_val = q.get(sub_key)
+            spark_vals = q.get("spark_values", [])
+            line_col = _pick_color(p_val)
+            svg_html = _build_sparkline_svg(spark_vals, line_col, grad_id=sym) if spark_vals else '<div class="wl-spark-empty">-</div>'
+
+            mkt_cls = "wl-mkt-kr" if mkt == "KR" else "wl-mkt-us"
+            mkt_lbl = "KR" if mkt == "KR" else "US"
+            disp_ticker = sym.replace(".KS", "").replace(".KQ", "") if mkt == "KR" else sym
+            safe_name = html.escape(disp_name)
+            safe_ticker = html.escape(disp_ticker)
+
+            if q.get("error"):
+                sub_html = f'<div class="wl-pct-sub">{html.escape(str(q["error"]))}</div>'
+            else:
+                sub_html = f'<div class="wl-pct-sub">{sub_prefix} {_fmt_pct(s_val)}</div>'
+
+            live_mark = '<span style="color:#38BDF8; font-weight:700;" title="토스 Open API 실시간 시세">⚡</span>' if q.get("source") == "toss" else ""
+            rows_html.append(
+                '<div class="wl-row">'
+                f'<div class="wl-spark">{svg_html}</div>'
+                '<div class="wl-info">'
+                f'<div class="wl-name">{safe_name}</div>'
+                f'<div class="wl-meta"><span class="wl-mkt-tag {mkt_cls}">{mkt_lbl}</span><span>{safe_ticker}</span>{live_mark}</div>'
+                '</div>'
+                '<div class="wl-price-col">'
+                f'<div class="wl-price">{_fmt_price(price_val, mkt)}</div>'
+                f'<div class="wl-pct" style="color:{line_col};">{_fmt_pct(p_val)}</div>'
+                f'{sub_html}'
+                '</div>'
+                '</div>'
+            )
+
+        card_html = (
+            '<div class="wl-sector-card">'
+            '<div class="wl-sector-hdr">'
+            f'<div><span class="wl-sector-title">{html.escape(sec_name)}</span>'
+            f'<span class="wl-sector-count">{len(items)}</span></div>'
+            f'{avg_pill}'
+            '</div>'
+            + "".join(rows_html)
+            + '</div>'
+        )
+        best_col = min(range(eff_cols), key=lambda c: col_heights[c])
+        col_buckets[best_col].append(card_html)
+        col_heights[best_col] += len(items) + 1.6
+
+    cols_html = [f'<div class="wl-col">' + "".join(bucket) + '</div>' for bucket in col_buckets]
+    grid_html = '<div class="wl-grid">' + "".join(cols_html) + '</div>'
+    st.markdown(grid_html.replace("$", "&#36;"), unsafe_allow_html=True)
+
+
+# -----------------------------------------------------------------------------
 # 메인 화면 구성 (4단계 Waterfall · 3분 컷 대시보드)
 # -----------------------------------------------------------------------------
 def main() -> None:
+    tab_options = ["🚦 4단계 매매 신호등", "📈 섹터별 워치리스트", "⚙️ 전략 가이드 · 가격 설정"]
+    active_tab = st.segmented_control(
+        "화면 선택",
+        options=tab_options,
+        default=tab_options[0],
+        label_visibility="collapsed",
+        key="main_nav_tab",
+    )
+    if active_tab is None:
+        active_tab = tab_options[0]
+
+    if active_tab == tab_options[1]:
+        wl_sec_cnt = len(SECTOR_WATCHLIST)
+        wl_all_items = [it for _, items in SECTOR_WATCHLIST for it in items]
+        wl_total_cnt = len(wl_all_items)
+        wl_us_cnt = sum(1 for _, _, m in wl_all_items if m == "US")
+        wl_kr_cnt = wl_total_cnt - wl_us_cnt
+        wl_hdr, wl_mode_col, wl_btn_col = st.columns([3.6, 2.3, 1.3], vertical_alignment="bottom")
+        with wl_hdr:
+            st.title("📈 섹터별 워치리스트 (3거래일 스파크라인)")
+            st.caption(f"{wl_sec_cnt}개 핵심 섹터 · {wl_total_cnt}종목 (미국 {wl_us_cnt} / 국내 {wl_kr_cnt}) · 토스 Open API 실시간 현재가 + yfinance 최근 3거래일 1시간봉")
+        with wl_mode_col:
+            wl_data_mode = st.radio(
+                "데이터 기준 선택",
+                options=["⚡ 토스 실시간", "📊 yfinance 기준"],
+                index=0,
+                horizontal=True,
+                key="wl_data_mode",
+                help=f"토스 실시간 선택 시 미국 {wl_us_cnt}종목(데이·프리·정규·애프터) 및 국내 {wl_kr_cnt}종목 현재가를 토스 Open API 실시간 시세로 덮어씁니다.",
+            )
+        with wl_btn_col:
+            if st.button("🔄 워치리스트 새로고침", width="stretch", type="primary", key="wl_refresh_btn"):
+                load_sector_watchlist_data.clear()
+                _fetch_toss_watchlist_quotes.clear()
+                st.rerun()
+        render_sector_watchlist_tab(use_live_toss=wl_data_mode.startswith("⚡"))
+        return
+
+    if active_tab == tab_options[2]:
+        st.title("⚙️ 전략 가이드 · 고정 가격대 설정")
+        st.caption("KBE × HYG/IEF 2단 신용 방어선 · 단계별 투입 메커니즘 · 고정 가격대 지표 영구 저장 (box_levels.json)")
+        price_cfg = _load_price_config()
+        render_strategy_guide_footer(price_cfg)
+        st.divider()
+        render_price_config_editor(price_cfg)
+        return
+
     header_col, mode_col, btn_col = st.columns([3.6, 2.3, 1.3], vertical_alignment="bottom")
     with header_col:
         st.title("🚦 미국 증시 4단계 Waterfall 신호등 대시보드")
@@ -4013,18 +4981,6 @@ def main() -> None:
             "</div>"
         ).replace("$", "&#36;")
         st.markdown(btc_html, unsafe_allow_html=True)
-
-    # -------------------------------------------------------------------------
-    # 맨 하단 고정 참조: KBE 2단 신용 방어선 & 단계별 투입 메커니즘 (HTML/CSS 커스텀)
-    # -------------------------------------------------------------------------
-    st.divider()
-    render_strategy_guide_footer(price_cfg)
-
-    # -------------------------------------------------------------------------
-    # 최하단: 고정 가격대 지표 요약표 & 직접 입력 수정 폼 (box_levels.json 영구 저장)
-    # -------------------------------------------------------------------------
-    st.divider()
-    render_price_config_editor(price_cfg)
 
 
 if __name__ == "__main__":
