@@ -193,7 +193,7 @@ def _download_fred_latest(series_id: str) -> tuple[Optional[float], Optional[flo
 def _fetch_intraday_quote(ticker: str, prepost: bool = True) -> Optional[dict]:
     """전일 일봉 종가 대비 현재(장중·프리/애프터·선물 포함) 등락률을 계산합니다."""
     try:
-        daily = yf.download(ticker, period="10d", interval="1d", auto_adjust=True, progress=False)
+        daily = yf.download(ticker, period="10d", interval="1d", auto_adjust=False, progress=False)
         if daily is None or daily.empty:
             return None
         if isinstance(daily.columns, pd.MultiIndex):
@@ -209,7 +209,7 @@ def _fetch_intraday_quote(ticker: str, prepost: bool = True) -> Optional[dict]:
 
         # 분봉(prepost 포함)으로 최신 체결가 보강
         try:
-            intra = yf.download(ticker, period="2d", interval="5m", prepost=prepost, auto_adjust=True, progress=False)
+            intra = yf.download(ticker, period="2d", interval="5m", prepost=prepost, auto_adjust=False, progress=False)
             if intra is not None and not intra.empty:
                 if isinstance(intra.columns, pd.MultiIndex):
                     intra = intra.xs(ticker, axis=1, level=-1) if ticker in intra.columns.get_level_values(-1) else intra.droplevel(0, axis=1)
@@ -242,7 +242,7 @@ def _fetch_daily_history(tickers: list[str], period: str = "18mo") -> dict[str, 
         tickers=tickers,
         period=period,
         interval="1d",
-        auto_adjust=True,
+        auto_adjust=False,
         progress=False,
         group_by="ticker",
         threads=True,
@@ -600,30 +600,52 @@ def run_daily_briefing(dry_run: bool = False) -> int:
 
 
 def maybe_run_post_close_briefing(now_utc: Optional[datetime] = None, dry_run: bool = False) -> int:
-    """미국 정규장 종료 직후(16:05~21:00 ET · 서머타임 자동 반영) 오늘 종가가 yfinance에 반영되면 즉시 1회 브리핑을 발송합니다."""
+    """미국 정규장 종료 30분 후(16:30~21:00 ET · 서머타임 자동 반영) 오늘·직전 거래일 종가가 yfinance에 정상 반영되면 1회 브리핑을 발송합니다."""
     ref_utc = now_utc if now_utc is not None else datetime.now(timezone.utc)
     ny_now = ref_utc.astimezone(US_EASTERN)
 
-    # 미국 평일(월~금) 정규장 종료 5분 후(16:05 ET) ~ 21:00 ET 사이만 자동 발송 체크
+    # 미국 평일(월~금) 정규장 종료 30분 후(16:30 ET) ~ 21:00 ET 사이만 자동 발송 체크
     if ny_now.weekday() > 4:
         return 0
     ny_mins = ny_now.hour * 60 + ny_now.minute
-    if not (16 * 60 + 5 <= ny_mins <= 21 * 60):
+    if not (16 * 60 + 30 <= ny_mins <= 21 * 60):
         return 0
 
     ny_today = ny_now.strftime("%Y-%m-%d")
     state = _load_state()
-    if state.get("last_briefing_us_date") == ny_today:
+    prev_briefing_date = state.get("last_briefing_us_date")
+    if prev_briefing_date == ny_today:
         return 0
 
     # yfinance에 오늘(ny_today) 확정 종가가 실제로 올라왔는지 확인 (휴장일 중복 발송 자동 방지)
-    qqq_hist = _fetch_daily_history(["QQQ"], period="10d").get("QQQ")
+    hist_check = _fetch_daily_history(["QQQ", "SOXX"], period="10d")
+    qqq_hist = hist_check.get("QQQ")
+    soxx_hist = hist_check.get("SOXX")
     if qqq_hist is None or qqq_hist.empty:
         return 0
     latest_bar_day = qqq_hist.index[-1].strftime("%Y-%m-%d")
     if latest_bar_day != ny_today:
         print(f"[{ny_now.strftime('%Y-%m-%d %H:%M ET')}] 아직 오늘({ny_today}) 확정 종가 미반영 (최신: {latest_bar_day}) — 다음 주기 대기")
         return 0
+    if soxx_hist is not None and not soxx_hist.empty:
+        soxx_latest = soxx_hist.index[-1].strftime("%Y-%m-%d")
+        if soxx_latest != ny_today:
+            print(f"[{ny_now.strftime('%Y-%m-%d %H:%M ET')}] SOXX 오늘({ny_today}) 확정 종가 미반영 (최신: {soxx_latest}) — 다음 주기 대기")
+            return 0
+
+    # 17:30 ET 이전에는 직전 브리핑 발송일이 일봉 목록에 그대로 있는지 확인 (마감 직후 전일 행 누락 방지)
+    qqq_days = {idx.strftime("%Y-%m-%d") for idx in qqq_hist.index}
+    soxx_days = {idx.strftime("%Y-%m-%d") for idx in soxx_hist.index} if (soxx_hist is not None and not soxx_hist.empty) else set()
+    earliest_day = qqq_hist.index[0].strftime("%Y-%m-%d")
+    if prev_briefing_date and (earliest_day <= prev_briefing_date < ny_today) and ny_mins < 17 * 60 + 30:
+        missing_qqq = prev_briefing_date not in qqq_days
+        missing_soxx = bool(soxx_days) and (prev_briefing_date not in soxx_days)
+        if missing_qqq or missing_soxx:
+            missing_lbl = "/".join([s for s, m in (("QQQ", missing_qqq), ("SOXX", missing_soxx)) if m])
+            print(
+                f"[{ny_now.strftime('%Y-%m-%d %H:%M ET')}] {missing_lbl} 직전 거래일({prev_briefing_date}) 행 일시 누락 감지 — 다음 주기 재시도"
+            )
+            return 0
 
     rc = run_daily_briefing(dry_run=dry_run)
     if rc == 0 and not dry_run:
