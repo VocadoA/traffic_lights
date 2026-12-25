@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta, timezone
 import html
@@ -54,6 +55,7 @@ ENV_FILE_PATH = Path(__file__).resolve().parent / ".env"
 TOSS_BASE_URL = "https://openapi.tossinvest.com"
 TOSS_PRICE_SYMBOLS = ["QQQ", "SOXX", "HYG", "IEF", "SPY", "RSP", "KBE", "SOXL", "QLD"]
 FRED_CSV_BASE = "https://fred.stlouisfed.org/graph/fredgraph.csv?id="
+TREASURY_CSV_BASE = "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv"
 _TOSS_TOKEN_CACHE: dict[str, object] = {"client_id": "", "access_token": "", "expires_at": 0.0}
 
 # 핵심 전략 파라미터
@@ -1575,24 +1577,18 @@ def _overlay_toss_price(df: pd.DataFrame, quote: dict) -> pd.DataFrame:
 
 
 def _download_fred_series(series_id: str, lookback_days: int = 400) -> pd.DataFrame:
-    """세인트루이스 연준(FRED) 공개 CSV에서 최근 구간(cosd)만 API 키 없이 빠르게 가져옵니다."""
+    """세인트루이스 연준(FRED) 공개 CSV에서 최근 구간(cosd)만 빠르게 가져옵니다 (클라우드 차단 시 6초 빠른 실패)."""
     start_str = (datetime.now(KST).date() - timedelta(days=lookback_days)).strftime("%Y-%m-%d")
     url = f"{FRED_CSV_BASE}{series_id}&cosd={start_str}"
-    headers = {"User-Agent": "Mozilla/5.0 (compatible; StockDashboard/1.0)"}
+    headers = {
+        "User-Agent": (
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+            "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
+        )
+    }
 
-    last_exc: Optional[Exception] = None
-    resp = None
-    for attempt in range(2):
-        try:
-            resp = requests.get(url, headers=headers, timeout=20)
-            resp.raise_for_status()
-            break
-        except Exception as exc:  # noqa: BLE001
-            last_exc = exc
-            if attempt == 0:
-                time.sleep(0.5)
-    if resp is None:
-        raise RuntimeError(f"FRED({series_id}) 요청 실패: {last_exc}")
+    resp = requests.get(url, headers=headers, timeout=6)
+    resp.raise_for_status()
 
     raw = pd.read_csv(io.StringIO(resp.text))
     if raw.shape[1] < 2:
@@ -1606,6 +1602,88 @@ def _download_fred_series(series_id: str, lookback_days: int = 400) -> pd.DataFr
     df = pd.DataFrame({"Close": cleaned[val_col].values}, index=cleaned[date_col]).sort_index()
     df.index.name = "Date"
     return df
+
+
+def _download_treasury_curve_raw(curve_type: str) -> pd.DataFrame:
+    """미국 재무부 공식 일별 금리 CSV를 내려받습니다 (연초 데이터 부족 시 전년도 CSV 자동 병합)."""
+    headers = {
+        "User-Agent": (
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+            "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
+        )
+    }
+    cur_year = datetime.now(US_EASTERN).year
+    years = [cur_year]
+    frames: list[pd.DataFrame] = []
+    for yr in years:
+        url = (
+            f"{TREASURY_CSV_BASE}/{yr}/all"
+            f"?type={curve_type}&field_tdr_date_value={yr}&page&_format=csv"
+        )
+        resp = requests.get(url, headers=headers, timeout=8)
+        resp.raise_for_status()
+        df_yr = pd.read_csv(io.StringIO(resp.text))
+        if not df_yr.empty and "Date" in df_yr.columns:
+            frames.append(df_yr)
+        if yr == cur_year and (not frames or len(frames[0]) < 5):
+            years.append(cur_year - 1)
+
+    if not frames:
+        raise ValueError(f"미 재무부({curve_type}) CSV가 비어 있습니다.")
+    merged = pd.concat(frames, ignore_index=True)
+    merged["Date"] = pd.to_datetime(merged["Date"], errors="coerce")
+    merged = merged.dropna(subset=["Date"]).copy()
+    merged = merged.drop_duplicates(subset=["Date"], keep="last").sort_values("Date").reset_index(drop=True)
+    merged = merged.set_index("Date")
+    merged.index.name = "Date"
+    return merged
+
+
+def _find_col_ci(df: pd.DataFrame, target_name: str) -> Optional[str]:
+    target_l = target_name.strip().lower()
+    for col in df.columns:
+        if str(col).strip().lower() == target_l:
+            return str(col)
+    return None
+
+
+def _download_real10y_series() -> tuple[pd.DataFrame, str, str]:
+    """미 10년 실질금리: 미 재무부 공식 CSV 우선 조회 → 실패 시 FRED DFII10(6초) 폴백."""
+    try:
+        raw = _download_treasury_curve_raw("daily_treasury_real_yield_curve")
+        col10 = _find_col_ci(raw, "10 yr")
+        if not col10:
+            raise ValueError("미 재무부 실질금리 CSV에 '10 YR' 컬럼이 없습니다.")
+        s = pd.to_numeric(raw[col10], errors="coerce").dropna()
+        if s.empty:
+            raise ValueError("미 재무부 실질금리 10Y 값이 비어 있습니다.")
+        df = pd.DataFrame({"Close": s.values}, index=s.index).sort_index()
+        df.index.name = "Date"
+        return df, "미 재무부 10Y 실질", "treasury"
+    except Exception:  # noqa: BLE001
+        df = _download_fred_series("DFII10")
+        return df, "FRED DFII10", "fred"
+
+
+def _download_t10y2y_series() -> tuple[pd.DataFrame, str, str]:
+    """장단기 금리차(10Y-2Y): 미 재무부 공식 CSV 우선 조회 → 실패 시 FRED T10Y2Y(6초) 폴백."""
+    try:
+        raw = _download_treasury_curve_raw("daily_treasury_yield_curve")
+        col10 = _find_col_ci(raw, "10 yr")
+        col2 = _find_col_ci(raw, "2 yr")
+        if not col10 or not col2:
+            raise ValueError("미 재무부 국채금리 CSV에 '10 Yr'/'2 Yr' 컬럼이 없습니다.")
+        y10 = pd.to_numeric(raw[col10], errors="coerce")
+        y2 = pd.to_numeric(raw[col2], errors="coerce")
+        spread = (y10 - y2).round(4).dropna()
+        if spread.empty:
+            raise ValueError("미 재무부 장단기 금리차(10Y-2Y) 값이 비어 있습니다.")
+        df = pd.DataFrame({"Close": spread.values}, index=spread.index).sort_index()
+        df.index.name = "Date"
+        return df, "미 재무부 10Y-2Y", "treasury"
+    except Exception:  # noqa: BLE001
+        df = _download_fred_series("T10Y2Y")
+        return df, "FRED T10Y2Y", "fred"
 
 
 def _get_yfinance_latest_kst(tickers: list[str]) -> Optional[datetime]:
@@ -1879,6 +1957,102 @@ def _compute_volume_ratio(
 
 
 @st.cache_data(ttl=1800, show_spinner=False)
+def _fetch_waterfall_base_market_data() -> dict:
+    """1번 탭 기본 데이터(yfinance 3년 일봉 14종+ · 미 재무부/FRED 실질금리·장단기금리차)를 병렬 일괄 수집합니다."""
+    core_syms = ["^TNX", "^VIX", "KBE", "HYG", "IEF", "QQQ", "SOXX", "SPY", "RSP", "SOXL", "QLD", "CL=F", "BZ=F", "BTC-USD"]
+    if datetime.now(KST).date() <= BOJ_TEMP_DEADLINE:
+        core_syms.append("JPY=X")
+
+    def _batch_yf() -> dict[str, pd.DataFrame]:
+        out: dict[str, pd.DataFrame] = {}
+        try:
+            raw = yf.download(
+                tickers=core_syms,
+                period="3y",
+                interval="1d",
+                auto_adjust=False,
+                progress=False,
+                group_by="ticker",
+                threads=True,
+            )
+        except Exception:  # noqa: BLE001
+            raw = pd.DataFrame()
+
+        if raw is not None and isinstance(raw, pd.DataFrame) and not raw.empty:
+            for sym in core_syms:
+                try:
+                    if isinstance(raw.columns, pd.MultiIndex):
+                        lvl0 = raw.columns.get_level_values(0)
+                        lvl1 = raw.columns.get_level_values(-1)
+                        if sym in lvl0:
+                            sub = raw[sym]
+                        elif sym in lvl1:
+                            sub = raw.xs(sym, axis=1, level=-1)
+                        else:
+                            continue
+                    else:
+                        sub = raw
+                    if "Close" not in sub.columns:
+                        continue
+                    keep_cols = ["Close"]
+                    if "Volume" in sub.columns:
+                        keep_cols.append("Volume")
+                    df = sub[keep_cols].dropna(subset=["Close"]).copy()
+                    if df.empty:
+                        continue
+                    idx = pd.DatetimeIndex(df.index)
+                    if idx.tz is not None:
+                        idx = idx.tz_localize(None)
+                    df.index = idx.normalize()
+                    df = df[~df.index.duplicated(keep="last")].sort_index()
+                    df.index.name = "Date"
+                    out[sym] = df
+                except Exception:  # noqa: BLE001
+                    continue
+
+        # 일괄 다운로드에서 빠진 심볼만 단건 폴백
+        for sym in core_syms:
+            if sym not in out:
+                try:
+                    _, df_single = _download_history([sym], period="3y")
+                    out[sym] = df_single
+                except Exception:  # noqa: BLE001
+                    continue
+        return out
+
+    def _safe_rate(fn) -> tuple[Optional[pd.DataFrame], str, str, Optional[Exception]]:
+        try:
+            df_r, lbl, src = fn()
+            return df_r, lbl, src, None
+        except Exception as exc:  # noqa: BLE001
+            return None, "", "fred", exc
+
+    with ThreadPoolExecutor(max_workers=3) as ex:
+        f_yf = ex.submit(_batch_yf)
+        f_real = ex.submit(_safe_rate, _download_real10y_series)
+        f_t10 = ex.submit(_safe_rate, _download_t10y2y_series)
+        return {
+            "yf": f_yf.result(),
+            "real10y": f_real.result(),
+            "t10y2y": f_t10.result(),
+        }
+
+
+@st.cache_data(ttl=30, show_spinner=False)
+def _fetch_toss_live_bundle_cached() -> dict:
+    """토스증권 Open API 실시간 시세를 30초 단위로 캐싱합니다."""
+    return _fetch_toss_live_bundle()
+
+
+@st.cache_data(ttl=120, show_spinner=False)
+def _fetch_yf_live_timestamps_cached() -> tuple[Optional[datetime], Optional[datetime]]:
+    """실시간 모드 하단 시각 표시용 yfinance 5분봉 최신 시각을 병렬 조회합니다."""
+    with ThreadPoolExecutor(max_workers=2) as ex:
+        f1 = ex.submit(_get_yfinance_latest_kst, ["^VIX", "^TNX"])
+        f2 = ex.submit(_get_yfinance_latest_kst, ["JPY=X", "BZ=F"])
+        return f1.result(), f2.result()
+
+
 def _fetch_raw_indicators(
     use_live_toss: bool = True,
     price_cfg_items: Optional[tuple[tuple[str, float], ...]] = None,
@@ -1891,8 +2065,11 @@ def _fetch_raw_indicators(
     soxx_box_high = float(pcfg["soxx_box_high"])
     qqq_box_high = float(pcfg["qqq_box_high"])
 
+    base_data = _fetch_waterfall_base_market_data()
+    base_yf: dict[str, pd.DataFrame] = base_data.get("yf", {})
+
     if use_live_toss:
-        toss_bundle = _fetch_toss_live_bundle()
+        toss_bundle = _fetch_toss_live_bundle_cached()
     else:
         toss_bundle = {
             "status": "disabled",
@@ -1918,7 +2095,15 @@ def _fetch_raw_indicators(
         if cache_key in download_errors:
             raise download_errors[cache_key]
         try:
-            symbol, df = _download_history(tickers, period="3y")
+            symbol: Optional[str] = None
+            df: Optional[pd.DataFrame] = None
+            for cand in tickers:
+                if cand in base_yf:
+                    symbol = cand
+                    df = base_yf[cand].copy()
+                    break
+            if symbol is None or df is None:
+                symbol, df = _download_history(tickers, period="3y")
             source = "yfinance"
             live_ts_kst: Optional[datetime] = None
             if allow_toss and symbol.upper() in toss_quotes:
@@ -1980,9 +2165,11 @@ def _fetch_raw_indicators(
     except Exception as exc:  # noqa: BLE001
         records.append(_make_error_record("tnx", "step0", "미 10년 명목금리", "^TNX", exc))
 
-    # 2) 미 10년 실질금리 (FRED DFII10) — Kill Switch: ≥ 3.0% (주간·배경 확인용)
+    # 2) 미 10년 실질금리 (미 재무부 공식 CSV 우선 · 실패 시 FRED DFII10) — Kill Switch: ≥ 3.0%
     try:
-        df = _download_fred_series("DFII10")
+        df, real_ticker, real_src, real_err = base_data["real10y"]
+        if real_err is not None or df is None:
+            raise real_err or ValueError("실질금리 데이터를 불러오지 못했습니다.")
         latest, diff, pct, _, sign, as_of = _daily_change(df)
         fred_latest_dates.append(as_of)
         dir_txt = "하락(꺾임)" if diff < 0 else ("상승" if diff > 0 else "보합")
@@ -1992,20 +2179,21 @@ def _fetch_raw_indicators(
             signal, status_text = "yellow", "경계 (2.9~3.0%)"
         else:
             signal, status_text = "green", "통과 (<2.9%)"
+        real_src_lbl = "미 재무부" if real_src == "treasury" else "FRED"
         records.append(
             {
                 "key": "real10y",
                 "group": "step0",
                 "title": "미 10년 실질금리",
-                "ticker_used": "FRED DFII10",
+                "ticker_used": real_ticker,
                 "signal": signal,
                 "status_text": status_text,
                 "value_str": f"{latest:.2f}%",
                 "delta_str": f"{sign}{diff:.2f}%p · {dir_txt}",
                 "delta_color": "#4ADE80" if diff < 0 else ("#F87171" if diff > 0 else "#CBD5E1"),
-                "detail_html": f"차단선: <b>&lt; 3.0%</b> (1~2일 시차 · 주간/배경용)<br>FRED 기준일: {as_of}",
+                "detail_html": f"차단선: <b>&lt; 3.0%</b> (주간/배경용)<br>{real_src_lbl} 기준일: {as_of}",
                 "as_of_date": as_of,
-                "source": "fred",
+                "source": real_src,
                 "latest_close": latest,
                 "ma20": None,
                 "ma50": None,
@@ -2018,22 +2206,13 @@ def _fetch_raw_indicators(
             }
         )
     except Exception as exc:  # noqa: BLE001
-        records.append(_make_error_record("real10y", "step0", "미 10년 실질금리", "FRED DFII10", exc))
+        records.append(_make_error_record("real10y", "step0", "미 10년 실질금리", "미 재무부/FRED", exc))
 
-    # 3) 장단기 금리차 (10Y - 2Y, FRED T10Y2Y) — 역전(<0.00%p) 시 레버리지 전면 금지
+    # 3) 장단기 금리차 (10Y - 2Y, 미 재무부 공식 CSV 우선 · 실패 시 FRED T10Y2Y)
     try:
-        try:
-            df = _download_fred_series("T10Y2Y")
-            t10y2y_ticker = "FRED T10Y2Y"
-        except Exception:  # noqa: BLE001
-            dgs10 = _download_fred_series("DGS10")
-            dgs2 = _download_fred_series("DGS2")
-            merged_y = pd.concat([dgs10["Close"].rename("Y10"), dgs2["Close"].rename("Y2")], axis=1, join="inner").dropna()
-            if merged_y.empty:
-                raise ValueError("FRED 장단기 금리차 데이터를 불러오지 못했습니다.")
-            df = pd.DataFrame({"Close": merged_y["Y10"] - merged_y["Y2"]}, index=merged_y.index)
-            df.index.name = "Date"
-            t10y2y_ticker = "FRED DGS10-DGS2"
+        df, t10y2y_ticker, t10y2y_src, t10y2y_err = base_data["t10y2y"]
+        if t10y2y_err is not None or df is None:
+            raise t10y2y_err or ValueError("장단기 금리차 데이터를 불러오지 못했습니다.")
 
         latest, diff, pct, _, sign, as_of = _daily_change(df)
         fred_latest_dates.append(as_of)
@@ -2059,7 +2238,7 @@ def _fetch_raw_indicators(
                     f"<b>&lt;0.00%p: QLD·SOXL 금지 (1배 전용)</b> | {as_of}"
                 ),
                 "as_of_date": as_of,
-                "source": "fred",
+                "source": t10y2y_src,
                 "latest_close": latest,
                 "ma20": None,
                 "ma50": None,
@@ -2072,7 +2251,7 @@ def _fetch_raw_indicators(
             }
         )
     except Exception as exc:  # noqa: BLE001
-        records.append(_make_error_record("t10y2y", "step0", "장단기 금리차 (10Y-2Y)", "FRED T10Y2Y", exc))
+        records.append(_make_error_record("t10y2y", "step0", "장단기 금리차 (10Y-2Y)", "미 재무부/FRED", exc))
 
     # 한시 경보: 엔/달러 (USD/JPY · 2026-12-18 BOJ 금리 결정까지 배너 우측 알약 표시)
     if datetime.now(KST).date() <= BOJ_TEMP_DEADLINE:
@@ -2607,23 +2786,28 @@ def _fetch_raw_indicators(
     else:
         toss_data_kst = "연동 오류 (yfinance 대체)"
 
-    yf_index_dt = _get_yfinance_latest_kst(["^VIX", "^TNX"])
-    yf_fx_dt = _get_yfinance_latest_kst(["JPY=X", "BZ=F"])
-    yf_candidates = [dt for dt in (yf_index_dt, yf_fx_dt) if dt is not None]
-    fred_tag = f" · FRED: {max(fred_latest_dates)}" if fred_latest_dates else ""
-    if yf_candidates:
-        yf_data_kst = _format_kst(max(yf_candidates))
-        yf_parts = []
-        if yf_index_dt is not None:
-            yf_parts.append(f"VIX·금리: {_format_kst_short(yf_index_dt)}")
-        if yf_fx_dt is not None:
-            yf_parts.append(f"환율·유가: {_format_kst_short(yf_fx_dt)}")
-        yf_detail = " · ".join(yf_parts) + fred_tag
+    rate_tag = f" · 금리 기준: {max(fred_latest_dates)}" if fred_latest_dates else ""
+    if use_live_toss:
+        yf_index_dt, yf_fx_dt = _fetch_yf_live_timestamps_cached()
+        yf_candidates = [dt for dt in (yf_index_dt, yf_fx_dt) if dt is not None]
+        if yf_candidates:
+            yf_data_kst = _format_kst(max(yf_candidates))
+            yf_parts = []
+            if yf_index_dt is not None:
+                yf_parts.append(f"VIX·금리: {_format_kst_short(yf_index_dt)}")
+            if yf_fx_dt is not None:
+                yf_parts.append(f"환율·유가: {_format_kst_short(yf_fx_dt)}")
+            yf_detail = " · ".join(yf_parts) + rate_tag
+        else:
+            yf_dates = [r["as_of_date"] for r in records if r.get("source") == "yfinance" and r.get("as_of_date") != "-"]
+            latest_yf_day = max(yf_dates) if yf_dates else "-"
+            yf_data_kst = f"{latest_yf_day} (일봉 종가 기준)"
+            yf_detail = f"VIX·금리·환율·3년 일봉 기준{rate_tag}"
     else:
         yf_dates = [r["as_of_date"] for r in records if r.get("source") == "yfinance" and r.get("as_of_date") != "-"]
         latest_yf_day = max(yf_dates) if yf_dates else "-"
-        yf_data_kst = f"{latest_yf_day} (일봉 종가 기준)"
-        yf_detail = f"VIX·금리·환율·3년 일봉 기준{fred_tag}"
+        yf_data_kst = f"{latest_yf_day} (확정 일봉 종가 기준)"
+        yf_detail = f"5분봉 호출 생략 · 확정 종가 고속 모드{rate_tag}"
 
     sync_meta = {
         "reset_kst": reset_kst,
@@ -2658,6 +2842,8 @@ def _build_signal_card_html(item: IndicatorResult, is_regular_live: bool = False
     if item.source == "toss":
         live_tag = '<span class="live-tag">(진행중)</span>' if is_regular_live else ""
         src_badge = f'<span class="src-badge src-badge-toss">⚡토스</span>{live_tag}'
+    elif item.source == "treasury":
+        src_badge = '<span class="src-badge src-badge-fred">미재무부</span>'
     elif item.source == "fred":
         src_badge = '<span class="src-badge src-badge-fred">FRED</span>'
     else:
@@ -4530,7 +4716,7 @@ def main() -> None:
     header_col, mode_col, btn_col = st.columns([3.6, 2.3, 1.3], vertical_alignment="bottom")
     with header_col:
         st.title("🚦 미국 증시 4단계 Waterfall 신호등 대시보드")
-        st.caption("토스증권 Open API (미국 ETF 실시간) + Yahoo Finance (VIX·금리·유가·3년 일봉) + FRED (실질금리·장단기금리차)")
+        st.caption("토스증권 Open API (미국 ETF 실시간) + Yahoo Finance (VIX·금리·유가·3년 일봉) + 미 재무부/FRED (실질금리·장단기금리차)")
     with mode_col:
         data_mode = st.radio(
             "데이터 기준 선택",
@@ -4541,16 +4727,18 @@ def main() -> None:
         )
     with btn_col:
         if st.button("🔄 데이터 리셋 (새로고침)", width="stretch", type="primary"):
-            st.cache_data.clear()
+            _fetch_waterfall_base_market_data.clear()
+            _fetch_toss_live_bundle_cached.clear()
+            _fetch_yf_live_timestamps_cached.clear()
             st.rerun()
 
     use_live_toss = data_mode.startswith("⚡")
     price_cfg = _load_price_config()
 
     spinner_msg = (
-        "토스증권 Open API · Yahoo Finance · FRED 실시간 데이터를 불러오는 중입니다..."
+        "토스증권 Open API · Yahoo Finance · 미 재무부/FRED 실시간 데이터를 불러오는 중입니다..."
         if use_live_toss
-        else "미국 정규장 확정 종가(Yahoo Finance · FRED) 데이터를 불러오는 중입니다..."
+        else "미국 정규장 확정 종가(Yahoo Finance · 미 재무부/FRED) 데이터를 불러오는 중입니다..."
     )
     with st.spinner(spinner_msg):
         indicators, reference_quotes, sync_meta = load_all_indicators(
