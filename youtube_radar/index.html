@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>투자 유튜브 레이더</title>
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem("youtube_radar_theme") === "dark") {
+          document.documentElement.dataset.theme = "dark";
+        }
+      } catch (e) {}
+      try {
+        var qs = new URLSearchParams(location.search);
+        if (qs.get("pc") === "1") {
+          sessionStorage.setItem("yt_prefer_pc", "1");
+        } else if (
+          qs.get("preview") !== "1" &&
+          sessionStorage.getItem("yt_prefer_pc") !== "1" &&
+          navigator.maxTouchPoints > 0 &&
+          window.innerWidth <= 900
+        ) {
+          location.replace("./mobile.html");
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard-dynamic-subset.css" />
+  <link rel="stylesheet" href="./styles.css?v=20261229j" />
+</head>
+<body>
+  <div id="file-protocol-banner" class="notice-banner hidden" role="alert">
+    <strong>로컬 파일 모드 안내:</strong> YouTube 공식 임베드 재생과 자동 업데이트 기능을 쓰려면
+    <code>유튜브_레이더.bat</code>을 실행해 <code>http://localhost:8502</code>로 접속해 주세요.
+  </div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand-area">
+        <div class="brand-logo" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <rect x="2" y="4" width="20" height="16" rx="4.5" fill="#FF0000" />
+            <path d="M10 9.2L15.6 12L10 14.8V9.2Z" fill="#FFFFFF" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">투자 유튜브 레이더</h1>
+          <p class="brand-meta" id="last-updated-label">데이터 불러오는 중…</p>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <label class="search-box" aria-label="영상 및 요약 검색">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="7" />
+            <path d="M20 20l-3.5-3.5" stroke-linecap="round" />
+          </svg>
+          <input id="search-input" type="search" placeholder="채널, 제목, 종목, 키워드 검색…" autocomplete="off" />
+        </label>
+
+        <button id="saved-tab-btn" class="saved-nav-btn" type="button" title="저장한 영상 모아보기">
+          <span class="saved-nav-star" aria-hidden="true">★</span>
+          <span>저장함</span>
+          <span class="saved-nav-count" id="saved-nav-count">0</span>
+        </button>
+
+        <button id="hidden-modal-btn" class="hidden-nav-btn" type="button" title="숨긴 영상 확인 및 복원">
+          <span>숨김함</span>
+          <span class="hidden-nav-count" id="hidden-nav-count">0</span>
+        </button>
+
+        <button id="theme-toggle-btn" class="theme-toggle-btn" type="button" title="라이트/다크 테마 전환" aria-label="라이트/다크 테마 전환">🌙 다크</button>
+
+        <a id="mobile-preview-link" class="theme-toggle-btn" href="./mobile.html" title="모바일 화면으로 전환" onclick="try{sessionStorage.removeItem('yt_prefer_pc')}catch(e){}">📱 모바일</a>
+
+        <button id="api-status-btn" class="status-pill" type="button" title="API 연결 상태 및 설정 안내">
+          <span class="status-dot" id="api-status-dot"></span>
+          <span id="api-status-text">상태 확인 중</span>
+        </button>
+
+        <button id="refresh-btn" class="refresh-btn" type="button">
+          <svg class="refresh-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M21 12a9 9 0 1 1-2.64-6.36" stroke-linecap="round" />
+            <path d="M21 3v6h-6" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span id="refresh-btn-text">업데이트</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-main">
+    <div id="feed-view" class="feed-view">
+    <!-- Section 1: Featured Channels (Screenshot 1 Summary Card Style) -->
+    <section class="feed-section" id="section-featured" aria-labelledby="heading-featured">
+      <div class="section-header">
+        <div class="section-title-group">
+          <h2 id="heading-featured" class="section-title">핵심 채널 새 영상</h2>
+          <span class="section-subtitle">지정 핵심 채널 최신 일반 영상 (쇼츠 제외)</span>
+          <span class="section-count" id="featured-count">0</span>
+        </div>
+        <div class="carousel-nav">
+          <button class="nav-circle" type="button" data-scroll-target="featured-track" data-dir="-1" aria-label="이전 카드">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+              <path d="M15 18l-6-6 6-6" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </button>
+          <button class="nav-circle" type="button" data-scroll-target="featured-track" data-dir="1" aria-label="다음 카드">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+              <path d="M9 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="featured-toolbar">
+        <div class="date-tabs" role="tablist" aria-label="핵심 채널 날짜 필터">
+          <button type="button" role="tab" class="date-tab active" data-featured-date-tab="all" aria-selected="true">
+            전체 기간 <span class="date-tab-count" id="featured-all-count">0</span>
+          </button>
+          <button type="button" role="tab" class="date-tab" data-featured-date-tab="today" aria-selected="false">
+            <span id="featured-today-label">오늘 올라온 영상</span> <span class="date-tab-count" id="featured-today-count">0</span>
+          </button>
+        </div>
+        <button type="button" class="quick-select-btn" id="featured-select-visible-btn">
+          보이는 영상 전체 선택
+        </button>
+      </div>
+
+      <div class="filter-pills" id="featured-filters" role="tablist" aria-label="핵심 채널 필터"></div>
+      <div class="card-track summary-track" id="featured-track"></div>
+    </section>
+
+    <!-- Section 2: Collection Channels (Split 3x2 Regular + Right Shorts Pane) -->
+    <section class="feed-section" id="section-collection" aria-labelledby="heading-collection">
+      <div class="section-header">
+        <div class="section-title-group">
+          <h2 id="heading-collection" class="section-title">모아보기 채널 새 영상</h2>
+          <span class="section-subtitle">지정 모아보기 채널 최신 업로드 (일반 영상 · 쇼츠)</span>
+          <span class="section-count" id="collection-count">0</span>
+        </div>
+      </div>
+
+      <div class="filter-pills" id="collection-filters" role="tablist" aria-label="모아보기 채널 필터"></div>
+
+      <div class="collection-split-layout" id="collection-split">
+        <div class="collection-regular-pane">
+          <div class="pane-header">
+            <div class="pane-title-group">
+              <h3 class="pane-title">일반 영상</h3>
+              <span class="section-count" id="collection-reg-count">0</span>
+            </div>
+            <div class="pane-nav" id="collection-reg-nav">
+              <button type="button" class="pane-nav-btn" id="collection-reg-prev" aria-label="이전 페이지">‹</button>
+              <span class="pane-page-label" id="collection-reg-page">1/1</span>
+              <button type="button" class="pane-nav-btn" id="collection-reg-next" aria-label="다음 페이지">›</button>
+            </div>
+          </div>
+          <div class="collection-regular-grid" id="collection-track"></div>
+        </div>
+
+        <aside class="collection-shorts-pane hidden" id="shorts-block" aria-label="쇼츠 모음">
+          <div class="pane-header">
+            <div class="pane-title-group">
+              <h3 class="pane-title">쇼츠</h3>
+              <span class="section-count" id="shorts-count">0</span>
+            </div>
+            <div class="pane-nav" id="collection-shorts-nav">
+              <button type="button" class="pane-nav-btn" id="collection-shorts-prev" aria-label="이전 쇼츠">‹</button>
+              <span class="pane-page-label" id="collection-shorts-page">1/1</span>
+              <button type="button" class="pane-nav-btn" id="collection-shorts-next" aria-label="다음 쇼츠">›</button>
+            </div>
+          </div>
+          <div class="collection-shorts-grid" id="shorts-track"></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Section 3: Radar Discovery + AI Filter (4-col vertical grid) -->
+    <section class="feed-section" id="section-radar" aria-labelledby="heading-radar">
+      <div class="section-header">
+        <div class="section-title-group">
+          <h2 id="heading-radar" class="section-title">주제별 급상승 · AI 필터 레이더</h2>
+          <span class="section-subtitle">조회수 기준 + 리딩방·어그로·단순 복붙 자동 제거</span>
+          <span class="section-count" id="radar-count">0</span>
+        </div>
+      </div>
+
+      <div id="radar-funnel-bar" class="funnel-bar hidden"></div>
+      <div id="radar-content"></div>
+      <div class="radar-shorts-block hidden" id="radar-shorts-block" aria-label="급상승 쇼츠">
+        <div class="pane-header">
+          <div class="pane-title-group">
+            <h3 class="pane-title">급상승 쇼츠</h3>
+            <span class="section-count" id="radar-shorts-count">0</span>
+          </div>
+          <div class="carousel-nav">
+            <button class="nav-circle" type="button" data-scroll-target="radar-shorts-track" data-dir="-1" aria-label="이전 쇼츠">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                <path d="M15 18l-6-6 6-6" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </button>
+            <button class="nav-circle" type="button" data-scroll-target="radar-shorts-track" data-dir="1" aria-label="다음 쇼츠">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                <path d="M9 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </button>
+          </div>
+        </div>
+        <div class="radar-shorts-track" id="radar-shorts-track"></div>
+      </div>
+      <div class="radar-grid" id="radar-track"></div>
+    </section>
+
+    <!-- Section 4: Experimental Community Posts (/posts) -->
+    <section class="feed-section" id="section-posts" aria-labelledby="heading-posts">
+      <div class="section-header">
+        <div class="section-title-group">
+          <h2 id="heading-posts" class="section-title">채널 게시판</h2>
+          <span class="section-subtitle">커뮤니티 글 시범 수집 (원고 · 이효석아카데미)</span>
+          <span class="section-count" id="posts-count">0</span>
+        </div>
+      </div>
+
+      <div class="filter-pills" id="posts-filters" role="tablist" aria-label="게시판 채널 필터"></div>
+      <div class="posts-grid" id="posts-grid"></div>
+    </section>
+    </div>
+
+    <!-- Saved Videos View -->
+    <section class="feed-section hidden" id="saved-view" aria-labelledby="heading-saved">
+      <div class="section-header">
+        <div class="section-title-group">
+          <h2 id="heading-saved" class="section-title">저장한 영상</h2>
+          <span class="section-subtitle">30일 정책 준수를 위해 25일 주기로 메타데이터를 자동 갱신하여 링크를 유지합니다</span>
+          <span class="section-count" id="saved-count">0</span>
+        </div>
+        <div class="saved-header-actions">
+          <button type="button" class="quick-select-btn" id="saved-back-btn">← 전체 피드로 돌아가기</button>
+          <button type="button" class="quick-select-btn" id="saved-select-visible-btn">보이는 영상 전체 선택</button>
+          <button type="button" class="refresh-btn saved-refresh-btn" id="saved-refresh-btn">메타데이터 지금 갱신</button>
+        </div>
+      </div>
+
+      <div id="saved-grid" class="saved-grid"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <p>
+        <strong>정책 준수 &amp; 보안 안내</strong> ·
+        YouTube API Services 정책에 따라 캐시된 메타데이터는 <strong>28일 이내 자동 정리</strong>됩니다(30일 상한 준수).
+        영상은 모두 공식 YouTube 임베드 플레이어로 재생되며, 자막 원문은 저장하지 않고 핵심 요약만 보관합니다.
+      </p>
+      <p class="footer-sub">
+        개인 YouTube 계정 로그인(OAuth) 불필요 · 지정 채널 RSS + 공개 API 키 기반
+      </p>
+    </div>
+  </footer>
+
+  <!-- Video Player Modal -->
+  <div id="player-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="player-modal-title">
+    <div class="modal-panel player-panel">
+      <div class="modal-head">
+        <div class="player-head-text">
+          <span class="badge-pill" id="player-modal-badge"></span>
+          <h3 id="player-modal-title"></h3>
+        </div>
+        <button class="modal-close" type="button" id="player-modal-close" aria-label="닫기">×</button>
+      </div>
+      <div class="player-frame-wrap" id="player-frame-wrap"></div>
+      <div class="player-modal-foot">
+        <span id="player-modal-meta" class="player-meta-text"></span>
+        <a id="player-modal-link" class="ext-link" href="#" target="_blank" rel="noopener noreferrer">YouTube에서 열기 ↗</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Setup Guide Modal -->
+  <div id="setup-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="setup-modal-title">
+    <div class="modal-panel setup-panel">
+      <div class="modal-head">
+        <h3 id="setup-modal-title">API 연결 상태 &amp; 무료 설정 가이드</h3>
+        <button class="modal-close" type="button" id="setup-modal-close" aria-label="닫기">×</button>
+      </div>
+      <div class="setup-body">
+        <div class="setup-note">
+          <strong>개인 유튜브 아이디 로그인은 필요 없습니다.</strong><br />
+          섹션 1·2는 공개 RSS 피드만으로 동작하며, AI 요약과 섹션 3(급상승 주제 레이더)을 켜려면 무료 API 키만
+          <code>.env</code> 파일에 추가하면 됩니다.
+        </div>
+
+        <div class="setup-status-grid">
+          <div class="setup-card">
+            <div class="setup-card-top">
+              <span>YouTube Data API v3</span>
+              <span class="status-chip" id="modal-yt-status">미설정</span>
+            </div>
+            <p>섹션 3 키워드 급상승 영상 탐색, 정확한 조회수·영상 길이, 불앤베어 검색 보강에 사용됩니다. (무료 일일 10,000 유닛)</p>
+            <ol>
+              <li>Google Cloud Console에서 프로젝트 생성</li>
+              <li><code>YouTube Data API v3</code> 사용 설정</li>
+              <li>사용자 인증 정보 → API 키 발급</li>
+            </ol>
+          </div>
+
+          <div class="setup-card">
+            <div class="setup-card-top">
+              <span>Gemini API Key</span>
+              <span class="status-chip" id="modal-gemini-status">미설정</span>
+            </div>
+            <p>핵심 채널 한 줄 결론/3줄 요약 생성 및 섹션 3 AI 품질 필터(리딩방·어그로·단순 복붙 제거)에 사용됩니다.</p>
+            <ol>
+              <li>Google AI Studio 접속</li>
+              <li><code>Get API key</code>로 무료 키 발급</li>
+              <li>아래 형식으로 <code>.env</code>에 추가</li>
+            </ol>
+          </div>
+        </div>
+
+        <pre class="env-snippet"><code>YOUTUBE_API_KEY=여기에_유튜브_API_키
+GEMINI_API_KEY=여기에_제미나이_API_키</code></pre>
+        <p class="setup-tip">
+          저장 위치: <code>c:\dev\stock-dashboard\.env</code> (Git에 올라가지 않도록 보호됨).
+          GitHub Actions 자동 갱신까지 쓰려면 저장소 Settings → Secrets에도 같은 이름으로 등록해 주세요.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Selection Bar -->
+  <div id="selection-bar" class="selection-bar hidden" role="region" aria-label="선택한 영상 일괄 작업">
+    <span class="selection-count" id="selection-count-label">선택된 영상 0개</span>
+    <div class="selection-actions">
+      <button type="button" class="sel-btn" id="sel-copy-urls-btn">링크만 복사</button>
+      <button type="button" class="sel-btn" id="sel-copy-title-urls-btn">제목+링크 복사</button>
+      <button type="button" class="sel-btn primary" id="sel-open-export-btn">링크 추출 창</button>
+      <button type="button" class="sel-btn amber" id="sel-save-all-btn">일괄 저장</button>
+      <button type="button" class="sel-btn danger" id="sel-hide-all-btn">선택 숨김</button>
+      <button type="button" class="sel-btn ghost" id="sel-clear-btn">선택 해제</button>
+    </div>
+  </div>
+
+  <!-- Link Export Modal -->
+  <div id="export-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="export-modal-title">
+    <div class="modal-panel export-panel">
+      <div class="modal-head">
+        <h3 id="export-modal-title">선택한 영상 링크 추출</h3>
+        <button class="modal-close" type="button" id="export-modal-close" aria-label="닫기">×</button>
+      </div>
+      <div class="export-body">
+        <div class="export-format-tabs" role="tablist" aria-label="추출 형식">
+          <button type="button" class="export-format-tab active" data-export-format="urls">링크만 (줄바꿈)</button>
+          <button type="button" class="export-format-tab" data-export-format="title_url">제목 + 링크</button>
+          <button type="button" class="export-format-tab" data-export-format="markdown">마크다운 목록</button>
+        </div>
+        <textarea id="export-textarea" class="export-textarea" readonly rows="10"></textarea>
+        <div class="export-foot">
+          <span class="export-count-note" id="export-count-note"></span>
+          <div class="export-foot-actions">
+            <button type="button" class="refresh-btn" id="export-copy-btn">클립보드 복사</button>
+            <button type="button" class="quick-select-btn" id="export-close-secondary-btn">닫기</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden Videos Modal -->
+  <div id="hidden-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="hidden-modal-title">
+    <div class="modal-panel hidden-panel">
+      <div class="modal-head">
+        <h3 id="hidden-modal-title">숨긴 영상 목록</h3>
+        <button class="modal-close" type="button" id="hidden-modal-close" aria-label="닫기">×</button>
+      </div>
+      <div class="hidden-modal-body">
+        <div class="hidden-modal-toolbar">
+          <span class="hidden-modal-desc" id="hidden-modal-desc">체크 숨김 처리된 영상은 피드에서 보이지 않습니다.</span>
+          <button type="button" class="quick-select-btn" id="hidden-restore-all-btn">모두 복원</button>
+        </div>
+        <div id="hidden-list" class="hidden-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="./app.js?v=20261229j"></script>
+</body>
+</html>

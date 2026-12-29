@@ -1,0 +1,20 @@
+# 환경변수 / API 키 보호
+.env
+.streamlit/secrets.toml
+.venv/
+__pycache__/
+*.pyc
+alert_state.json
+대시보드.bat
+*.ico
+깃허브_업로드.bat
+toss_llms.txt
+toss_openapi.json
+toss_rest_openapi.json
+# 개인 전략/로컬 전용 파일 (공개 저장소 제외)
+GEMINI.md
+.agents/
+MULTI_AI_ROADMAP.md
+app2.py
+유튜브_레이더.bat
+youtube_radar/data/

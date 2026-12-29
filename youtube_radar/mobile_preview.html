@@ -1,0 +1,1797 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>투자 유튜브 레이더 · 모바일 화면 시연</title>
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem("youtube_radar_theme") === "dark") {
+          document.documentElement.dataset.theme = "dark";
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard-dynamic-subset.css" />
+  <style>
+    :root {
+      --bg: #e8edf4;
+      --surface: #ffffff;
+      --surface-2: #f4f6f9;
+      --text: #0f172a;
+      --text-sub: #475569;
+      --text-muted: #64748b;
+      --border: #d7dfe9;
+      --accent: #2563eb;
+      --bezel: #111827;
+      --bezel-ring: #334155;
+      --pwa-bg: #f4f6f9;
+      --pwa-card: #ffffff;
+      --pwa-border: #e5e9f0;
+      --pwa-nav: rgba(255, 255, 255, 0.94);
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #070b12;
+      --surface: #111827;
+      --surface-2: #1a2233;
+      --text: #f1f5f9;
+      --text-sub: #cbd5e1;
+      --text-muted: #94a3b8;
+      --border: #243044;
+      --accent: #3b82f6;
+      --bezel: #020617;
+      --bezel-ring: #334155;
+      --pwa-bg: #0b0f17;
+      --pwa-card: #141b27;
+      --pwa-border: #243044;
+      --pwa-nav: rgba(15, 23, 42, 0.95);
+      color-scheme: dark;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Top Studio Toolbar */
+    .studio-bar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .studio-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .studio-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text-sub);
+      text-decoration: none;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+
+    .studio-back:hover {
+      color: var(--text);
+      border-color: var(--text-muted);
+    }
+
+    .studio-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .studio-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .seg-group {
+      display: inline-flex;
+      align-items: center;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-sub);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.14s ease;
+    }
+
+    .seg-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
+    }
+
+    .studio-select, .studio-theme-btn {
+      height: 32px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Stage */
+    .stage {
+      padding: 22px 20px 36px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      gap: 36px;
+      flex-wrap: wrap;
+    }
+
+    .device-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .device-label-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .device-badge {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #dbeafe;
+      color: #1d4ed8;
+    }
+
+    .device-badge.pwa {
+      background: #d1fae5;
+      color: #047857;
+    }
+
+    :root[data-theme="dark"] .device-badge {
+      background: #1e3a8a;
+      color: #bfdbfe;
+    }
+
+    :root[data-theme="dark"] .device-badge.pwa {
+      background: #064e3b;
+      color: #a7f3d0;
+    }
+
+    .device-label {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .device-dim {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .phone-scale-wrap {
+      transform-origin: top center;
+      transition: transform 0.18s ease;
+    }
+
+    /* Realistic Phone / Fold Frame */
+    .phone-frame {
+      padding: 12px;
+      border-radius: 48px;
+      background: var(--bezel);
+      box-shadow:
+        0 0 0 2px var(--bezel-ring),
+        0 26px 60px rgba(0, 0, 0, 0.34);
+      position: relative;
+      transition: border-radius 0.18s ease;
+    }
+
+    .phone-frame.is-fold {
+      border-radius: 34px;
+    }
+
+    .phone-screen {
+      width: 393px;
+      height: 852px;
+      border-radius: 36px;
+      overflow: hidden;
+      background: var(--pwa-bg);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      transition: border-radius 0.18s ease;
+    }
+
+    .phone-frame.is-fold .phone-screen {
+      border-radius: 24px;
+    }
+
+    /* Status bar */
+    .status-bar {
+      height: 40px;
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--pwa-card);
+      color: var(--text);
+      flex-shrink: 0;
+      position: relative;
+      z-index: 5;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+    }
+
+    .island {
+      width: 96px;
+      height: 24px;
+      border-radius: 999px;
+      background: #020617;
+      position: absolute;
+      left: 50%;
+      top: 8px;
+      transform: translateX(-50%);
+    }
+
+    .island.punch {
+      width: 14px;
+      height: 14px;
+      top: 13px;
+    }
+
+    .status-icons {
+      font-size: 11px;
+      letter-spacing: 1px;
+      opacity: 0.85;
+    }
+
+    .home-indicator {
+      height: 18px;
+      background: var(--pwa-nav);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .home-indicator span {
+      width: 120px;
+      height: 4px;
+      border-radius: 999px;
+      background: var(--text-muted);
+      opacity: 0.45;
+    }
+
+    /* Phone A: live iframe */
+    #live-web-frame {
+      width: 100%;
+      flex: 1;
+      border: 0;
+      background: var(--pwa-bg);
+    }
+
+    /* Phone B: Native PWA Prototype */
+    .pwa-app {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      background: var(--pwa-bg);
+      color: var(--text);
+      position: relative;
+    }
+
+    .pwa-header {
+      padding: 10px 14px 8px;
+      background: var(--pwa-card);
+      border-bottom: 1px solid var(--pwa-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .pwa-brand {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .pwa-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pwa-icon-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1px solid var(--pwa-border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 13px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .pwa-search-wrap {
+      padding: 8px 12px;
+      background: var(--pwa-card);
+      border-bottom: 1px solid var(--pwa-border);
+    }
+
+    .pwa-search-wrap input {
+      width: 100%;
+      border: 1px solid var(--pwa-border);
+      background: var(--surface-2);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 12.5px;
+      font-family: inherit;
+      outline: none;
+    }
+
+    .pwa-subbar {
+      padding: 8px 12px 6px;
+      background: var(--pwa-card);
+      border-bottom: 1px solid var(--pwa-border);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+
+    .pwa-date-seg {
+      display: flex;
+      background: var(--surface-2);
+      padding: 3px;
+      border-radius: 10px;
+      gap: 3px;
+    }
+
+    .pwa-date-seg button {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--text-sub);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 8px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .pwa-date-seg button.active {
+      background: var(--pwa-card);
+      color: var(--text);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+    }
+
+    .pwa-chips {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding-bottom: 2px;
+    }
+
+    .pwa-chips::-webkit-scrollbar { display: none; }
+
+    .pwa-chip {
+      flex-shrink: 0;
+      border: 1px solid var(--pwa-border);
+      background: var(--surface-2);
+      color: var(--text-sub);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .pwa-chip.active {
+      background: var(--text);
+      color: var(--pwa-card);
+      border-color: var(--text);
+    }
+
+    .pwa-scroll {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 10px 0 68px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      touch-action: pan-y;
+      user-select: none;
+    }
+
+    @keyframes swipeInLeft {
+      from { opacity: 0.35; transform: translateX(24px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    @keyframes swipeInRight {
+      from { opacity: 0.35; transform: translateX(-24px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    .pwa-scroll.swipe-left { animation: swipeInLeft 0.2s ease-out; }
+    .pwa-scroll.swipe-right { animation: swipeInRight 0.2s ease-out; }
+
+    .swipe-hint {
+      text-align: center;
+      font-size: 10.5px;
+      color: var(--text-muted);
+      padding: 0 12px;
+      flex-shrink: 0;
+      opacity: 0.85;
+    }
+
+    .pwa-scroll::-webkit-scrollbar { width: 4px; }
+    .pwa-scroll::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 999px; }
+
+    /* Compact 2-Column Mobile Video Grid */
+    .m-section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 2px 12px 0;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--text);
+      flex-shrink: 0;
+    }
+
+    .m-head-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .m-shelf-btn {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 1px solid var(--pwa-border);
+      background: var(--pwa-card);
+      color: var(--text-sub);
+      font-size: 13px;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .m-shelf-btn:hover {
+      color: var(--text);
+      border-color: var(--text-muted);
+    }
+
+    .m-section-head span {
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .m-grid-2 {
+      padding: 0 10px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .is-fold .m-grid-2 {
+      gap: 10px;
+      padding: 0 12px;
+    }
+
+    .m-card {
+      background: var(--pwa-card);
+      border: 1px solid var(--pwa-border);
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .m-thumb {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #020617;
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .m-thumb > img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .m-thumb-badges {
+      position: absolute;
+      left: 5px;
+      top: 5px;
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      z-index: 2;
+    }
+
+    .m-members {
+      background: #059669;
+      color: #fff;
+      font-size: 9px;
+      font-weight: 800;
+      padding: 1.5px 4.5px;
+      border-radius: 4px;
+    }
+
+    .m-posts-list {
+      padding: 0 10px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .is-fold .m-posts-list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      padding: 0 12px;
+      gap: 12px;
+    }
+
+    .m-post-card {
+      background: var(--pwa-card);
+      border: 1px solid var(--pwa-border);
+      border-radius: 12px;
+      padding: 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .m-post-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .m-post-head .m-avatar,
+    .m-post-head .m-avatar-fb {
+      width: 26px;
+      height: 26px;
+      min-width: 26px;
+      max-width: 26px;
+    }
+
+    .m-post-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      min-width: 0;
+    }
+
+    .m-post-name {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .m-post-date {
+      font-size: 10.5px;
+      color: var(--text-muted);
+    }
+
+    .m-post-text {
+      font-size: 12px;
+      line-height: 1.5;
+      color: var(--text);
+      white-space: pre-wrap;
+      word-break: break-word;
+      display: -webkit-box;
+      -webkit-line-clamp: 6;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .m-post-text.expanded {
+      display: block;
+      overflow: visible;
+    }
+
+    .m-post-more {
+      align-self: flex-start;
+      border: none;
+      background: transparent;
+      padding: 0;
+      color: #2563eb;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    :root[data-theme="dark"] .m-post-more { color: #60a5fa; }
+
+    .m-post-imgs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+      gap: 6px;
+    }
+
+    .m-post-imgs a {
+      display: block;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--pwa-border);
+      max-height: 150px;
+    }
+
+    .m-post-imgs img {
+      width: 100%;
+      height: 100%;
+      max-height: 150px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .m-post-foot {
+      margin-top: auto;
+      padding-top: 6px;
+      border-top: 1px solid var(--pwa-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .m-dur {
+      position: absolute;
+      right: 5px;
+      bottom: 5px;
+      background: rgba(0, 0, 0, 0.82);
+      color: #fff;
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 1.5px 4px;
+      border-radius: 3px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .m-body {
+      padding: 7px 8px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .m-title {
+      margin: 0;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.32;
+      color: var(--text);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .is-fold .m-title {
+      font-size: 13px;
+    }
+
+    .m-meta-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .m-avatar {
+      width: 16px;
+      height: 16px;
+      min-width: 16px;
+      max-width: 16px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #334155;
+      flex-shrink: 0;
+    }
+
+    .m-avatar-fb {
+      width: 16px;
+      height: 16px;
+      min-width: 16px;
+      border-radius: 50%;
+      background: #1e293b;
+      color: #fff;
+      font-size: 9px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .m-meta {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .m-actions {
+      margin-top: auto;
+      padding-top: 5px;
+      border-top: 1px solid var(--pwa-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .m-action-left {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .m-btn {
+      border: 1px solid var(--pwa-border);
+      background: var(--surface-2);
+      color: var(--text-sub);
+      border-radius: 6px;
+      padding: 2px 6px;
+      font-size: 10.5px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      line-height: 1.3;
+    }
+
+    .m-btn.sel-active {
+      background: #2563eb;
+      border-color: #2563eb;
+      color: #fff;
+    }
+
+    .m-btn.save-active {
+      background: #fef3c7;
+      border-color: #f59e0b;
+      color: #92400e;
+    }
+
+    :root[data-theme="dark"] .m-btn.save-active {
+      background: #422006;
+      border-color: #d97706;
+      color: #fde68a;
+    }
+
+    .m-ext {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-decoration: none;
+      flex-shrink: 0;
+    }
+
+    /* Top Shorts horizontal shelf on 모아보기 */
+    .m-shorts-shelf {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 0 10px 4px;
+      min-height: 204px;
+      flex-shrink: 0;
+      scrollbar-width: none;
+    }
+
+    .m-shorts-shelf::-webkit-scrollbar { display: none; }
+
+    .m-short {
+      flex: 0 0 118px;
+      height: 196px;
+      position: relative;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #020617;
+      cursor: pointer;
+    }
+
+    .is-fold .m-shorts-shelf {
+      padding: 0 12px 4px;
+      gap: 10px;
+      min-height: 244px;
+    }
+
+    .is-fold .m-short {
+      flex: 0 0 144px;
+      height: 236px;
+    }
+
+    .m-short img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .m-short-grad {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(0,0,0,0.05) 35%, rgba(0,0,0,0.88) 100%);
+    }
+
+    .m-short-info {
+      position: absolute;
+      inset: auto 0 0 0;
+      padding: 10px;
+      color: #fff;
+    }
+
+    .m-short-tag {
+      display: inline-block;
+      font-size: 9.5px;
+      font-weight: 800;
+      background: rgba(255,255,255,0.92);
+      color: #0f172a;
+      border-radius: 999px;
+      padding: 2px 6px;
+      margin-bottom: 4px;
+    }
+
+    .m-short-title {
+      margin: 0;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.3;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .m-empty {
+      margin: 24px 16px;
+      padding: 22px 16px;
+      text-align: center;
+      border-radius: 14px;
+      border: 1px dashed var(--pwa-border);
+      color: var(--text-muted);
+      font-size: 12.5px;
+      line-height: 1.5;
+    }
+
+    /* Floating selection bar inside Phone B */
+    .pwa-sel-bar {
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      bottom: 66px;
+      z-index: 12;
+      background: rgba(15, 23, 42, 0.94);
+      color: #fff;
+      border-radius: 999px;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
+    }
+
+    .pwa-sel-bar button {
+      border: none;
+      background: #2563eb;
+      color: #fff;
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .pwa-sel-bar button.clear {
+      background: transparent;
+      color: #cbd5e1;
+      margin-left: 4px;
+    }
+
+    /* Native 4-tab bottom bar */
+    .pwa-bottom-nav {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 58px;
+      background: var(--pwa-nav);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--pwa-border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      z-index: 10;
+    }
+
+    .pwa-tab {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 10.5px;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      cursor: pointer;
+    }
+
+    .pwa-tab .ico { font-size: 16px; line-height: 1.1; }
+
+    .pwa-tab.active {
+      color: var(--accent);
+    }
+
+    /* Inside-phone player sheet */
+    .pwa-player-sheet {
+      position: absolute;
+      inset: 0;
+      z-index: 30;
+      background: rgba(0, 0, 0, 0.72);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    .pwa-sheet-card {
+      background: var(--pwa-card);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+
+    .pwa-sheet-head {
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1px solid var(--pwa-border);
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+
+    .pwa-sheet-head span {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .pwa-sheet-close {
+      border: none;
+      background: var(--surface-2);
+      color: var(--text);
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      font-size: 16px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .pwa-sheet-frame {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #000;
+    }
+
+    .pwa-sheet-frame.short {
+      aspect-ratio: 9 / 16;
+      max-height: 460px;
+      margin: 0 auto;
+    }
+
+    .pwa-sheet-frame iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+  </style>
+</head>
+<body>
+  <header class="studio-bar">
+    <div class="studio-left">
+      <a class="studio-back" href="./index.html">← PC 대시보드</a>
+      <a class="studio-back" href="./mobile.html">📱 전체화면 모바일 앱 열기</a>
+      <h1 class="studio-title">📱 모바일 화면 시연 대시보드</h1>
+    </div>
+
+    <div class="studio-controls">
+      <div class="seg-group" role="tablist" aria-label="보기 모드">
+        <button type="button" class="seg-btn active" data-view-mode="both">나란히 비교</button>
+        <button type="button" class="seg-btn" data-view-mode="live">현재 웹</button>
+        <button type="button" class="seg-btn" data-view-mode="pwa">앱(PWA) 시안</button>
+      </div>
+
+      <select id="device-select" class="studio-select" aria-label="기기 해상도 선택">
+        <option value="393x852xisland">iPhone 15 Pro (393×852)</option>
+        <option value="360x780xpunch">Galaxy S24 (360×780)</option>
+        <option value="412x915xpunch">Galaxy Ultra (412×915)</option>
+        <option value="375x667xnone">iPhone SE (375×667)</option>
+        <option value="648x864xpunch">Galaxy Z Fold 펼침 (648×864 · 3:4)</option>
+        <option value="800x600xpunch">Galaxy Z Fold 가로 (800×600 · 4:3)</option>
+      </select>
+
+      <div class="seg-group" aria-label="배율 선택">
+        <button type="button" class="seg-btn" data-zoom="0.8">80%</button>
+        <button type="button" class="seg-btn active" data-zoom="0.9">90%</button>
+        <button type="button" class="seg-btn" data-zoom="1">100%</button>
+      </div>
+
+      <button type="button" id="studio-theme-btn" class="studio-theme-btn">🌙 다크</button>
+    </div>
+  </header>
+
+  <main class="stage">
+    <!-- Phone A: Actual responsive webpage -->
+    <div class="device-col" id="col-live">
+      <div class="device-label-row">
+        <span class="device-badge">현재</span>
+        <span class="device-label">지금 웹페이지 (반응형)</span>
+        <span class="device-dim" id="dim-live">393 × 852</span>
+      </div>
+      <div class="phone-scale-wrap" id="scale-live">
+        <div class="phone-frame">
+          <div class="phone-screen" id="screen-live">
+            <div class="status-bar">
+              <span>19:55</span>
+              <div class="island" id="island-live"></div>
+              <span class="status-icons">5G ▮▮▮ 92%</span>
+            </div>
+            <iframe id="live-web-frame" src="./index.html?preview=1" title="현재 웹페이지 모바일 미리보기"></iframe>
+            <div class="home-indicator"><span></span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Phone B: Native PWA App Prototype with real feed.json -->
+    <div class="device-col" id="col-pwa">
+      <div class="device-label-row">
+        <span class="device-badge pwa">시안</span>
+        <span class="device-label">모바일 앱(PWA) 전용 UI</span>
+        <span class="device-dim" id="dim-pwa">393 × 852</span>
+      </div>
+      <div class="phone-scale-wrap" id="scale-pwa">
+        <div class="phone-frame">
+          <div class="phone-screen" id="screen-pwa">
+            <div class="status-bar">
+              <span>19:55</span>
+              <div class="island" id="island-pwa"></div>
+              <span class="status-icons">5G ▮▮▮ 92%</span>
+            </div>
+
+            <div class="pwa-app" id="pwa-app">
+              <div class="pwa-header">
+                <div class="pwa-brand">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                    <rect x="2" y="4" width="20" height="16" rx="4.5" fill="#FF0000" />
+                    <path d="M10 9.2L15.6 12L10 14.8V9.2Z" fill="#FFFFFF" />
+                  </svg>
+                  <span id="pwa-header-title">핵심 채널</span>
+                </div>
+                <div class="pwa-header-actions">
+                  <button type="button" class="pwa-icon-btn" id="pwa-search-toggle" title="검색">🔍</button>
+                  <button type="button" class="pwa-icon-btn" id="pwa-reload-btn" title="새로고침">↻</button>
+                </div>
+              </div>
+
+              <div class="pwa-search-wrap hidden" id="pwa-search-wrap">
+                <input type="search" id="pwa-search-input" placeholder="제목, 채널 검색…" autocomplete="off" />
+              </div>
+
+              <div class="pwa-subbar" id="pwa-subbar"></div>
+              <div class="pwa-scroll" id="pwa-mock-body"></div>
+
+              <div class="pwa-sel-bar hidden" id="pwa-sel-bar">
+                <span id="pwa-sel-text">0개 선택</span>
+                <div>
+                  <button type="button" id="pwa-copy-btn">링크 복사</button>
+                  <button type="button" class="clear" id="pwa-clear-btn">해제</button>
+                </div>
+              </div>
+
+              <nav class="pwa-bottom-nav" aria-label="모바일 하단 탭">
+                <button type="button" class="pwa-tab active" data-pwa-tab="featured"><span class="ico">📺</span><span>핵심</span></button>
+                <button type="button" class="pwa-tab" data-pwa-tab="collection"><span class="ico">📚</span><span>모아보기</span></button>
+                <button type="button" class="pwa-tab" data-pwa-tab="radar"><span class="ico">🔥</span><span>급상승</span></button>
+                <button type="button" class="pwa-tab" data-pwa-tab="posts"><span class="ico">📝</span><span>게시판</span></button>
+                <button type="button" class="pwa-tab" data-pwa-tab="saved"><span class="ico">★</span><span>저장함</span></button>
+              </nav>
+
+              <div class="pwa-player-sheet hidden" id="pwa-player-sheet">
+                <div class="pwa-sheet-card">
+                  <div class="pwa-sheet-head">
+                    <span id="pwa-sheet-title"></span>
+                    <button type="button" class="pwa-sheet-close" id="pwa-sheet-close">×</button>
+                  </div>
+                  <div class="pwa-sheet-frame" id="pwa-sheet-frame"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="home-indicator"><span></span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const pwa = {
+        feed: null,
+        saved: [],
+        hidden: new Set(),
+        selected: new Set(),
+        tab: "featured",
+        featuredDate: "all",
+        featuredChannel: "all",
+        colMode: "regular",
+        colChannel: "all",
+        postsChannel: "all",
+        radarTopic: "all",
+        search: "",
+      };
+
+      const esc = (s) =>
+        String(s ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+
+      const fmtDur = (sec) => {
+        if (!sec || Number.isNaN(Number(sec))) return "";
+        const s = Math.max(0, Math.floor(Number(sec)));
+        const h = Math.floor(s / 3600);
+        const m = Math.floor((s % 3600) / 60);
+        const r = s % 60;
+        return h > 0
+          ? `${h}:${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`
+          : `${m}:${String(r).padStart(2, "0")}`;
+      };
+
+      const fmtViews = (v) => {
+        if (v === null || v === undefined) return "";
+        const n = Number(v);
+        if (n >= 100000000) return `${(n / 100000000).toFixed(1)}억회`;
+        if (n >= 10000) return `${(n / 10000).toFixed(n >= 100000 ? 0 : 1)}만회`;
+        if (n >= 1000) return `${(n / 1000).toFixed(1)}천회`;
+        return `${n}회`;
+      };
+
+      const fmtDate = (iso, fb) => {
+        if (iso) {
+          const d = new Date(iso);
+          if (!Number.isNaN(d.getTime())) return `${d.getMonth() + 1}월 ${d.getDate()}일`;
+        }
+        return fb || "";
+      };
+
+      const isToday = (iso) => {
+        if (!iso) return false;
+        const d = new Date(iso);
+        const now = new Date();
+        return (
+          d.getFullYear() === now.getFullYear() &&
+          d.getMonth() === now.getMonth() &&
+          d.getDate() === now.getDate()
+        );
+      };
+
+      const byId = new Map();
+      const indexList = (arr) => (arr || []).forEach((v) => v && v.video_id && byId.set(v.video_id, v));
+
+      /* Theme sync */
+      const themeBtn = document.getElementById("studio-theme-btn");
+      const liveFrame = document.getElementById("live-web-frame");
+
+      function syncTheme(theme) {
+        const isDark = theme === "dark";
+        if (isDark) {
+          document.documentElement.dataset.theme = "dark";
+        } else {
+          delete document.documentElement.dataset.theme;
+        }
+        themeBtn.textContent = isDark ? "☀️ 라이트" : "🌙 다크";
+        try { localStorage.setItem("youtube_radar_theme", isDark ? "dark" : "light"); } catch (_) {}
+        try {
+          const fDoc = liveFrame.contentDocument;
+          if (fDoc && fDoc.documentElement) {
+            if (isDark) fDoc.documentElement.dataset.theme = "dark";
+            else delete fDoc.documentElement.dataset.theme;
+          }
+        } catch (_) {}
+      }
+
+      liveFrame.addEventListener("load", () => {
+        syncTheme(document.documentElement.dataset.theme === "dark" ? "dark" : "light");
+      });
+
+      themeBtn.addEventListener("click", () => {
+        syncTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
+      });
+
+      /* View mode */
+      document.querySelectorAll("[data-view-mode]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("[data-view-mode]").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          const m = btn.dataset.viewMode;
+          document.getElementById("col-live").classList.toggle("hidden", m === "pwa");
+          document.getElementById("col-pwa").classList.toggle("hidden", m === "live");
+        });
+      });
+
+      /* Device preset & zoom */
+      const deviceSelect = document.getElementById("device-select");
+      let currentZoom = window.innerHeight < 920 ? 0.8 : 0.9;
+
+      function applyZoom(val) {
+        currentZoom = Number(val) || 0.9;
+        document.querySelectorAll("[data-zoom]").forEach((b) => {
+          b.classList.toggle("active", Number(b.dataset.zoom) === currentZoom);
+        });
+        ["live", "pwa"].forEach((k) => {
+          const el = document.getElementById(`scale-${k}`);
+          const scr = document.getElementById(`screen-${k}`);
+          const h = parseInt(scr.style.height, 10) || 852;
+          el.style.transform = `scale(${currentZoom})`;
+          el.style.marginBottom = currentZoom < 1 ? `${Math.round((currentZoom - 1) * (h + 24))}px` : "0px";
+        });
+      }
+
+      function applyDevice() {
+        const [w, h, notch] = deviceSelect.value.split("x");
+        const isFold = Number(w) >= 600;
+        document.getElementById("pwa-app").classList.toggle("is-fold", isFold);
+        ["live", "pwa"].forEach((k) => {
+          const scr = document.getElementById(`screen-${k}`);
+          const frame = scr.closest(".phone-frame");
+          frame?.classList.toggle("is-fold", isFold);
+          scr.style.width = `${w}px`;
+          scr.style.height = `${h}px`;
+          document.getElementById(`dim-${k}`).textContent = `${w} × ${h}`;
+          const isl = document.getElementById(`island-${k}`);
+          isl.className = "island";
+          if (notch === "punch") isl.classList.add("punch");
+          if (notch === "none") isl.classList.add("hidden");
+        });
+        applyZoom(currentZoom);
+      }
+      deviceSelect.addEventListener("change", applyDevice);
+      document.querySelectorAll("[data-zoom]").forEach((btn) => {
+        btn.addEventListener("click", () => applyZoom(btn.dataset.zoom));
+      });
+
+      /* PWA Prototype */
+      function updateSelBar() {
+        const bar = document.getElementById("pwa-sel-bar");
+        bar.classList.toggle("hidden", pwa.selected.size === 0);
+        document.getElementById("pwa-sel-text").textContent = `${pwa.selected.size}개 선택됨`;
+      }
+
+      function openSheet(video, isShort) {
+        document.getElementById("pwa-sheet-title").textContent = video.title || "";
+        const wrap = document.getElementById("pwa-sheet-frame");
+        wrap.classList.toggle("short", Boolean(isShort));
+        wrap.innerHTML = `<iframe src="https://www.youtube.com/embed/${encodeURIComponent(video.video_id)}?autoplay=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
+        document.getElementById("pwa-player-sheet").classList.remove("hidden");
+      }
+
+      document.getElementById("pwa-sheet-close").addEventListener("click", () => {
+        document.getElementById("pwa-player-sheet").classList.add("hidden");
+        document.getElementById("pwa-sheet-frame").innerHTML = "";
+      });
+
+      document.getElementById("pwa-copy-btn").addEventListener("click", async () => {
+        const urls = Array.from(pwa.selected)
+          .map((id) => (byId.get(id)?.url || `https://www.youtube.com/watch?v=${id}`))
+          .join("\n");
+        try { await navigator.clipboard.writeText(urls); } catch (_) {}
+        const b = document.getElementById("pwa-copy-btn");
+        b.textContent = "복사됨 ✓";
+        setTimeout(() => (b.textContent = "링크 복사"), 1400);
+      });
+
+      document.getElementById("pwa-clear-btn").addEventListener("click", () => {
+        pwa.selected.clear();
+        updateSelBar();
+        renderPwa();
+      });
+
+      document.getElementById("pwa-search-toggle").addEventListener("click", () => {
+        const wrap = document.getElementById("pwa-search-wrap");
+        wrap.classList.toggle("hidden");
+        if (!wrap.classList.contains("hidden")) document.getElementById("pwa-search-input").focus();
+      });
+
+      document.getElementById("pwa-search-input").addEventListener("input", (e) => {
+        pwa.search = (e.target.value || "").trim().toLowerCase();
+        renderPwa();
+      });
+
+      document.getElementById("pwa-reload-btn").addEventListener("click", loadData);
+
+      document.querySelectorAll("[data-pwa-tab]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          pwa.tab = btn.dataset.pwaTab;
+          document.querySelectorAll("[data-pwa-tab]").forEach((b) => b.classList.toggle("active", b === btn));
+          renderPwa();
+        });
+      });
+
+      function matchSearch(v) {
+        if (!pwa.search) return true;
+        return `${v.title || ""} ${v.channel_label || ""} ${v.channel_name || ""}`.toLowerCase().includes(pwa.search);
+      }
+
+      function cardHtml(v, isSavedView = false) {
+        const thumb = v.thumbnail_url || `https://i.ytimg.com/vi/${v.video_id}/hqdefault.jpg`;
+        const dur = fmtDur(v.duration_sec);
+        const av = v.channel_avatar
+          ? `<img class="m-avatar" src="${esc(v.channel_avatar)}" alt="" loading="lazy" />`
+          : `<span class="m-avatar-fb">${esc((v.channel_label || "Y").slice(0, 1))}</span>`;
+        const meta = [v.channel_label || v.channel_name, fmtDate(v.published_at, v.published_label)]
+          .filter(Boolean)
+          .join(" · ");
+        const isSel = pwa.selected.has(v.video_id);
+        const isSaved = pwa.saved.some((s) => s.video_id === v.video_id);
+        const isMem = Boolean(v.is_members_only);
+        const playAttr = isMem ? `data-ext-play="${esc(v.url || `https://www.youtube.com/watch?v=${v.video_id}`)}"` : `data-play="${esc(v.video_id)}"`;
+        return `
+          <article class="m-card">
+            <div class="m-thumb" ${playAttr}>
+              <img src="${esc(thumb)}" alt="" loading="lazy" />
+              ${isMem ? `<div class="m-thumb-badges"><span class="m-members">★ 회원전용</span></div>` : ""}
+              ${dur ? `<span class="m-dur">${esc(dur)}</span>` : ""}
+            </div>
+            <div class="m-body">
+              <h4 class="m-title" ${playAttr}>${esc(v.title)}</h4>
+              <div class="m-meta-row">
+                ${av}
+                <div class="m-meta">${esc(meta)}</div>
+              </div>
+              <div class="m-actions">
+                <div class="m-action-left">
+                  <button type="button" class="m-btn ${isSel ? "sel-active" : ""}" data-sel="${esc(v.video_id)}" title="선택">${isSel ? "✓" : "☐"}</button>
+                  <button type="button" class="m-btn ${isSaved ? "save-active" : ""}" data-sav="${esc(v.video_id)}" title="저장">${isSavedView ? "해제" : isSaved ? "★" : "☆"}</button>
+                  ${!isSavedView ? `<button type="button" class="m-btn" data-hid="${esc(v.video_id)}" title="숨김">×</button>` : ""}
+                </div>
+                <a class="m-ext" href="${esc(v.url || `https://www.youtube.com/watch?v=${v.video_id}`)}" target="_blank" rel="noopener" title="유튜브 원문">↗</a>
+              </div>
+            </div>
+          </article>
+        `;
+      }
+
+      function renderPwa() {
+        const sub = document.getElementById("pwa-subbar");
+        const body = document.getElementById("pwa-mock-body");
+        const titleEl = document.getElementById("pwa-header-title");
+        if (!pwa.feed) {
+          body.innerHTML = `<div class="m-empty">실제 피드 불러오는 중…</div>`;
+          return;
+        }
+
+        if (pwa.tab === "featured") {
+          titleEl.textContent = "핵심 채널";
+          const chs = pwa.feed.channels?.featured || [];
+          const base = (pwa.feed.featured || []).filter((v) => !v.is_short && !v.is_live && !pwa.hidden.has(v.video_id) && matchSearch(v));
+          const todayCnt = base.filter((v) => isToday(v.published_at)).length;
+          sub.classList.remove("hidden");
+          sub.innerHTML = `
+            <div class="pwa-date-seg">
+              <button type="button" data-fdate="all" class="${pwa.featuredDate === "all" ? "active" : ""}">전체 (${base.length})</button>
+              <button type="button" data-fdate="today" class="${pwa.featuredDate === "today" ? "active" : ""}">오늘 (${todayCnt})</button>
+            </div>
+            <div class="pwa-chips">
+              <button type="button" class="pwa-chip ${pwa.featuredChannel === "all" ? "active" : ""}" data-fch="all">전체</button>
+              ${chs.map((c) => `<button type="button" class="pwa-chip ${pwa.featuredChannel === c.id ? "active" : ""}" data-fch="${esc(c.id)}">${esc(c.label)}</button>`).join("")}
+            </div>
+          `;
+          sub.querySelectorAll("[data-fdate]").forEach((b) => b.addEventListener("click", () => { pwa.featuredDate = b.dataset.fdate; renderPwa(); }));
+          sub.querySelectorAll("[data-fch]").forEach((b) => b.addEventListener("click", () => { pwa.featuredChannel = b.dataset.fch; renderPwa(); }));
+
+          const items = base.filter((v) => {
+            if (pwa.featuredDate === "today" && !isToday(v.published_at)) return false;
+            if (pwa.featuredChannel !== "all" && v.channel_key !== pwa.featuredChannel) return false;
+            return true;
+          });
+          body.innerHTML =
+            `<div class="swipe-hint">← 좌우로 스와이프해 채널을 넘겨보세요 →</div>` +
+            (items.length
+              ? `<div class="m-grid-2">${items.map((v) => cardHtml(v)).join("")}</div>`
+              : `<div class="m-empty">표시할 핵심 채널 영상이 없습니다.</div>`);
+          sub.querySelector(".pwa-chip.active")?.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+        } else if (pwa.tab === "collection") {
+          titleEl.textContent = "모아보기";
+          const chs = pwa.feed.channels?.collection || [];
+          const base = (pwa.feed.collection || []).filter((v) => !v.is_live && !pwa.hidden.has(v.video_id) && matchSearch(v) && (pwa.colChannel === "all" || v.channel_key === pwa.colChannel));
+          const regs = base.filter((v) => !v.is_short);
+          const shorts = base.filter((v) => v.is_short);
+          sub.classList.remove("hidden");
+          sub.innerHTML = `
+            <div class="pwa-chips">
+              <button type="button" class="pwa-chip ${pwa.colChannel === "all" ? "active" : ""}" data-cch="all">전체</button>
+              ${chs.map((c) => `<button type="button" class="pwa-chip ${pwa.colChannel === c.id ? "active" : ""}" data-cch="${esc(c.id)}">${esc(c.label)}</button>`).join("")}
+            </div>
+          `;
+          sub.querySelectorAll("[data-cch]").forEach((b) => b.addEventListener("click", () => { pwa.colChannel = b.dataset.cch; renderPwa(); }));
+
+          const shortsBlock = shorts.length
+            ? `
+              <div class="m-section-head">
+                <div>쇼츠 <span>${shorts.length}개</span></div>
+                <div class="m-head-right">
+                  <button type="button" class="m-shelf-btn" id="m-shorts-prev" aria-label="이전 쇼츠">‹</button>
+                  <button type="button" class="m-shelf-btn" id="m-shorts-next" aria-label="다음 쇼츠">›</button>
+                </div>
+              </div>
+              <div class="m-shorts-shelf" id="m-shorts-shelf">${shorts.map((v) => `
+                <article class="m-short" data-play-short="${esc(v.video_id)}">
+                  <img src="${esc(v.thumbnail_url || `https://i.ytimg.com/vi/${v.video_id}/hqdefault.jpg`)}" alt="" loading="lazy" />
+                  <div class="m-short-grad"></div>
+                  <div class="m-short-info">
+                    <span class="m-short-tag">${esc(v.channel_label || "쇼츠")}</span>
+                    <h4 class="m-short-title">${esc(v.title)}</h4>
+                  </div>
+                </article>
+              `).join("")}</div>
+            `
+            : "";
+          const regsBlock = regs.length
+            ? `
+              <div class="m-section-head">일반 영상 <span>${regs.length}개</span></div>
+              <div class="m-grid-2">${regs.map((v) => cardHtml(v)).join("")}</div>
+            `
+            : `<div class="m-empty">일반 영상이 없습니다.</div>`;
+
+          body.innerHTML = `<div class="swipe-hint">← 좌우로 스와이프해 채널을 넘겨보세요 →</div>` + shortsBlock + regsBlock;
+          sub.querySelector(".pwa-chip.active")?.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+          const shelf = document.getElementById("m-shorts-shelf");
+          document.getElementById("m-shorts-prev")?.addEventListener("click", () => shelf?.scrollBy({ left: -260, behavior: "smooth" }));
+          document.getElementById("m-shorts-next")?.addEventListener("click", () => shelf?.scrollBy({ left: 260, behavior: "smooth" }));
+        } else if (pwa.tab === "radar") {
+          titleEl.textContent = "주제별 급상승";
+          sub.classList.add("hidden");
+          sub.innerHTML = "";
+          const shorts = (pwa.feed.radar_shorts || []).filter((v) => !v.is_live && !pwa.hidden.has(v.video_id) && matchSearch(v));
+          const items = (pwa.feed.radar || []).filter((v) => !v.is_live && !v.is_short && !pwa.hidden.has(v.video_id) && matchSearch(v));
+          const shortsBlock = shorts.length
+            ? `
+              <div class="m-section-head">
+                <div>급상승 쇼츠 <span>${shorts.length}개</span></div>
+                <div class="m-head-right">
+                  <button type="button" class="m-shelf-btn" id="m-rshorts-prev" aria-label="이전 쇼츠">‹</button>
+                  <button type="button" class="m-shelf-btn" id="m-rshorts-next" aria-label="다음 쇼츠">›</button>
+                </div>
+              </div>
+              <div class="m-shorts-shelf" id="m-rshorts-shelf">${shorts.map((v) => `
+                <article class="m-short" data-play-short="${esc(v.video_id)}">
+                  <img src="${esc(v.thumbnail_url || `https://i.ytimg.com/vi/${v.video_id}/hqdefault.jpg`)}" alt="" loading="lazy" />
+                  <div class="m-short-grad"></div>
+                  <div class="m-short-info">
+                    <span class="m-short-tag">${esc(v.channel_label || "쇼츠")}</span>
+                    <h4 class="m-short-title">${esc(v.title)}</h4>
+                  </div>
+                </article>
+              `).join("")}</div>
+            `
+            : "";
+          const regsBlock = items.length
+            ? `
+              <div class="m-section-head">일반 급상승 <span>${items.length}개</span></div>
+              <div class="m-grid-2">${items.map((v) => cardHtml(v)).join("")}</div>
+            `
+            : `<div class="m-empty">급상승 영상이 없습니다.</div>`;
+          body.innerHTML = shortsBlock + regsBlock;
+          const rshelf = document.getElementById("m-rshorts-shelf");
+          document.getElementById("m-rshorts-prev")?.addEventListener("click", () => rshelf?.scrollBy({ left: -260, behavior: "smooth" }));
+          document.getElementById("m-rshorts-next")?.addEventListener("click", () => rshelf?.scrollBy({ left: 260, behavior: "smooth" }));
+        } else if (pwa.tab === "posts") {
+          titleEl.textContent = "채널 게시판";
+          const chs = pwa.feed.posts_channels || [];
+          const items = (pwa.feed.posts || []).filter((p) => {
+            if (pwa.postsChannel !== "all" && p.channel_key !== pwa.postsChannel) return false;
+            if (!pwa.search) return true;
+            return `${p.content || ""} ${p.channel_label || ""} ${p.channel_name || ""}`.toLowerCase().includes(pwa.search);
+          });
+          sub.classList.remove("hidden");
+          sub.innerHTML = `
+            <div class="pwa-chips">
+              <button type="button" class="pwa-chip ${pwa.postsChannel === "all" ? "active" : ""}" data-pch="all">전체</button>
+              ${chs.map((c) => `<button type="button" class="pwa-chip ${pwa.postsChannel === c.id ? "active" : ""}" data-pch="${esc(c.id)}">${esc(c.label)}</button>`).join("")}
+            </div>
+          `;
+          sub.querySelectorAll("[data-pch]").forEach((b) => b.addEventListener("click", () => { pwa.postsChannel = b.dataset.pch; renderPwa(); }));
+          body.innerHTML =
+            `<div class="swipe-hint">← 좌우로 스와이프해 채널을 넘겨보세요 →</div>` +
+            (items.length
+              ? `<div class="m-posts-list">${items.map((p) => {
+                  const lbl = p.channel_label || p.channel_name || "";
+                  const av = p.channel_avatar
+                    ? `<img class="m-avatar" src="${esc(p.channel_avatar)}" alt="" loading="lazy" />`
+                    : `<span class="m-avatar-fb">${esc(lbl.slice(0, 1) || "Y")}</span>`;
+                  const txt = String(p.content || "");
+                  const long = txt.length > 180 || txt.split("\n").length > 5;
+                  const imgs = Array.isArray(p.images) ? p.images : [];
+                  return `
+                    <article class="m-post-card">
+                      <div class="m-post-head">
+                        ${av}
+                        <div class="m-post-meta">
+                          <div class="m-post-name">${esc(lbl)}${p.is_members_only ? `<span class="m-members">★ 회원전용</span>` : ""}</div>
+                          <span class="m-post-date">${esc(p.published_label || fmtDate(p.published_at, ""))}</span>
+                        </div>
+                      </div>
+                      ${txt ? `<div class="m-post-text">${esc(txt)}</div>` : ""}
+                      ${long ? `<button type="button" class="m-post-more" data-pmore="1">더보기</button>` : ""}
+                      ${imgs.length ? `<div class="m-post-imgs">${imgs.map((s) => `<a href="${esc(p.url || "#")}" target="_blank" rel="noopener"><img src="${esc(s)}" alt="" loading="lazy" /></a>`).join("")}</div>` : ""}
+                      <div class="m-post-foot">
+                        <span>${p.likes_label ? `👍 ${esc(p.likes_label)}` : "커뮤니티 글"}</span>
+                        <a href="${esc(p.url || "#")}" target="_blank" rel="noopener" style="color:var(--accent);font-weight:700;text-decoration:none;">원문 ↗</a>
+                      </div>
+                    </article>
+                  `;
+                }).join("")}</div>`
+              : `<div class="m-empty">수집된 커뮤니티 글이 없습니다.</div>`);
+          body.querySelectorAll("[data-pmore]").forEach((b) => b.addEventListener("click", () => {
+            const box = b.closest(".m-post-card")?.querySelector(".m-post-text");
+            if (!box) return;
+            const ex = box.classList.toggle("expanded");
+            b.textContent = ex ? "접기" : "더보기";
+          }));
+        } else {
+          titleEl.textContent = `저장함 (${pwa.saved.length})`;
+          sub.classList.add("hidden");
+          sub.innerHTML = "";
+          const items = pwa.saved.filter((v) => matchSearch(v));
+          body.innerHTML = items.length
+            ? `<div class="m-grid-2">${items.map((v) => cardHtml(v, true)).join("")}</div>`
+            : `<div class="m-empty">저장한 영상이 없습니다.<br/>각 카드의 <strong>☆</strong>을 눌러보세요.</div>`;
+        }
+
+        body.querySelectorAll("[data-play]").forEach((el) => {
+          el.addEventListener("click", () => {
+            if (Date.now() < suppressClickUntil) return;
+            const v = byId.get(el.dataset.play);
+            if (v) openSheet(v, false);
+          });
+        });
+        body.querySelectorAll("[data-ext-play]").forEach((el) => {
+          el.addEventListener("click", () => {
+            if (Date.now() < suppressClickUntil) return;
+            window.open(el.dataset.extPlay, "_blank", "noopener,noreferrer");
+          });
+        });
+        body.querySelectorAll("[data-play-short]").forEach((el) => {
+          el.addEventListener("click", () => {
+            if (Date.now() < suppressClickUntil) return;
+            const v = byId.get(el.dataset.playShort);
+            if (v) openSheet(v, true);
+          });
+        });
+        body.querySelectorAll("[data-sel]").forEach((b) => {
+          b.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const id = b.dataset.sel;
+            if (pwa.selected.has(id)) pwa.selected.delete(id);
+            else pwa.selected.add(id);
+            updateSelBar();
+            renderPwa();
+          });
+        });
+        body.querySelectorAll("[data-sav]").forEach((b) => {
+          b.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const id = b.dataset.sav;
+            const exists = pwa.saved.some((s) => s.video_id === id);
+            if (exists) pwa.saved = pwa.saved.filter((s) => s.video_id !== id);
+            else if (byId.get(id)) pwa.saved.unshift(byId.get(id));
+            renderPwa();
+          });
+        });
+        body.querySelectorAll("[data-hid]").forEach((b) => {
+          b.addEventListener("click", (e) => {
+            e.stopPropagation();
+            pwa.hidden.add(b.dataset.hid);
+            pwa.selected.delete(b.dataset.hid);
+            updateSelBar();
+            renderPwa();
+          });
+        });
+      }
+
+      /* Horizontal swipe between channels (touch & mouse drag) */
+      let suppressClickUntil = 0;
+      let swipeStart = null;
+      const scrollEl = document.getElementById("pwa-mock-body");
+
+      function animateSwipe(dir) {
+        scrollEl.classList.remove("swipe-left", "swipe-right");
+        void scrollEl.offsetWidth;
+        scrollEl.classList.add(dir === "left" ? "swipe-left" : "swipe-right");
+      }
+
+      function stepChannel(delta) {
+        if (!pwa.feed) return;
+        if (pwa.tab === "featured") {
+          const ids = ["all", ...(pwa.feed.channels?.featured || []).map((c) => c.id)];
+          const idx = Math.max(0, ids.indexOf(pwa.featuredChannel));
+          const next = Math.min(ids.length - 1, Math.max(0, idx + delta));
+          if (next === idx) return;
+          pwa.featuredChannel = ids[next];
+          scrollEl.scrollTop = 0;
+          renderPwa();
+          animateSwipe(delta > 0 ? "left" : "right");
+        } else if (pwa.tab === "collection") {
+          const ids = ["all", ...(pwa.feed.channels?.collection || []).map((c) => c.id)];
+          const idx = Math.max(0, ids.indexOf(pwa.colChannel));
+          const next = Math.min(ids.length - 1, Math.max(0, idx + delta));
+          if (next === idx) return;
+          pwa.colChannel = ids[next];
+          scrollEl.scrollTop = 0;
+          renderPwa();
+          animateSwipe(delta > 0 ? "left" : "right");
+        } else if (pwa.tab === "posts") {
+          const ids = ["all", ...(pwa.feed.posts_channels || []).map((c) => c.id)];
+          const idx = Math.max(0, ids.indexOf(pwa.postsChannel));
+          const next = Math.min(ids.length - 1, Math.max(0, idx + delta));
+          if (next === idx) return;
+          pwa.postsChannel = ids[next];
+          scrollEl.scrollTop = 0;
+          renderPwa();
+          animateSwipe(delta > 0 ? "left" : "right");
+        }
+      }
+
+      scrollEl.addEventListener("pointerdown", (e) => {
+        if (pwa.tab !== "featured" && pwa.tab !== "collection" && pwa.tab !== "posts") return;
+        if (e.target.closest(".m-shorts-shelf, button, a, input")) {
+          swipeStart = null;
+          return;
+        }
+        swipeStart = { x: e.clientX, y: e.clientY };
+      });
+
+      scrollEl.addEventListener("pointerup", (e) => {
+        if (!swipeStart) return;
+        const dx = e.clientX - swipeStart.x;
+        const dy = e.clientY - swipeStart.y;
+        swipeStart = null;
+        if (Math.abs(dx) >= 55 && Math.abs(dx) > Math.abs(dy) * 1.35) {
+          suppressClickUntil = Date.now() + 280;
+          stepChannel(dx < 0 ? 1 : -1);
+        }
+      });
+
+      scrollEl.addEventListener("pointercancel", () => { swipeStart = null; });
+
+      async function loadData() {
+        try {
+          const r = await fetch(`./data/feed.json?t=${Date.now()}`, { cache: "no-store" });
+          if (r.ok) {
+            pwa.feed = await r.json();
+            indexList(pwa.feed.featured);
+            indexList(pwa.feed.collection);
+            indexList(pwa.feed.radar);
+            indexList(pwa.feed.radar_shorts);
+          }
+        } catch (_) {}
+        try {
+          const rs = await fetch("/api/saved", { cache: "no-store" });
+          if (rs.ok) {
+            const ds = await rs.json();
+            pwa.saved = Array.isArray(ds.items) ? ds.items : [];
+            indexList(pwa.saved);
+          }
+        } catch (_) {}
+        renderPwa();
+      }
+
+      syncTheme(document.documentElement.dataset.theme === "dark" ? "dark" : "light");
+      applyDevice();
+      applyZoom(window.innerHeight < 920 ? 0.8 : 0.9);
+      loadData();
+    })();
+  </script>
+</body>
+</html>

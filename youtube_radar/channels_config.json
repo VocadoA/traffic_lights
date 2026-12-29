@@ -1,0 +1,139 @@
+{
+  "retention_days": 28,
+  "per_channel_limit": 5,
+  "posts_channels": [
+    "onego_trading",
+    "hs_academy"
+  ],
+  "posts_per_channel_limit": 5,
+  "featured_channels": [
+    {
+      "id": "waltechman",
+      "url": "https://www.youtube.com/@waltechman",
+      "label": "월텍남",
+      "badge": "AI·테크",
+      "accent": "blue"
+    },
+    {
+      "id": "us_stock",
+      "url": "https://www.youtube.com/@%EB%AF%B8%EA%B5%AD%EC%A3%BC%EC%8B%9D",
+      "label": "에디",
+      "badge": "미국주식",
+      "accent": "teal"
+    },
+    {
+      "id": "onego_trading",
+      "url": "https://www.youtube.com/@ONEGOTrading",
+      "label": "원고",
+      "badge": "트레이딩",
+      "accent": "violet"
+    },
+    {
+      "id": "nydaddydaniel",
+      "url": "https://www.youtube.com/@%EB%89%B4%EC%9A%95%EB%8C%80%EB%94%94%EB%8B%A4%EB%8B%88%EC%97%98",
+      "label": "뉴욕대디",
+      "badge": "미국증시",
+      "accent": "emerald"
+    },
+    {
+      "id": "wallst_wars",
+      "url": "https://www.youtube.com/@wallst_wars",
+      "label": "월가워즈",
+      "badge": "월가워즈",
+      "accent": "amber"
+    },
+    {
+      "id": "mk_bullandbear",
+      "url": "https://www.youtube.com/@mkmedia_live/videos",
+      "label": "홍장원",
+      "badge": "불앤베어",
+      "accent": "red",
+      "title_include_keywords": [
+        "홍장원의 불앤베어",
+        "불앤베어"
+      ],
+      "search_query": "홍장원의 불앤베어"
+    },
+    {
+      "id": "kimdante",
+      "url": "https://www.youtube.com/@%EA%B9%80%EB%8B%A8%ED%85%8C",
+      "label": "단테",
+      "badge": "매크로·시황",
+      "accent": "indigo"
+    }
+  ],
+  "collection_channels": [
+    {
+      "id": "hs_academy",
+      "url": "https://www.youtube.com/@hs_academy",
+      "label": "이효석",
+      "badge": "이효석아카데미",
+      "accent": "blue"
+    },
+    {
+      "id": "econ_hunter",
+      "url": "https://www.youtube.com/@%EA%B2%BD%EC%A0%9C%EC%82%AC%EB%83%A5%EA%BE%BC/featured",
+      "label": "경제사냥꾼",
+      "badge": "경제사냥꾼",
+      "accent": "orange"
+    },
+    {
+      "id": "snowballlabs",
+      "url": "https://www.youtube.com/@snowballlabs",
+      "label": "머니네버슬립",
+      "badge": "머니네버슬립",
+      "accent": "emerald"
+    },
+    {
+      "id": "global_insight",
+      "url": "https://www.youtube.com/watch?v=IhjwbT2kghw&list=PLYMt-ZWfRCFQ&index=40",
+      "label": "글로벌 인사이트",
+      "badge": "글로벌인사이트",
+      "accent": "slate",
+      "source_video_id": "IhjwbT2kghw"
+    },
+    {
+      "id": "etf_retire",
+      "url": "https://www.youtube.com/watch?v=htTs08cz-j0&list=PLYMt-ZWfRCFQ&index=23",
+      "label": "ETF·은퇴",
+      "badge": "ETF·은퇴",
+      "accent": "teal",
+      "source_video_id": "htTs08cz-j0"
+    },
+    {
+      "id": "ethan_money_young",
+      "url": "https://www.youtube.com/@ethan_money_young",
+      "label": "영머니 이쓴영",
+      "badge": "영머니 이쓴영",
+      "accent": "indigo"
+    }
+  ],
+  "radar_config": {
+    "keywords": [
+      "미국 증시 시황",
+      "나스닥 S&P500 분석",
+      "AI 반도체 엔비디아",
+      "연준 금리 매크로 경제",
+      "미국 ETF 배당 은퇴",
+      "월스트리트 시황"
+    ],
+    "lookback_hours": 72,
+    "min_views": 10000,
+    "min_views_24h": 5000,
+    "min_duration_sec": 90,
+    "max_results": 12,
+    "exclude_title_patterns": [
+      "리딩방",
+      "무료방",
+      "카톡방",
+      "VIP방",
+      "급등주 추천",
+      "상한가 확정",
+      "10배 폭등",
+      "100% 수익",
+      "수익 인증",
+      "선물 리딩",
+      "매집 완료"
+    ]
+  }
+}
