@@ -1,8 +1,28 @@
+const CANONICAL_HOST = "radar.gyeolstudio.app";
+
 export async function onRequest(context) {
   const url = new URL(context.request.url);
-  const p = url.pathname;
+  const host = url.hostname.toLowerCase();
 
-  // Block direct static access to backend code, config, docs, and local JSON caches
+  // Force all *.pages.dev requests through the Access-protected custom domain
+  if (host.endsWith(".pages.dev")) {
+    const baseHeaders = {
+      "X-Robots-Tag": "noindex, nofollow",
+      "Cache-Control": "no-store",
+    };
+    if (context.request.method !== "GET" && context.request.method !== "HEAD") {
+      return new Response("Forbidden", { status: 403, headers: baseHeaders });
+    }
+    return new Response(null, {
+      status: 301,
+      headers: {
+        ...baseHeaders,
+        Location: `https://${CANONICAL_HOST}${url.pathname}${url.search}`,
+      },
+    });
+  }
+
+  const p = url.pathname;
   const lower = p.toLowerCase();
   if (
     lower.endsWith(".py") ||
