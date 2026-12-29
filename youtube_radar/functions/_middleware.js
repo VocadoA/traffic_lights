@@ -46,7 +46,12 @@ export async function onRequest(context) {
   headers.set("X-Robots-Tag", "noindex, nofollow");
 
   const contentType = headers.get("Content-Type") || "";
-  if (p.startsWith("/api/") || contentType.includes("text/html")) {
+  if (
+    p.startsWith("/api/") ||
+    p === "/sw.js" ||
+    p === "/manifest.json" ||
+    contentType.includes("text/html")
+  ) {
     headers.set("Cache-Control", "no-store");
   }
 

@@ -1,21 +1,26 @@
 {
+  "id": "/mobile.html",
   "name": "투자 유튜브 레이더",
   "short_name": "유튜브 레이더",
-  "start_url": "./mobile.html",
-  "scope": "./",
+  "description": "투자 유튜브 핵심·모아보기·급상승·게시판 레이더",
+  "start_url": "/mobile.html",
+  "scope": "/",
   "display": "standalone",
+  "orientation": "any",
   "background_color": "#0b0f17",
   "theme_color": "#0b0f17",
   "icons": [
     {
-      "src": "./icon-192.png",
+      "src": "/icon-192.png",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
     },
     {
-      "src": "./icon-512.png",
+      "src": "/icon-512.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
     }
   ]
 }

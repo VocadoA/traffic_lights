@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="유튜브 레이더" />
   <title>투자 유튜브 레이더</title>
-  <link rel="manifest" href="./manifest.json" />
+  <link rel="manifest" href="./manifest.json" crossorigin="use-credentials" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <script>
     (function () {
@@ -1084,6 +1084,7 @@
           👁
           <span class="icon-badge hidden" id="hidden-badge">0</span>
         </button>
+        <button type="button" class="icon-btn hidden" id="install-app-btn" title="앱 설치" aria-label="앱 설치">📲</button>
         <a class="icon-btn" href="./index.html?pc=1" title="PC 화면으로 전환" aria-label="PC 화면으로 전환">🖥️</a>
         <button type="button" class="icon-btn" id="theme-btn" title="테마 전환" aria-label="테마 전환">🌙</button>
         <button type="button" class="icon-btn" id="refresh-btn" title="새로 수집" aria-label="새로 수집">
@@ -1965,6 +1966,30 @@
         }
         render();
       }
+
+      // Service Worker & WebAPK install prompt
+      if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+        navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(() => {});
+      }
+      let deferredInstallPrompt = null;
+      const installBtn = el("install-app-btn");
+      window.addEventListener("beforeinstallprompt", (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        if (installBtn) installBtn.classList.remove("hidden");
+      });
+      installBtn?.addEventListener("click", async () => {
+        if (!deferredInstallPrompt) return;
+        deferredInstallPrompt.prompt();
+        try { await deferredInstallPrompt.userChoice; } catch (_) {}
+        deferredInstallPrompt = null;
+        installBtn.classList.add("hidden");
+      });
+      window.addEventListener("appinstalled", () => {
+        deferredInstallPrompt = null;
+        if (installBtn) installBtn.classList.add("hidden");
+        toast("홈 화면에 앱으로 설치되었습니다.");
+      });
 
       applyTheme(document.documentElement.dataset.theme === "dark" ? "dark" : "light");
       loadAll();

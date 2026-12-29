@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>투자 유튜브 레이더</title>
+  <link rel="manifest" href="./manifest.json" crossorigin="use-credentials" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <meta name="theme-color" content="#0b0f17" />
   <script>
     (function () {
       try {
@@ -22,6 +25,11 @@
           window.innerWidth <= 900
         ) {
           location.replace("./mobile.html");
+        }
+      } catch (e) {}
+      try {
+        if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+          navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(function () {});
         }
       } catch (e) {}
     })();
