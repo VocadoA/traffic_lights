@@ -319,17 +319,25 @@
     }
 
     els.hiddenList.innerHTML = items
-      .map(
-        (it) => `
+      .map((it) => {
+        const href = it.url || `https://www.youtube.com/watch?v=${it.video_id}`;
+        const thumb =
+          it.thumbnail_url ||
+          state.videoIndex.get(it.video_id)?.thumbnail_url ||
+          `https://i.ytimg.com/vi/${encodeURIComponent(it.video_id)}/mqdefault.jpg`;
+        return `
         <div class="hidden-row">
+          <a class="hidden-row-thumb" href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">
+            <img src="${escapeHtml(thumb)}" alt="" loading="lazy" />
+          </a>
           <div class="hidden-row-info">
-            <a class="hidden-row-title" href="${escapeHtml(it.url || `https://www.youtube.com/watch?v=${it.video_id}`)}" target="_blank" rel="noopener noreferrer">${escapeHtml(it.title || it.video_id)}</a>
+            <a class="hidden-row-title" href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">${escapeHtml(it.title || it.video_id)}</a>
             <span class="hidden-row-meta">${escapeHtml(it.channel_label || "YouTube")} · 숨김 ${escapeHtml(formatKoreanDate(it.hidden_at, ""))}</span>
           </div>
           <button type="button" class="hidden-restore-btn" data-restore-id="${escapeHtml(it.video_id)}">복원</button>
         </div>
-      `
-      )
+      `;
+      })
       .join("");
 
     els.hiddenList.querySelectorAll("[data-restore-id]").forEach((btn) => {

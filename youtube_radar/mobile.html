@@ -1006,6 +1006,23 @@
       padding: 9px 11px;
     }
 
+    .hidden-thumb {
+      width: 64px;
+      height: 36px;
+      flex-shrink: 0;
+      border-radius: 6px;
+      overflow: hidden;
+      background: #020617;
+      display: block;
+    }
+
+    .hidden-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
     .hidden-info { min-width: 0; flex: 1; }
     .hidden-title {
       display: block;
@@ -1550,15 +1567,25 @@
         el("hidden-desc").textContent = state.hidden.length ? `총 ${state.hidden.length}개 숨겨짐` : "숨긴 영상 없음";
         el("hidden-restore-all").classList.toggle("hidden", !state.hidden.length);
         el("hidden-list").innerHTML = state.hidden.length
-          ? state.hidden.map((it) => `
+          ? state.hidden.map((it) => {
+              const href = it.url || `https://www.youtube.com/watch?v=${it.video_id}`;
+              const thumb =
+                it.thumbnail_url ||
+                state.byId.get(it.video_id)?.thumbnail_url ||
+                `https://i.ytimg.com/vi/${encodeURIComponent(it.video_id)}/mqdefault.jpg`;
+              return `
               <div class="hidden-row">
+                <a class="hidden-thumb" href="${esc(href)}" target="_blank" rel="noopener">
+                  <img src="${esc(thumb)}" alt="" loading="lazy" />
+                </a>
                 <div class="hidden-info">
-                  <a class="hidden-title" href="${esc(it.url || `https://www.youtube.com/watch?v=${it.video_id}`)}" target="_blank" rel="noopener">${esc(it.title)}</a>
+                  <a class="hidden-title" href="${esc(href)}" target="_blank" rel="noopener">${esc(it.title)}</a>
                   <span class="hidden-meta">${esc(it.channel_label || "YouTube")} · ${esc(fmtDate(it.hidden_at, ""))}</span>
                 </div>
                 <button type="button" class="pill-btn" data-restore="${esc(it.video_id)}">복원</button>
               </div>
-            `).join("")
+            `;
+            }).join("")
           : `<div class="m-empty">숨긴 영상이 없습니다.</div>`;
         el("hidden-list").querySelectorAll("[data-restore]").forEach((b) => b.addEventListener("click", () => restoreHidden([b.dataset.restore])));
       }
