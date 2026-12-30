@@ -309,7 +309,7 @@ def load_hidden() -> list[dict[str, Any]]:
             r = requests.get(
                 f"{url}/rest/v1/yt_radar_hidden",
                 params={
-                    "select": "video_id,title,channel_label,url,hidden_at",
+                    "select": "video_id,title,channel_label,url,published_at,hidden_at",
                     "order": "hidden_at.desc",
                 },
                 headers=_headers(),
@@ -337,6 +337,7 @@ def upsert_hidden(videos: list[dict[str, Any]]) -> list[dict[str, Any]]:
             "title": str(v.get("title") or v["video_id"]).strip(),
             "channel_label": str(v.get("channel_label") or v.get("channel_name") or "").strip(),
             "url": str(v.get("url") or f"https://www.youtube.com/watch?v={v['video_id']}").strip(),
+            "published_at": str(v.get("published_at") or "").strip() or None,
             "hidden_at": now_iso,
         }
         for v in clean

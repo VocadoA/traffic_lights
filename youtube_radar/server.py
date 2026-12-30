@@ -332,6 +332,7 @@ class RadarHandler(SimpleHTTPRequestHandler):
                                 v.get("channel_label") or v.get("channel_name") or existing.get("channel_label") or ""
                             ),
                             "url": str(v.get("url") or existing.get("url") or f"https://www.youtube.com/watch?v={vid}"),
+                            "published_at": str(v.get("published_at") or existing.get("published_at") or ""),
                             "hidden_at": existing.get("hidden_at") or now_iso,
                         }
                     merged = list(by_id.values())

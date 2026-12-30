@@ -1406,7 +1406,7 @@
         }
         const now = new Date().toISOString();
         const m = new Map(state.hidden.map((x) => [x.video_id, x]));
-        list.forEach((v) => m.set(v.video_id, { video_id: v.video_id, title: v.title || v.video_id, channel_label: v.channel_label || v.channel_name || "", url: urlOf(v), hidden_at: now }));
+        list.forEach((v) => m.set(v.video_id, { video_id: v.video_id, title: v.title || v.video_id, channel_label: v.channel_label || v.channel_name || "", url: urlOf(v), published_at: v.published_at || "", hidden_at: now }));
         setHidden(Array.from(m.values()));
         render();
         toast(list.length === 1 ? "영상을 숨겼습니다." : `${list.length}개 숨김`, 5000, { label: "되돌리기", onClick: () => restoreHidden(ids) });
@@ -1573,6 +1573,11 @@
                 it.thumbnail_url ||
                 state.byId.get(it.video_id)?.thumbnail_url ||
                 `https://i.ytimg.com/vi/${encodeURIComponent(it.video_id)}/mqdefault.jpg`;
+              const cached = state.byId.get(it.video_id);
+              const pubIso = it.published_at || cached?.published_at || "";
+              const pubLabel = it.published_label || cached?.published_label || "";
+              const pubText = fmtDateTime(pubIso, pubLabel);
+              const dateNote = pubText ? `게시 ${pubText}` : `숨김 ${fmtDate(it.hidden_at, "")}`;
               return `
               <div class="hidden-row">
                 <a class="hidden-thumb" href="${esc(href)}" target="_blank" rel="noopener">
@@ -1580,7 +1585,7 @@
                 </a>
                 <div class="hidden-info">
                   <a class="hidden-title" href="${esc(href)}" target="_blank" rel="noopener">${esc(it.title)}</a>
-                  <span class="hidden-meta">${esc(it.channel_label || "YouTube")} · ${esc(fmtDate(it.hidden_at, ""))}</span>
+                  <span class="hidden-meta">${esc(it.channel_label || "YouTube")} · ${esc(dateNote)}</span>
                 </div>
                 <button type="button" class="pill-btn" data-restore="${esc(it.video_id)}">복원</button>
               </div>

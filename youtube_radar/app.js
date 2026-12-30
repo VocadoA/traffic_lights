@@ -256,6 +256,7 @@
         title: v.title || existing.title || v.video_id,
         channel_label: v.channel_label || v.channel_name || existing.channel_label || "",
         url: videoUrlOf(v),
+        published_at: v.published_at || existing.published_at || "",
         hidden_at: existing.hidden_at || nowIso,
       });
     });
@@ -325,6 +326,13 @@
           it.thumbnail_url ||
           state.videoIndex.get(it.video_id)?.thumbnail_url ||
           `https://i.ytimg.com/vi/${encodeURIComponent(it.video_id)}/mqdefault.jpg`;
+        const cached = state.videoIndex.get(it.video_id);
+        const pubIso = it.published_at || cached?.published_at || "";
+        const pubLabel = it.published_label || cached?.published_label || "";
+        const pubText = formatKoreanDateTime(pubIso, pubLabel);
+        const dateNote = pubText
+          ? `게시 ${pubText}`
+          : `숨김 ${formatKoreanDate(it.hidden_at, "")}`;
         return `
         <div class="hidden-row">
           <a class="hidden-row-thumb" href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">
@@ -332,7 +340,7 @@
           </a>
           <div class="hidden-row-info">
             <a class="hidden-row-title" href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">${escapeHtml(it.title || it.video_id)}</a>
-            <span class="hidden-row-meta">${escapeHtml(it.channel_label || "YouTube")} · 숨김 ${escapeHtml(formatKoreanDate(it.hidden_at, ""))}</span>
+            <span class="hidden-row-meta">${escapeHtml(it.channel_label || "YouTube")} · ${escapeHtml(dateNote)}</span>
           </div>
           <button type="button" class="hidden-restore-btn" data-restore-id="${escapeHtml(it.video_id)}">복원</button>
         </div>

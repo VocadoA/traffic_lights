@@ -66,7 +66,7 @@ export async function loadSavedRows(env) {
 export async function loadHiddenRows(env) {
   const res = await sbFetch(
     env,
-    "yt_radar_hidden?select=video_id,title,channel_label,url,hidden_at&order=hidden_at.desc"
+    "yt_radar_hidden?select=video_id,title,channel_label,url,published_at,hidden_at&order=hidden_at.desc"
   );
   if (!res.ok) {
     const txt = await res.text();

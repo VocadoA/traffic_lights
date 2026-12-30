@@ -40,6 +40,7 @@ export async function onRequestPost(context) {
           title: String(v.title || vid).trim(),
           channel_label: String(v.channel_label || v.channel_name || "").trim(),
           url: String(v.url || `https://www.youtube.com/watch?v=${vid}`).trim(),
+          published_at: v.published_at || null,
           hidden_at: v.hidden_at || nowIso,
         };
       })
