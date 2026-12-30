@@ -1234,6 +1234,18 @@
         return fb || "";
       };
 
+      const fmtDateTime = (iso, fb) => {
+        if (iso) {
+          const d = new Date(iso);
+          if (!Number.isNaN(d.getTime())) {
+            const hh = String(d.getHours()).padStart(2, "0");
+            const mi = String(d.getMinutes()).padStart(2, "0");
+            return `${d.getMonth() + 1}월 ${d.getDate()}일 ${hh}:${mi}`;
+          }
+        }
+        return fb || "";
+      };
+
       const localKey = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
       const isToday = (v) => {
         const tk = localKey(new Date());
@@ -1596,7 +1608,7 @@
         const av = v.channel_avatar
           ? `<img class="m-avatar" src="${esc(v.channel_avatar)}" alt="" loading="lazy" />`
           : `<span class="m-avatar-fb">${esc((v.channel_label || "Y").slice(0, 1))}</span>`;
-        const meta = [v.channel_label || v.channel_name, fmtDate(v.published_at, v.published_label)].filter(Boolean).join(" · ");
+        const meta = [v.channel_label || v.channel_name, fmtDateTime(v.published_at, v.published_label)].filter(Boolean).join(" · ");
         const isSel = state.selected.has(v.video_id);
         const isSav = state.savedSet.has(v.video_id);
         const isMem = Boolean(v.is_members_only);

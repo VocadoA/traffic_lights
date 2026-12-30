@@ -23,10 +23,22 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Cache pip packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/pip
+          key: pip-radar-v1
+
+      - name: Restore YouTube radar cache
+        uses: actions/cache@v4
+        with:
+          path: youtube_radar/data
+          key: radar-data-v1-${{ github.run_id }}
+          restore-keys: |
+            radar-data-v1-
+
       - name: Install dependencies
-        run: |
-          python -m pip install --upgrade pip -q
-          pip install -q requests python-dotenv youtube-transcript-api
+        run: pip install -q requests python-dotenv
 
       - name: Collect & sync to Supabase
         env:

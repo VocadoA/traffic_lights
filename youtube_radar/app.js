@@ -385,6 +385,18 @@
     return fallbackLabel || "";
   }
 
+  function formatKoreanDateTime(isoStr, fallbackLabel) {
+    if (isoStr) {
+      const d = new Date(isoStr);
+      if (!Number.isNaN(d.getTime())) {
+        const hh = String(d.getHours()).padStart(2, "0");
+        const mi = String(d.getMinutes()).padStart(2, "0");
+        return `${d.getMonth() + 1}월 ${d.getDate()}일 ${hh}:${mi}`;
+      }
+    }
+    return fallbackLabel || "";
+  }
+
   function formatUpdatedAt(isoStr) {
     if (!isoStr) return "업데이트 정보 없음";
     const d = new Date(isoStr);
@@ -830,7 +842,7 @@
     } = options;
     const channelLabel = video.channel_label || video.channel_name || "";
     const channelName = video.channel_name || channelLabel;
-    const dateText = formatKoreanDate(video.published_at, video.published_label);
+    const dateText = formatKoreanDateTime(video.published_at, video.published_label);
     const viewsRaw = formatViews(video.views).replace(/^조회수\s*/, "");
     const durText = formatDuration(video.duration_sec);
     const thumb = video.thumbnail_url || `https://i.ytimg.com/vi/${video.video_id}/hqdefault.jpg`;
@@ -897,10 +909,10 @@
             <div class="yt-head-text">
               <h3 class="yt-title" ${thumbAttr} title="${escapeHtml(video.title)}">${escapeHtml(video.title || "")}</h3>
               <div class="yt-meta-line">
-                <span class="yt-channel-name">${escapeHtml(channelLabel)}</span>
+                ${isRadar ? `<span class="yt-channel-name">${escapeHtml(channelLabel)}</span>` : ""}
                 ${membersBadgeMarkup}
-                ${badgeMarkup}
-                ${metaParts ? `<span>· ${escapeHtml(metaParts)}</span>` : ""}
+                ${isRadar ? badgeMarkup : ""}
+                ${metaParts ? `<span>${isRadar ? "· " : ""}${escapeHtml(metaParts)}</span>` : ""}
               </div>
             </div>
           </div>
@@ -1108,7 +1120,7 @@
                   <span class="short-type-pill">쇼츠</span>
                 </div>
                 <h4 class="short-title">${escapeHtml(v.title)}</h4>
-                <div class="short-footer">${escapeHtml(v.channel_name || label)}</div>
+                <div class="short-footer">${escapeHtml(formatKoreanDateTime(v.published_at, v.published_label) || label)}</div>
               </div>
             </article>
           `;
@@ -1236,7 +1248,7 @@
                     <span class="short-type-pill">쇼츠</span>
                   </div>
                   <h4 class="short-title">${escapeHtml(v.title)}</h4>
-                  <div class="short-footer">${escapeHtml(v.channel_name || label)}</div>
+                  <div class="short-footer">${escapeHtml([v.channel_name || label, formatKoreanDateTime(v.published_at, v.published_label)].filter(Boolean).join(" · "))}</div>
                 </div>
               </article>
             `;

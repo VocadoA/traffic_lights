@@ -16,14 +16,17 @@ import json
 import os
 import re
 import sys
+import threading
 import time
 import xml.etree.ElementTree as ET
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Optional
 from urllib.parse import parse_qs, quote, urlparse
 
 import requests
+from requests.adapters import HTTPAdapter
 from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -62,6 +65,10 @@ GEMINI_MODELS = ["gemini-2.5-flash", "gemini-2.0-flash"]
 
 SESSION = requests.Session()
 SESSION.headers.update(DEFAULT_HEADERS)
+_HTTP_ADAPTER = HTTPAdapter(pool_connections=20, pool_maxsize=20)
+SESSION.mount("https://", _HTTP_ADAPTER)
+SESSION.mount("http://", _HTTP_ADAPTER)
+_CACHE_LOCK = threading.Lock()
 
 if hasattr(sys.stdout, "reconfigure"):
     try:
@@ -1428,108 +1435,66 @@ def collect_radar_videos(
     exclude_patterns = [p.lower() for p in radar_cfg.get("exclude_title_patterns", [])]
 
     candidates_by_id: dict[str, dict[str, Any]] = {}
-    for kw in keywords:
-        try:
-            r = SESSION.get(
-                f"{YOUTUBE_API_BASE}/search",
-                params={
-                    "part": "snippet",
-                    "q": kw,
-                    "type": "video",
-                    "order": "viewCount",
-                    "publishedAfter": published_after,
-                    "relevanceLanguage": "ko",
-                    "regionCode": "KR",
-                    "maxResults": 15,
-                    "key": youtube_api_key,
-                },
-                timeout=15,
-            )
-            if not r.ok:
-                print(f"[warn] Radar search HTTP {r.status_code} for '{kw}'")
-                continue
-            for item in r.json().get("items", []):
-                vid = item.get("id", {}).get("videoId")
-                sn = item.get("snippet", {})
-                cid = sn.get("channelId", "")
-                if not vid or cid in excluded_channel_ids:
-                    continue
-                if vid in candidates_by_id:
-                    continue
-                thumbs = sn.get("thumbnails", {})
-                thumb_url = (
-                    thumbs.get("high", {}).get("url")
-                    or thumbs.get("medium", {}).get("url")
-                    or f"https://i.ytimg.com/vi/{vid}/hqdefault.jpg"
-                )
-                candidates_by_id[vid] = {
-                    "video_id": vid,
-                    "title": html.unescape(sn.get("title", "")).strip(),
-                    "description": html.unescape(sn.get("description", "")).strip(),
-                    "published_at": sn.get("publishedAt", ""),
-                    "channel_id": cid,
-                    "channel_name": clean_channel_name(sn.get("channelTitle", "")),
-                    "thumbnail_url": thumb_url,
-                    "url": f"https://www.youtube.com/watch?v={vid}",
-                    "views": None,
-                    "duration_sec": None,
-                    "matched_keyword": kw,
-                    "fetched_at": iso_utc(utc_now()),
-                }
-        except Exception as exc:  # noqa: BLE001
-            print(f"[warn] Radar search failed for '{kw}': {exc}")
 
-    # 1 Shorts-targeted search (+100 quota units/run)
-    try:
-        r_short = SESSION.get(
-            f"{YOUTUBE_API_BASE}/search",
-            params={
-                "part": "snippet",
-                "q": "미국 주식 증시",
-                "type": "video",
-                "videoDuration": "short",
-                "order": "viewCount",
-                "publishedAfter": published_after,
-                "relevanceLanguage": "ko",
-                "regionCode": "KR",
-                "maxResults": 30,
-                "key": youtube_api_key,
-            },
-            timeout=15,
-        )
-        if not r_short.ok:
-            print(f"[warn] Radar Shorts search HTTP {r_short.status_code}")
-        else:
-            for item in r_short.json().get("items", []):
-                vid = item.get("id", {}).get("videoId")
-                sn = item.get("snippet", {})
-                cid = sn.get("channelId", "")
-                if not vid or cid in excluded_channel_ids:
-                    continue
-                if vid in candidates_by_id:
-                    continue
-                thumbs = sn.get("thumbnails", {})
-                thumb_url = (
-                    thumbs.get("high", {}).get("url")
-                    or thumbs.get("medium", {}).get("url")
-                    or f"https://i.ytimg.com/vi/{vid}/hqdefault.jpg"
-                )
-                candidates_by_id[vid] = {
-                    "video_id": vid,
-                    "title": html.unescape(sn.get("title", "")).strip(),
-                    "description": html.unescape(sn.get("description", "")).strip(),
-                    "published_at": sn.get("publishedAt", ""),
-                    "channel_id": cid,
-                    "channel_name": clean_channel_name(sn.get("channelTitle", "")),
-                    "thumbnail_url": thumb_url,
-                    "url": f"https://www.youtube.com/watch?v={vid}",
-                    "views": None,
-                    "duration_sec": None,
-                    "matched_keyword": "쇼츠",
-                    "fetched_at": iso_utc(utc_now()),
-                }
-    except Exception as exc:  # noqa: BLE001
-        print(f"[warn] Radar Shorts search failed: {exc}")
+    def _run_search(query: str, is_short_query: bool = False) -> tuple[str, list[dict[str, Any]]]:
+        params: dict[str, Any] = {
+            "part": "snippet",
+            "q": query,
+            "type": "video",
+            "order": "viewCount",
+            "publishedAfter": published_after,
+            "relevanceLanguage": "ko",
+            "regionCode": "KR",
+            "maxResults": 30 if is_short_query else 15,
+            "key": youtube_api_key,
+        }
+        if is_short_query:
+            params["videoDuration"] = "short"
+        try:
+            r = SESSION.get(f"{YOUTUBE_API_BASE}/search", params=params, timeout=15)
+            if not r.ok:
+                tag = "Shorts search" if is_short_query else f"search '{query}'"
+                print(f"[warn] Radar {tag} HTTP {r.status_code}")
+                return ("쇼츠" if is_short_query else query, [])
+            return ("쇼츠" if is_short_query else query, r.json().get("items", []))
+        except Exception as exc:  # noqa: BLE001
+            tag = "Shorts search" if is_short_query else f"search for '{query}'"
+            print(f"[warn] Radar {tag} failed: {exc}")
+            return ("쇼츠" if is_short_query else query, [])
+
+    search_jobs: list[tuple[str, bool]] = [(kw, False) for kw in keywords] + [("미국 주식 증시", True)]
+    with ThreadPoolExecutor(max_workers=min(7, max(1, len(search_jobs)))) as pool:
+        search_results = list(pool.map(lambda job: _run_search(job[0], job[1]), search_jobs))
+
+    for label, items in search_results:
+        for item in items:
+            vid = item.get("id", {}).get("videoId")
+            sn = item.get("snippet", {})
+            cid = sn.get("channelId", "")
+            if not vid or cid in excluded_channel_ids:
+                continue
+            if vid in candidates_by_id:
+                continue
+            thumbs = sn.get("thumbnails", {})
+            thumb_url = (
+                thumbs.get("high", {}).get("url")
+                or thumbs.get("medium", {}).get("url")
+                or f"https://i.ytimg.com/vi/{vid}/hqdefault.jpg"
+            )
+            candidates_by_id[vid] = {
+                "video_id": vid,
+                "title": html.unescape(sn.get("title", "")).strip(),
+                "description": html.unescape(sn.get("description", "")).strip(),
+                "published_at": sn.get("publishedAt", ""),
+                "channel_id": cid,
+                "channel_name": clean_channel_name(sn.get("channelTitle", "")),
+                "thumbnail_url": thumb_url,
+                "url": f"https://www.youtube.com/watch?v={vid}",
+                "views": None,
+                "duration_sec": None,
+                "matched_keyword": label,
+                "fetched_at": iso_utc(utc_now()),
+            }
 
     candidates = list(candidates_by_id.values())
     stats["candidates_found"] = len(candidates)
@@ -1544,6 +1509,25 @@ def collect_radar_videos(
     short_survivors: list[dict[str, Any]] = []
     stage1_rejected_reasons: list[str] = []
     radar_shorts_cache = shorts_cache if shorts_cache is not None else {}
+
+    # Pre-resolve uncached /shorts HEAD checks in parallel
+    to_check_shorts: list[dict[str, Any]] = []
+    for v in candidates:
+        title_lower = (v.get("title") or "").lower()
+        if any(pat in title_lower for pat in exclude_patterns) or is_live_video(v):
+            continue
+        dur = v.get("duration_sec")
+        if (dur is None or dur <= SHORT_MAX_DURATION_SEC) and v["video_id"] not in radar_shorts_cache:
+            to_check_shorts.append(v)
+
+    if to_check_shorts:
+        def _probe_short(cand: dict[str, Any]) -> None:
+            local_res = detect_is_short(cand, dict(radar_shorts_cache))
+            with _CACHE_LOCK:
+                radar_shorts_cache[cand["video_id"]] = local_res
+
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            list(pool.map(_probe_short, to_check_shorts))
     for v in candidates:
         title_lower = (v.get("title") or "").lower()
         if any(pat in title_lower for pat in exclude_patterns):
@@ -1911,34 +1895,39 @@ def run_collection(skip_ai: bool = False, max_summary: int = 40) -> dict[str, An
 
     def collect_group(group_key: str) -> list[dict[str, Any]]:
         entries = config.get(f"{group_key}_channels", [])
-        collected: list[dict[str, Any]] = []
-        for entry in entries:
+
+        def _collect_one(idx: int, entry: dict[str, Any]) -> tuple[int, dict[str, str], list[dict[str, Any]]]:
             print(f"[info] Resolving [{group_key}] {entry.get('label', entry['url'])} ...")
-            resolved = resolve_channel(entry, channel_cache, youtube_api_key)
+            with _CACHE_LOCK:
+                cache_snapshot = dict(channel_cache)
+            resolved = resolve_channel(entry, cache_snapshot, youtube_api_key)
             cid = resolved.get("channel_id", "")
             cname = resolved.get("channel_name") or entry.get("label", "")
             avatar = resolved.get("avatar_url", "")
-            if cid:
-                excluded_channel_ids.add(cid)
-            channel_meta[group_key].append(
-                {
-                    "id": entry["id"],
-                    "channel_id": cid,
-                    "channel_name": cname,
-                    "label": entry.get("label") or cname,
-                    "badge": entry.get("badge") or cname,
-                    "accent": entry.get("accent", "blue"),
-                    "avatar_url": avatar,
-                    "url": entry["url"],
-                    "filtered": bool(entry.get("title_include_keywords")),
-                }
-            )
+            with _CACHE_LOCK:
+                if cid:
+                    channel_cache[entry["url"]] = resolved
+                    excluded_channel_ids.add(cid)
+                shorts_snapshot = dict(shorts_cache)
+            meta_entry = {
+                "id": entry["id"],
+                "channel_id": cid,
+                "channel_name": cname,
+                "label": entry.get("label") or cname,
+                "badge": entry.get("badge") or cname,
+                "accent": entry.get("accent", "blue"),
+                "avatar_url": avatar,
+                "url": entry["url"],
+                "filtered": bool(entry.get("title_include_keywords")),
+            }
             if not cid:
                 print(f"[warn] Could not resolve channel_id for {entry['url']}")
-                continue
+                return (idx, meta_entry, [])
 
             include_kws = [k.lower() for k in entry.get("title_include_keywords", [])]
             search_query = entry.get("search_query", "")
+            ch_collected: list[dict[str, Any]] = []
+            local_shorts_updates: dict[str, bool] = {}
 
             raw_videos = fetch_rss_videos(cid)
             if youtube_api_key and raw_videos:
@@ -1955,7 +1944,9 @@ def run_collection(skip_ai: bool = False, max_summary: int = 40) -> dict[str, An
                 raw_videos = html_videos
             else:
                 for rv in raw_videos:
-                    rv["is_short"] = detect_is_short(rv, shorts_cache)
+                    is_sh = detect_is_short(rv, shorts_snapshot)
+                    rv["is_short"] = is_sh
+                    local_shorts_updates[rv["video_id"]] = is_sh
 
             if include_kws:
                 raw_videos = [
@@ -2002,8 +1993,10 @@ def run_collection(skip_ai: bool = False, max_summary: int = 40) -> dict[str, An
                                 continue
                             if not any(kw in (ev.get("title") or "").lower() for kw in include_kws):
                                 continue
-                            ev["is_short"] = detect_is_short(ev, shorts_cache)
-                            if not ev["is_short"]:
+                            is_sh = detect_is_short(ev, shorts_snapshot)
+                            ev["is_short"] = is_sh
+                            local_shorts_updates[ev["video_id"]] = is_sh
+                            if not is_sh:
                                 regular_videos.append(ev)
                                 existing_vids.add(ev["video_id"])
                     else:
@@ -2035,8 +2028,8 @@ def run_collection(skip_ai: bool = False, max_summary: int = 40) -> dict[str, An
                     ]
                     if cached_for_ch:
                         print(f"[info] Reusing {len(cached_for_ch)} cached regular videos for {entry.get('label')}")
-                        collected.extend(sort_by_published_desc(cached_for_ch)[:per_channel_limit])
-                        continue
+                        ch_collected.extend(sort_by_published_desc(cached_for_ch)[:per_channel_limit])
+                        selected_videos = []
             else:
                 # Section 2 keeps BOTH regular videos and Shorts (excluding live streams)
                 regular_videos = [v for v in raw_videos if not v.get("is_short") and not is_live_video(v)]
@@ -2076,11 +2069,11 @@ def run_collection(skip_ai: bool = False, max_summary: int = 40) -> dict[str, An
                         print(f"[info] Reusing {len(cached_for_ch)} cached videos for {entry.get('label')}")
                         cached_reg = [x for x in cached_for_ch if not x.get("is_short")]
                         cached_short = [x for x in cached_for_ch if x.get("is_short")]
-                        collected.extend(
+                        ch_collected.extend(
                             sort_by_published_desc(cached_reg)[:per_channel_limit]
                             + sort_by_published_desc(cached_short)[:per_channel_limit]
                         )
-                        continue
+                        selected_videos = []
 
             for v in selected_videos:
                 v["channel_key"] = entry["id"]
@@ -2092,7 +2085,22 @@ def run_collection(skip_ai: bool = False, max_summary: int = 40) -> dict[str, An
                 v["section"] = group_key
                 v["is_members_only"] = bool(v.get("is_members_only", False))
                 v["fetched_at"] = now_iso
-                collected.append(v)
+                ch_collected.append(v)
+
+            if local_shorts_updates:
+                with _CACHE_LOCK:
+                    shorts_cache.update(local_shorts_updates)
+            return (idx, meta_entry, ch_collected)
+
+        if not entries:
+            return []
+        with ThreadPoolExecutor(max_workers=min(6, len(entries))) as pool:
+            results = list(pool.map(lambda pair: _collect_one(pair[0], pair[1]), enumerate(entries)))
+        results.sort(key=lambda r: r[0])
+        collected: list[dict[str, Any]] = []
+        for _, meta_entry, ch_videos in results:
+            channel_meta[group_key].append(meta_entry)
+            collected.extend(ch_videos)
         return collected
 
     featured_videos = collect_group("featured")
@@ -2201,28 +2209,28 @@ def run_collection(skip_ai: bool = False, max_summary: int = 40) -> dict[str, An
 
     community_posts: list[dict[str, Any]] = []
     posts_channels_meta: list[dict[str, str]] = []
-    for ck in posts_channel_ids:
-        meta = meta_by_id.get(ck)
-        if not meta or not meta.get("channel_id"):
-            continue
-        posts_channels_meta.append(
-            {
-                "id": meta["id"],
-                "channel_id": meta["channel_id"],
-                "channel_name": meta.get("channel_name", ""),
-                "label": meta.get("label", meta.get("channel_name", "")),
-                "badge": meta.get("badge", ""),
-                "accent": meta.get("accent", "blue"),
-                "avatar_url": meta.get("avatar_url", ""),
-                "url": f"https://www.youtube.com/channel/{meta['channel_id']}/posts",
-            }
-        )
+    valid_post_targets = [
+        (idx, ck, meta_by_id[ck])
+        for idx, ck in enumerate(posts_channel_ids)
+        if ck in meta_by_id and meta_by_id[ck].get("channel_id")
+    ]
+
+    def _fetch_one_posts(idx: int, ck: str, meta: dict[str, str]) -> tuple[int, dict[str, str], list[dict[str, Any]]]:
+        pm = {
+            "id": meta["id"],
+            "channel_id": meta["channel_id"],
+            "channel_name": meta.get("channel_name", ""),
+            "label": meta.get("label", meta.get("channel_name", "")),
+            "badge": meta.get("badge", ""),
+            "accent": meta.get("accent", "blue"),
+            "avatar_url": meta.get("avatar_url", ""),
+            "url": f"https://www.youtube.com/channel/{meta['channel_id']}/posts",
+        }
         print(f"[info] Fetching /posts for {meta.get('label')} ...")
         fetched_posts = fetch_channel_posts_html(meta["channel_id"], max_results=posts_limit)
         if not fetched_posts and ck in prev_posts_by_ch:
             print(f"[info] Reusing {len(prev_posts_by_ch[ck])} cached posts for {meta.get('label')}")
-            community_posts.extend(prev_posts_by_ch[ck][:posts_limit])
-            continue
+            return (idx, pm, prev_posts_by_ch[ck][:posts_limit])
         for post in fetched_posts:
             post["channel_key"] = meta["id"]
             post["channel_label"] = meta.get("label", meta.get("channel_name", ""))
@@ -2230,7 +2238,15 @@ def run_collection(skip_ai: bool = False, max_summary: int = 40) -> dict[str, An
             post["channel_avatar"] = meta.get("avatar_url", "")
             post["badge"] = meta.get("badge", "")
             post["accent"] = meta.get("accent", "blue")
-            community_posts.append(post)
+        return (idx, pm, fetched_posts)
+
+    if valid_post_targets:
+        with ThreadPoolExecutor(max_workers=min(4, len(valid_post_targets))) as pool:
+            post_results = list(pool.map(lambda t: _fetch_one_posts(t[0], t[1], t[2]), valid_post_targets))
+        post_results.sort(key=lambda r: r[0])
+        for _, pm, items in post_results:
+            posts_channels_meta.append(pm)
+            community_posts.extend(items)
 
     community_posts = sort_by_published_desc(filter_expired_videos(community_posts, retention_days))
 
