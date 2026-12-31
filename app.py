@@ -324,6 +324,30 @@ st.markdown(
     white-space: nowrap;
     flex-shrink: 0;
 }
+/* 삼성/모바일 커스텀 시스템 폰트에서 st.expander Material 아이콘(arrow_right) 텍스트 겹침 방지 */
+[data-testid="stExpander"] summary [data-testid="stIconMaterial"] {
+    font-size: 0 !important;
+    line-height: 1 !important;
+    width: 1.05rem !important;
+    min-width: 1.05rem !important;
+    height: 1.05rem !important;
+    overflow: hidden !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex-shrink: 0 !important;
+}
+[data-testid="stExpander"] summary [data-testid="stIconMaterial"]::before {
+    content: "▸";
+    font-size: 0.95rem !important;
+    line-height: 1;
+    color: #94A3B8;
+    display: inline-block;
+    transition: transform 0.15s ease;
+}
+[data-testid="stExpander"] details[open] > summary [data-testid="stIconMaterial"]::before {
+    transform: rotate(90deg);
+}
 .kill-banner {
     display: flex;
     align-items: center;
