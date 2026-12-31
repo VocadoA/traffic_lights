@@ -130,7 +130,7 @@ def _fmt_price_compact(val: float) -> str:
     return f"${val:,.2f}"
 
 
-# 섹터별 워치리스트 (11개 섹터 · 총 80종목 · US 68 / KR 12)
+# 섹터별 워치리스트 (11개 섹터 · 총 83종목 · US 71 / KR 12)
 SECTOR_WATCHLIST: list[tuple[str, list[tuple[str, str, str]]]] = [
     (
         "빅테크 · 하이퍼스케일러",
@@ -229,6 +229,9 @@ SECTOR_WATCHLIST: list[tuple[str, list[tuple[str, str, str]]]] = [
             ("유니티 소프트웨어", "U", "US"),
             ("액센츄어", "ACN", "US"),
             ("레딧", "RDDT", "US"),
+            ("쇼피파이", "SHOP", "US"),
+            ("베리사인", "VRSN", "US"),
+            ("IGV (소프트웨어 ETF)", "IGV", "US"),
         ],
     ),
     (
