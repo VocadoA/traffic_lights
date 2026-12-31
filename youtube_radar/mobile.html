@@ -1206,6 +1206,7 @@
 
       const SAVED_KEY = "youtube_radar_saved_v1";
       const HIDDEN_KEY = "youtube_radar_hidden_v1";
+      const HIDDEN_RETENTION_MS = 28 * 24 * 60 * 60 * 1000;
       const THEME_KEY = "youtube_radar_theme";
 
       const state = {
@@ -1323,6 +1324,16 @@
         state.savedSet = new Set(state.saved.map((x) => x.video_id).filter(Boolean));
         indexList(state.saved);
         writeLS(SAVED_KEY, state.saved);
+      }
+
+      function filterActiveHidden(items) {
+        const cutoff = Date.now() - HIDDEN_RETENTION_MS;
+        return (Array.isArray(items) ? items : []).filter((it) => {
+          if (!it || !it.video_id) return false;
+          if (!it.hidden_at) return true;
+          const t = Date.parse(it.hidden_at);
+          return Number.isNaN(t) || t >= cutoff;
+        });
       }
 
       function setHidden(items) {
@@ -1565,7 +1576,9 @@
 
       /* Hidden modal */
       function renderHiddenList() {
-        el("hidden-desc").textContent = state.hidden.length ? `총 ${state.hidden.length}개 숨겨짐` : "숨긴 영상 없음";
+        el("hidden-desc").textContent = state.hidden.length
+          ? `총 ${state.hidden.length}개 숨겨짐 · 28일 후 자동 삭제`
+          : "숨긴 영상 없음 · 28일 후 자동 삭제";
         el("hidden-restore-all").classList.toggle("hidden", !state.hidden.length);
         el("hidden-list").innerHTML = state.hidden.length
           ? state.hidden.map((it) => {
@@ -2000,14 +2013,14 @@
             if (rSav.ok) setSaved((await rSav.json()).items);
             else setSaved(readLS(SAVED_KEY));
             if (rHid.ok) setHidden((await rHid.json()).items);
-            else setHidden(readLS(HIDDEN_KEY));
+            else setHidden(filterActiveHidden(readLS(HIDDEN_KEY)));
           } catch (_) {
             setSaved(readLS(SAVED_KEY));
-            setHidden(readLS(HIDDEN_KEY));
+            setHidden(filterActiveHidden(readLS(HIDDEN_KEY)));
           }
         } else {
           setSaved(readLS(SAVED_KEY));
-          setHidden(readLS(HIDDEN_KEY));
+          setHidden(filterActiveHidden(readLS(HIDDEN_KEY)));
         }
         render();
       }

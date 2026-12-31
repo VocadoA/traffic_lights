@@ -3,6 +3,7 @@
 
   const SAVED_STORAGE_KEY = "youtube_radar_saved_v1";
   const HIDDEN_STORAGE_KEY = "youtube_radar_hidden_v1";
+  const HIDDEN_RETENTION_MS = 28 * 24 * 60 * 60 * 1000;
   const THEME_STORAGE_KEY = "youtube_radar_theme";
   const REG_PAGE_SIZE = 6;
   const SHORTS_PAGE_SIZE = 4;
@@ -172,11 +173,21 @@
   }
 
   /* Hidden videos helpers */
+  function filterActiveHidden(items) {
+    const cutoff = Date.now() - HIDDEN_RETENTION_MS;
+    return (Array.isArray(items) ? items : []).filter((it) => {
+      if (!it || !it.video_id) return false;
+      if (!it.hidden_at) return true;
+      const t = Date.parse(it.hidden_at);
+      return Number.isNaN(t) || t >= cutoff;
+    });
+  }
+
   function readHiddenLocalStorage() {
     try {
       const raw = localStorage.getItem(HIDDEN_STORAGE_KEY);
       const parsed = raw ? JSON.parse(raw) : [];
-      return Array.isArray(parsed) ? parsed : [];
+      return filterActiveHidden(parsed);
     } catch (_) {
       return [];
     }
@@ -310,8 +321,8 @@
   function renderHiddenList() {
     const items = state.hiddenItems;
     els.hiddenModalDesc.textContent = items.length
-      ? `총 ${items.length}개 영상이 숨겨져 있습니다.`
-      : "숨긴 영상이 없습니다.";
+      ? `총 ${items.length}개 영상이 숨겨져 있습니다. (숨김 후 28일 뒤 자동 삭제)`
+      : "숨긴 영상이 없습니다. (숨김 후 28일 뒤 자동 삭제)";
     els.hiddenRestoreAllBtn.classList.toggle("hidden", items.length === 0);
 
     if (!items.length) {

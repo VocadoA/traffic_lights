@@ -1,7 +1,10 @@
-import { jsonResponse, loadHiddenRows, sbFetch, utcIso } from "../_supabase.js";
+import { jsonResponse, loadHiddenRows, purgeExpiredHiddenRows, sbFetch, utcIso } from "../_supabase.js";
 
 export async function onRequestGet(context) {
   try {
+    if (typeof context.waitUntil === "function") {
+      context.waitUntil(purgeExpiredHiddenRows(context.env).catch(() => {}));
+    }
     const items = await loadHiddenRows(context.env);
     return jsonResponse({ ok: true, items });
   } catch (err) {

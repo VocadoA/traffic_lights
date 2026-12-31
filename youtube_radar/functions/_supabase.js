@@ -1,5 +1,10 @@
 const DEFAULT_SUPABASE_URL = "https://frbraqgcozrtirjxrdxm.supabase.co";
 export const SAVED_REFRESH_DAYS = 25;
+export const HIDDEN_RETENTION_DAYS = 28;
+
+export function cutoffIsoDaysAgo(days = HIDDEN_RETENTION_DAYS) {
+  return new Date(Date.now() - days * 86400 * 1000).toISOString().replace(/\.\d{3}Z$/, "Z");
+}
 
 export function utcIso() {
   return new Date().toISOString().replace(/\.\d{3}Z$/, "Z");
@@ -63,10 +68,11 @@ export async function loadSavedRows(env) {
     .filter((it) => it.video_id);
 }
 
-export async function loadHiddenRows(env) {
+export async function loadHiddenRows(env, retentionDays = HIDDEN_RETENTION_DAYS) {
+  const cutoff = encodeURIComponent(cutoffIsoDaysAgo(retentionDays));
   const res = await sbFetch(
     env,
-    "yt_radar_hidden?select=video_id,title,channel_label,url,published_at,hidden_at&order=hidden_at.desc"
+    `yt_radar_hidden?select=video_id,title,channel_label,url,published_at,hidden_at&hidden_at=gte.${cutoff}&order=hidden_at.desc`
   );
   if (!res.ok) {
     const txt = await res.text();
@@ -74,6 +80,15 @@ export async function loadHiddenRows(env) {
   }
   const rows = await res.json();
   return Array.isArray(rows) ? rows : [];
+}
+
+export async function purgeExpiredHiddenRows(env, retentionDays = HIDDEN_RETENTION_DAYS) {
+  const cutoff = encodeURIComponent(cutoffIsoDaysAgo(retentionDays));
+  const res = await sbFetch(env, `yt_radar_hidden?hidden_at=lt.${cutoff}`, {
+    method: "DELETE",
+    headers: { Prefer: "return=minimal" },
+  });
+  return res.ok;
 }
 
 export function encodeInList(ids) {

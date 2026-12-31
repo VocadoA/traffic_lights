@@ -60,10 +60,7 @@ def _save_saved_items(items: list[dict[str, Any]]) -> None:
 
 
 def _load_hidden_items() -> list[dict[str, Any]]:
-    if supabase_store.is_supabase_configured():
-        return supabase_store.load_hidden()
-    items = collector.load_json(HIDDEN_PATH, [])
-    return items if isinstance(items, list) else []
+    return supabase_store.load_hidden()
 
 
 def _save_hidden_items(items: list[dict[str, Any]]) -> None:

@@ -1864,6 +1864,20 @@ def refresh_saved_videos(
     return stats
 
 
+def _load_supabase_store() -> Any:
+    try:
+        import supabase_store  # noqa: PLC0415
+
+        return supabase_store
+    except Exception:  # noqa: BLE001
+        try:
+            from youtube_radar import supabase_store as _sb_store  # noqa: PLC0415
+
+            return _sb_store
+        except Exception:  # noqa: BLE001
+            return None
+
+
 def run_collection(skip_ai: bool = False, max_summary: int = 40) -> dict[str, Any]:
     config = load_json(CONFIG_PATH, {})
     if not config:
@@ -1985,7 +1999,7 @@ def run_collection(skip_ai: bool = False, max_summary: int = 40) -> dict[str, An
 
                 if len(regular_videos) < per_channel_limit:
                     if include_kws and search_query:
-                        extra = fetch_channel_search_videos(cid, search_query, youtube_api_key, max_results=15)
+                        extra = fetch_channel_search_videos(cid, search_query, youtube_api_key, max_results=max(15, per_channel_limit * 2))
                         if youtube_api_key and extra:
                             enrich_videos_with_youtube_api(extra, youtube_api_key)
                         for ev in extra:
@@ -2197,6 +2211,18 @@ def run_collection(skip_ai: bool = False, max_summary: int = 40) -> dict[str, An
         fresh_by_id=fresh_by_id,
     )
 
+    sb_store = _load_supabase_store()
+    hidden_purge_stats: dict[str, Any] = {
+        "retention_days": retention_days,
+        "local_purged": 0,
+        "supabase_purged": 0,
+    }
+    if sb_store is not None:
+        try:
+            hidden_purge_stats = sb_store.purge_expired_hidden(retention_days)
+        except Exception as exc:  # noqa: BLE001
+            print(f"[warn] Expired hidden cleanup skipped: {exc}")
+
     # Experimental community posts (/posts HTML) for configured pilot channels
     posts_channel_ids = list(config.get("posts_channels", []))
     posts_limit = int(config.get("posts_per_channel_limit", 5))
@@ -2267,29 +2293,27 @@ def run_collection(skip_ai: bool = False, max_summary: int = 40) -> dict[str, An
         "posts": community_posts,
         "radar_stats": radar_stats,
         "saved_refresh": saved_refresh_stats,
+        "hidden_purge": hidden_purge_stats,
     }
 
     save_json_atomic(CHANNEL_CACHE_PATH, channel_cache)
     save_shorts_cache(shorts_cache)
     save_json_atomic(FEED_PATH, feed)
 
-    try:
-        import supabase_store  # noqa: PLC0415
-
-        if supabase_store.is_supabase_configured():
-            supabase_store.save_feed(feed)
-    except Exception:  # noqa: BLE001
+    if sb_store is not None:
         try:
-            from youtube_radar import supabase_store as _sb_store  # noqa: PLC0415
-
-            if _sb_store.is_supabase_configured():
-                _sb_store.save_feed(feed)
+            if sb_store.is_supabase_configured():
+                sb_store.save_feed(feed)
         except Exception as exc:  # noqa: BLE001
             print(f"[warn] Optional Supabase feed sync skipped: {exc}")
 
+    hidden_purged_total = int(hidden_purge_stats.get("supabase_purged", 0)) + int(
+        hidden_purge_stats.get("local_purged", 0)
+    )
     print(
         f"[done] featured={len(featured_videos)} collection={len(collection_videos)} "
         f"radar={len(radar_videos)} radar_shorts={len(radar_shorts)} posts={len(community_posts)} "
+        f"hidden_purged={hidden_purged_total} "
         f"radar_status={radar_stats['status']} "
         f"yt_api={bool(youtube_api_key)} gemini_api={bool(gemini_api_key)}"
     )

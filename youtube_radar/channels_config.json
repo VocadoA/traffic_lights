@@ -1,6 +1,6 @@
 {
   "retention_days": 28,
-  "per_channel_limit": 5,
+  "per_channel_limit": 10,
   "posts_channels": [
     "onego_trading",
     "hs_academy"

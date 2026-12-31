@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import json
 import os
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
@@ -27,10 +27,45 @@ HIDDEN_PATH = DATA_DIR / "hidden_videos.json"
 
 DEFAULT_SUPABASE_URL = "https://frbraqgcozrtirjxrdxm.supabase.co"
 FEED_ROW_ID = "latest"
+HIDDEN_RETENTION_DAYS = 28
 
 
 def _utc_iso() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def _parse_iso_dt(value: str | None) -> datetime | None:
+    if not value:
+        return None
+    text = str(value).strip()
+    if not text:
+        return None
+    if text.endswith("Z"):
+        text = text[:-1] + "+00:00"
+    try:
+        dt = datetime.fromisoformat(text)
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
+        return dt.astimezone(timezone.utc)
+    except ValueError:
+        return None
+
+
+def _cutoff_iso(retention_days: int = HIDDEN_RETENTION_DAYS) -> str:
+    return (datetime.now(timezone.utc) - timedelta(days=retention_days)).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def _filter_active_hidden(items: list[dict[str, Any]], retention_days: int) -> list[dict[str, Any]]:
+    cutoff = datetime.now(timezone.utc) - timedelta(days=retention_days)
+    kept: list[dict[str, Any]] = []
+    for item in items:
+        if not isinstance(item, dict):
+            continue
+        hidden_dt = _parse_iso_dt(item.get("hidden_at"))
+        if hidden_dt is not None and hidden_dt < cutoff:
+            continue
+        kept.append(item)
+    return kept
 
 
 def _read_dotenv(path: Path = ENV_PATH) -> dict[str, str]:
@@ -302,7 +337,8 @@ def remove_saved(video_ids: list[str]) -> list[dict[str, Any]]:
     return filtered
 
 
-def load_hidden() -> list[dict[str, Any]]:
+def load_hidden(retention_days: int = HIDDEN_RETENTION_DAYS) -> list[dict[str, Any]]:
+    cutoff_iso = _cutoff_iso(retention_days)
     if is_supabase_configured():
         url, _ = _supabase_credentials()
         try:
@@ -310,6 +346,7 @@ def load_hidden() -> list[dict[str, Any]]:
                 f"{url}/rest/v1/yt_radar_hidden",
                 params={
                     "select": "video_id,title,channel_label,url,published_at,hidden_at",
+                    "hidden_at": f"gte.{cutoff_iso}",
                     "order": "hidden_at.desc",
                 },
                 headers=_headers(),
@@ -322,7 +359,49 @@ def load_hidden() -> list[dict[str, Any]]:
         except Exception as exc:  # noqa: BLE001
             print(f"[warn] Supabase load_hidden failed: {exc}")
     data = _load_local_json(HIDDEN_PATH, [])
-    return data if isinstance(data, list) else []
+    return _filter_active_hidden(data, retention_days) if isinstance(data, list) else []
+
+
+def purge_expired_hidden(retention_days: int = HIDDEN_RETENTION_DAYS) -> dict[str, Any]:
+    """Delete hidden-video records older than `retention_days` locally and in Supabase."""
+    cutoff_iso = _cutoff_iso(retention_days)
+    local_purged = 0
+    if HIDDEN_PATH.exists():
+        local_items = _load_local_json(HIDDEN_PATH, [])
+        if isinstance(local_items, list):
+            kept = _filter_active_hidden(local_items, retention_days)
+            local_purged = len(local_items) - len(kept)
+            if local_purged > 0:
+                _save_local_json(HIDDEN_PATH, kept)
+
+    sb_purged = 0
+    if is_supabase_configured():
+        url, _ = _supabase_credentials()
+        try:
+            r = requests.delete(
+                f"{url}/rest/v1/yt_radar_hidden",
+                params={"hidden_at": f"lt.{cutoff_iso}"},
+                headers=_headers({"Prefer": "return=representation"}),
+                timeout=12,
+            )
+            if r.ok:
+                try:
+                    deleted = r.json()
+                    if isinstance(deleted, list):
+                        sb_purged = len(deleted)
+                except Exception:  # noqa: BLE001
+                    sb_purged = 0
+            else:
+                print(f"[warn] Supabase purge_expired_hidden HTTP {r.status_code}: {r.text[:200]}")
+        except Exception as exc:  # noqa: BLE001
+            print(f"[warn] Supabase purge_expired_hidden failed: {exc}")
+
+    return {
+        "retention_days": retention_days,
+        "cutoff": cutoff_iso,
+        "local_purged": local_purged,
+        "supabase_purged": sb_purged,
+    }
 
 
 def upsert_hidden(videos: list[dict[str, Any]]) -> list[dict[str, Any]]:
