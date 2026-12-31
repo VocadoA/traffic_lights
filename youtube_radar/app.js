@@ -4,7 +4,10 @@
   const SAVED_STORAGE_KEY = "youtube_radar_saved_v1";
   const HIDDEN_STORAGE_KEY = "youtube_radar_hidden_v1";
   const HIDDEN_RETENTION_MS = 28 * 24 * 60 * 60 * 1000;
+  const AUTO_SYNC_COOLDOWN_MS = 3 * 60 * 1000;
   const THEME_STORAGE_KEY = "youtube_radar_theme";
+  let lastSyncAt = 0;
+  let syncInFlight = false;
   const REG_PAGE_SIZE = 6;
   const SHORTS_PAGE_SIZE = 4;
 
@@ -1525,10 +1528,64 @@
       }
       els.lastUpdated.textContent = formatUpdatedAt(data.updated_at);
       updateApiStatusUI();
+      lastSyncAt = Date.now();
       renderAll();
     } catch (err) {
       els.lastUpdated.textContent = "feed.json을 불러오지 못했습니다.";
       els.featuredTrack.innerHTML = `<div class="empty-state">수집 데이터가 아직 없습니다. <code>유튜브_레이더.bat</code>으로 서버를 켜고 업데이트 버튼을 눌러주세요.</div>`;
+    }
+  }
+
+  function dataSignature() {
+    return `${state.feed?.updated_at || ""}|${state.hiddenItems.map((x) => x.video_id).join(",")}|${state.savedItems.map((x) => x.video_id).join(",")}`;
+  }
+
+  async function syncLatestIfStale() {
+    if (syncInFlight || !lastSyncAt || !state.isLocalServer) return;
+    if (Date.now() - lastSyncAt < AUTO_SYNC_COOLDOWN_MS) return;
+    syncInFlight = true;
+    const prevSig = dataSignature();
+    try {
+      const [rf, rSav, rHid] = await Promise.all([
+        fetch(`/api/feed?t=${Date.now()}`, { cache: "no-store" }),
+        fetch("/api/saved", { cache: "no-store" }),
+        fetch("/api/hidden", { cache: "no-store" }),
+      ]);
+      if (rf.ok) {
+        const data = await rf.json();
+        state.feed = data;
+        registerVideos(data.featured);
+        registerVideos(data.collection);
+        registerVideos(data.radar);
+        registerVideos(data.radar_shorts);
+        if (data.api_status) {
+          state.apiStatus.youtube_api_configured = Boolean(data.api_status.youtube_api_configured);
+          state.apiStatus.gemini_api_configured = Boolean(data.api_status.gemini_api_configured);
+        }
+        if (data.saved_refresh?.refresh_interval_days) {
+          state.savedRefreshDays = Number(data.saved_refresh.refresh_interval_days);
+        }
+        els.lastUpdated.textContent = formatUpdatedAt(data.updated_at);
+        updateApiStatusUI();
+      }
+      if (rSav.ok) {
+        const dSav = await rSav.json();
+        if (dSav.refresh_interval_days) state.savedRefreshDays = Number(dSav.refresh_interval_days);
+        setSavedItems(dSav.items || []);
+      }
+      if (rHid.ok) {
+        const dHid = await rHid.json();
+        setHiddenItems(dHid.items || []);
+      }
+      if (dataSignature() !== prevSig) {
+        renderAll();
+        if (!els.hiddenModal.classList.contains("hidden")) renderHiddenList();
+      }
+    } catch (_) {
+      // Silent background sync failure; user can retry via manual refresh
+    } finally {
+      syncInFlight = false;
+      lastSyncAt = Date.now();
     }
   }
 
@@ -1752,6 +1809,11 @@
     els.setupModal.addEventListener("click", (e) => {
       if (e.target === els.setupModal) closeSetupModal();
     });
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") syncLatestIfStale();
+    });
+    window.addEventListener("focus", syncLatestIfStale);
 
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {

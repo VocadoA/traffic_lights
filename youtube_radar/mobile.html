@@ -1215,7 +1215,10 @@
       const SAVED_KEY = "youtube_radar_saved_v1";
       const HIDDEN_KEY = "youtube_radar_hidden_v1";
       const HIDDEN_RETENTION_MS = 28 * 24 * 60 * 60 * 1000;
+      const AUTO_SYNC_COOLDOWN_MS = 3 * 60 * 1000;
       const THEME_KEY = "youtube_radar_theme";
+      let lastSyncAt = 0;
+      let syncInFlight = false;
 
       const state = {
         feed: null,
@@ -1667,6 +1670,7 @@
           document.querySelectorAll("[data-tab]").forEach((x) => x.classList.toggle("active", x === b));
           window.scrollTo({ top: 0 });
           render();
+          syncIfStale();
         });
       });
 
@@ -2002,51 +2006,80 @@
       });
       appMain.addEventListener("pointercancel", () => { swipeStart = null; });
 
-      async function loadAll() {
-        try {
-          let rf = await fetch(`/api/feed?t=${Date.now()}`, { cache: "no-store" });
-          if (!rf.ok) {
-            rf = await fetch(`./data/feed.json?t=${Date.now()}`, { cache: "no-store" });
-          }
-          if (rf.ok) {
-            state.feed = await rf.json();
-            indexList(state.feed.featured);
-            indexList(state.feed.collection);
-            indexList(state.feed.radar);
-            indexList(state.feed.radar_shorts);
-          }
-        } catch (_) {}
+      function dataSignature() {
+        return `${state.feed?.updated_at || ""}|${state.hidden.map((x) => x.video_id).join(",")}|${state.saved.map((x) => x.video_id).join(",")}`;
+      }
 
+      async function loadAll(isBackground = false) {
+        if (syncInFlight) return;
+        syncInFlight = true;
+        const prevSig = dataSignature();
         try {
-          const rs = await fetch("/api/status", { cache: "no-store" });
-          if (rs.ok) {
-            const ds = await rs.json();
-            if (ds.ok) {
-              state.isServer = true;
-              if (ds.refresh?.running) { setRefreshing(true); pollRefresh(); }
-            }
-          }
-        } catch (_) {}
-
-        if (state.isServer) {
           try {
-            const [rSav, rHid] = await Promise.all([
-              fetch("/api/saved", { cache: "no-store" }),
-              fetch("/api/hidden", { cache: "no-store" }),
-            ]);
-            if (rSav.ok) setSaved((await rSav.json()).items);
-            else setSaved(readLS(SAVED_KEY));
-            if (rHid.ok) setHidden((await rHid.json()).items);
-            else setHidden(filterActiveHidden(readLS(HIDDEN_KEY)));
-          } catch (_) {
+            let rf = await fetch(`/api/feed?t=${Date.now()}`, { cache: "no-store" });
+            if (!rf.ok && !isBackground) {
+              rf = await fetch(`./data/feed.json?t=${Date.now()}`, { cache: "no-store" });
+            }
+            if (rf.ok) {
+              state.feed = await rf.json();
+              indexList(state.feed.featured);
+              indexList(state.feed.collection);
+              indexList(state.feed.radar);
+              indexList(state.feed.radar_shorts);
+            }
+          } catch (_) {}
+
+          if (!(isBackground && state.isServer)) {
+            try {
+              const rs = await fetch("/api/status", { cache: "no-store" });
+              if (rs.ok) {
+                const ds = await rs.json();
+                if (ds.ok) {
+                  state.isServer = true;
+                  if (ds.refresh?.running) { setRefreshing(true); pollRefresh(); }
+                }
+              }
+            } catch (_) {}
+          }
+
+          if (state.isServer) {
+            try {
+              const [rSav, rHid] = await Promise.all([
+                fetch("/api/saved", { cache: "no-store" }),
+                fetch("/api/hidden", { cache: "no-store" }),
+              ]);
+              if (rSav.ok) setSaved((await rSav.json()).items);
+              else if (!isBackground) setSaved(readLS(SAVED_KEY));
+              if (rHid.ok) setHidden((await rHid.json()).items);
+              else if (!isBackground) setHidden(filterActiveHidden(readLS(HIDDEN_KEY)));
+            } catch (_) {
+              if (!isBackground) {
+                setSaved(readLS(SAVED_KEY));
+                setHidden(filterActiveHidden(readLS(HIDDEN_KEY)));
+              }
+            }
+          } else if (!isBackground) {
             setSaved(readLS(SAVED_KEY));
             setHidden(filterActiveHidden(readLS(HIDDEN_KEY)));
           }
-        } else {
-          setSaved(readLS(SAVED_KEY));
-          setHidden(filterActiveHidden(readLS(HIDDEN_KEY)));
+
+          const nextSig = dataSignature();
+          if (!isBackground || nextSig !== prevSig) {
+            render();
+            if (nextSig !== prevSig && !el("hidden-modal").classList.contains("hidden")) {
+              renderHiddenList();
+            }
+          }
+        } finally {
+          syncInFlight = false;
+          lastSyncAt = Date.now();
         }
-        render();
+      }
+
+      function syncIfStale() {
+        if (syncInFlight || !lastSyncAt) return;
+        if (Date.now() - lastSyncAt < AUTO_SYNC_COOLDOWN_MS) return;
+        loadAll(true);
       }
 
       // Service Worker & WebAPK install prompt
@@ -2072,6 +2105,11 @@
         if (installBtn) installBtn.classList.add("hidden");
         toast("홈 화면에 앱으로 설치되었습니다.");
       });
+
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible") syncIfStale();
+      });
+      window.addEventListener("focus", syncIfStale);
 
       applyTheme(document.documentElement.dataset.theme === "dark" ? "dark" : "light");
       loadAll();
