@@ -130,7 +130,7 @@ def _fmt_price_compact(val: float) -> str:
     return f"${val:,.2f}"
 
 
-# 섹터별 워치리스트 (12개 섹터 · 총 85종목 · US 73 / KR 12)
+# 섹터별 워치리스트 (13개 섹터 · 총 90종목 · US 74 / KR 16)
 SECTOR_WATCHLIST: list[tuple[str, list[tuple[str, str, str]]]] = [
     (
         "빅테크 · 하이퍼스케일러",
@@ -232,6 +232,7 @@ SECTOR_WATCHLIST: list[tuple[str, list[tuple[str, str, str]]]] = [
             ("쇼피파이", "SHOP", "US"),
             ("베리사인", "VRSN", "US"),
             ("IGV (소프트웨어 ETF)", "IGV", "US"),
+            ("LG CNS", "064400.KS", "KR"),
         ],
     ),
     (
@@ -275,6 +276,15 @@ SECTOR_WATCHLIST: list[tuple[str, list[tuple[str, str, str]]]] = [
             ("일라이 릴리", "LLY", "US"),
             ("존슨 앤 존슨", "JNJ", "US"),
             ("유나이티드헬스 그룹", "UNH", "US"),
+        ],
+    ),
+    (
+        "피지컬 AI",
+        [
+            ("테슬라", "TSLA", "US"),
+            ("현대차", "005380.KS", "KR"),
+            ("레인보우로보틱스", "277810.KQ", "KR"),
+            ("두산로보틱스", "454910.KS", "KR"),
         ],
     ),
 ]
@@ -5385,7 +5395,7 @@ def render_sector_watchlist_tab(use_live_toss: bool = True) -> None:
 
 
 # -----------------------------------------------------------------------------
-# 📸 AI 브리핑 요약 (핵심 10개 신호 + 12개 섹터 평균 + 급등락 Top 3)
+# 📸 AI 브리핑 요약 (핵심 10개 신호 + 13개 섹터 평균 + 급등락 Top 3)
 # -----------------------------------------------------------------------------
 def _compute_watchlist_snapshot(quotes: dict[str, dict], sort_by_change: bool = True) -> dict:
     """워치리스트 전체에서 섹터별 평균 등락률(1일·3일)과 당일 급등·급락 Top 3를 계산합니다."""
@@ -5835,7 +5845,7 @@ def _build_ai_brief_html(
     )
     signals_grid = '<div class="snap-grid-5">' + "".join(cards) + '</div>'
 
-    # ---- 워치리스트 요약 (12개 섹터 평균 + 급등·급락 Top 3) ----
+    # ---- 워치리스트 요약 (13개 섹터 평균 + 급등·급락 Top 3) ----
     sector_rows: list[str] = []
     for sec in wl_snap.get("sectors", []):
         a1 = sec.get("avg_1d")
