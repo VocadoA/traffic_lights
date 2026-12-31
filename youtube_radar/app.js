@@ -204,10 +204,22 @@
     }
   }
 
+  function sortHiddenLast(items) {
+    const active = [];
+    const dimmed = [];
+    for (const v of items || []) {
+      if (state.hiddenIdSet.has(v.video_id)) dimmed.push(v);
+      else active.push(v);
+    }
+    return active.concat(dimmed);
+  }
+
   function setHiddenItems(items) {
     state.hiddenItems = Array.isArray(items) ? items : [];
     state.hiddenIdSet = new Set(state.hiddenItems.map((it) => it.video_id).filter(Boolean));
-    els.hiddenNavCount.textContent = String(state.hiddenItems.length);
+    if (els.hiddenNavCount) {
+      els.hiddenNavCount.textContent = String(state.hiddenItems.length);
+    }
     writeHiddenLocalStorage(state.hiddenItems);
   }
 
@@ -249,7 +261,9 @@
           renderAll();
           if (showUndo) {
             showToast(
-              cleanList.length === 1 ? "영상을 숨겼습니다." : `${cleanList.length}개 영상을 숨겼습니다.`,
+              cleanList.length === 1
+                ? "음영 처리해 맨 뒤로 보냈습니다."
+                : `${cleanList.length}개 영상을 음영 처리해 맨 뒤로 보냈습니다.`,
               5000,
               { label: "되돌리기", onClick: () => restoreHiddenIds(hideIds) }
             );
@@ -281,7 +295,9 @@
     renderAll();
     if (showUndo) {
       showToast(
-        cleanList.length === 1 ? "영상을 숨겼습니다." : `${cleanList.length}개 영상을 숨겼습니다.`,
+        cleanList.length === 1
+          ? "음영 처리해 맨 뒤로 보냈습니다."
+          : `${cleanList.length}개 영상을 음영 처리해 맨 뒤로 보냈습니다.`,
         5000,
         { label: "되돌리기", onClick: () => restoreHiddenIds(hideIds) }
       );
@@ -301,8 +317,7 @@
           const data = await resp.json();
           setHiddenItems(data.items || []);
           renderAll();
-          renderHiddenList();
-          showToast(restoreAll ? "숨긴 영상을 모두 복원했습니다." : "영상을 다시 표시합니다.");
+          showToast(restoreAll ? "모든 숨김을 해제했습니다." : "숨김을 해제했습니다.");
           return;
         }
       } catch (_) {
@@ -317,8 +332,7 @@
       setHiddenItems(state.hiddenItems.filter((it) => !rm.has(it.video_id)));
     }
     renderAll();
-    renderHiddenList();
-    showToast(restoreAll ? "숨긴 영상을 모두 복원했습니다." : "영상을 다시 표시합니다.");
+    showToast(restoreAll ? "모든 숨김을 해제했습니다." : "숨김을 해제했습니다.");
   }
 
   function renderHiddenList() {
@@ -858,8 +872,13 @@
     container.querySelectorAll("[data-hide-id]").forEach((btn) => {
       btn.addEventListener("click", (e) => {
         e.stopPropagation();
-        const video = state.videoIndex.get(btn.dataset.hideId);
-        if (video) hideVideosBatch([video], true);
+        const vid = btn.dataset.hideId;
+        if (state.hiddenIdSet.has(vid)) {
+          restoreHiddenIds([vid]);
+        } else {
+          const video = state.videoIndex.get(vid);
+          if (video) hideVideosBatch([video], true);
+        }
       });
     });
   }
@@ -878,6 +897,7 @@
     const thumb = video.thumbnail_url || `https://i.ytimg.com/vi/${video.video_id}/hqdefault.jpg`;
     const isSelected = state.selectedIds.has(video.video_id);
     const isSaved = state.savedIdSet.has(video.video_id);
+    const isDimmed = !isSavedView && state.hiddenIdSet.has(video.video_id);
     const isMembers = Boolean(video.is_members_only);
 
     const badgeMarkup = isRadar && video.ai_verified
@@ -891,7 +911,8 @@
       : "";
 
     const topLeftBadges = [
-      isNewVideo(video.published_at) ? `<span class="yt-new-pill">NEW</span>` : "",
+      isDimmed ? `<span class="yt-dim-pill">숨김</span>` : "",
+      !isDimmed && isNewVideo(video.published_at) ? `<span class="yt-new-pill">NEW</span>` : "",
       isMembers ? `<span class="yt-members-pill">★ 회원전용</span>` : "",
     ]
       .filter(Boolean)
@@ -921,7 +942,7 @@
     const thumbTitle = isMembers ? "회원전용 영상 — 클릭 시 YouTube에서 바로 열기" : "클릭해서 영상 재생";
 
     return `
-      <article class="yt-card ${isSelected ? "is-selected" : ""}" data-video-id="${escapeHtml(video.video_id)}">
+      <article class="yt-card ${isSelected ? "is-selected" : ""} ${isDimmed ? "is-dimmed" : ""}" data-video-id="${escapeHtml(video.video_id)}">
         <div class="yt-thumb" ${thumbAttr} title="${thumbTitle}">
           <img src="${escapeHtml(thumb)}" alt="${escapeHtml(video.title)}" loading="lazy" />
           ${topLeftBadges ? `<div class="yt-thumb-top-left">${topLeftBadges}</div>` : ""}
@@ -959,7 +980,7 @@
               </button>
               ${
                 !isSavedView
-                  ? `<button type="button" class="btn-chip-hide" data-hide-id="${escapeHtml(video.video_id)}" title="피드에서 숨기기">✓ 숨김</button>`
+                  ? `<button type="button" class="btn-chip-hide ${isDimmed ? "active" : ""}" data-hide-id="${escapeHtml(video.video_id)}" title="${isDimmed ? "숨김 해제" : "음영 처리 후 맨 뒤로"}">${isDimmed ? "↩ 해제" : "✓ 숨김"}</button>`
                   : ""
               }
             </div>
@@ -1025,7 +1046,6 @@
 
     const baseItems = (feed.featured || []).filter((v) => {
       if (v.is_short || v.is_live) return false;
-      if (state.hiddenIdSet.has(v.video_id)) return false;
       return matchesSearch(v);
     });
     const allCount = baseItems.length;
@@ -1039,16 +1059,19 @@
       tabBtn.setAttribute("aria-selected", String(active));
     });
 
-    const items = baseItems.filter((v) => {
-      if (state.featuredDateTab === "today" && !isPublishedToday(v)) return false;
-      if (state.featuredFilter !== "all" && v.channel_key !== state.featuredFilter) return false;
-      return true;
-    });
+    const items = sortHiddenLast(
+      baseItems.filter((v) => {
+        if (state.featuredDateTab === "today" && !isPublishedToday(v)) return false;
+        if (state.featuredFilter !== "all" && v.channel_key !== state.featuredFilter) return false;
+        return true;
+      })
+    );
 
-    state.visibleFeaturedIds = items.map((v) => v.video_id);
+    state.visibleFeaturedIds = items.filter((v) => !state.hiddenIdSet.has(v.video_id)).map((v) => v.video_id);
     els.featuredCount.textContent = String(items.length);
 
-    const allVisSelected = items.length > 0 && items.every((v) => state.selectedIds.has(v.video_id));
+    const allVisSelected =
+      state.visibleFeaturedIds.length > 0 && state.visibleFeaturedIds.every((id) => state.selectedIds.has(id));
     els.featuredSelectVisibleBtn.textContent = allVisSelected ? "보이는 영상 선택 해제" : "보이는 영상 전체 선택";
 
     if (!items.length) {
@@ -1080,13 +1103,12 @@
 
     const allFiltered = (feed.collection || []).filter((v) => {
       if (v.is_live) return false;
-      if (state.hiddenIdSet.has(v.video_id)) return false;
       if (state.collectionFilter !== "all" && v.channel_key !== state.collectionFilter) return false;
       return matchesSearch(v);
     });
 
-    const regular = allFiltered.filter((v) => !v.is_short);
-    const shorts = allFiltered.filter((v) => v.is_short);
+    const regular = sortHiddenLast(allFiltered.filter((v) => !v.is_short));
+    const shorts = sortHiddenLast(allFiltered.filter((v) => v.is_short));
 
     els.collectionCount.textContent = String(allFiltered.length);
     els.collectionRegCount.textContent = String(regular.length);
@@ -1135,13 +1157,14 @@
           const label = v.channel_label || v.channel_name || "";
           const isSelected = state.selectedIds.has(v.video_id);
           const isSaved = state.savedIdSet.has(v.video_id);
+          const isDimmed = state.hiddenIdSet.has(v.video_id);
           return `
-            <article class="short-card ${isSelected ? "is-selected" : ""}" data-open-short-id="${escapeHtml(v.video_id)}">
+            <article class="short-card ${isSelected ? "is-selected" : ""} ${isDimmed ? "is-dimmed" : ""}" data-open-short-id="${escapeHtml(v.video_id)}">
               <img src="${escapeHtml(thumb)}" alt="${escapeHtml(v.title)}" loading="lazy" />
               <div class="short-action-bar">
                 <button type="button" class="short-action-btn select ${isSelected ? "active" : ""}" data-select-id="${escapeHtml(v.video_id)}" title="선택">${isSelected ? "✓" : "☐"}</button>
                 <button type="button" class="short-action-btn save ${isSaved ? "active" : ""}" data-save-id="${escapeHtml(v.video_id)}" title="저장">${isSaved ? "★" : "☆"}</button>
-                <button type="button" class="short-action-btn hide" data-hide-id="${escapeHtml(v.video_id)}" title="숨기기">×</button>
+                <button type="button" class="short-action-btn hide ${isDimmed ? "active" : ""}" data-hide-id="${escapeHtml(v.video_id)}" title="${isDimmed ? "숨김 해제" : "음영 처리 후 맨 뒤로"}">${isDimmed ? "↩" : "×"}</button>
               </div>
               <div class="short-gradient"></div>
               <div class="short-content">
@@ -1239,17 +1262,19 @@
       document.getElementById("funnel-reasons-list")?.classList.toggle("hidden");
     });
 
-    const filteredShorts = radarShortItems.filter((v) => {
-      if (v.is_live) return false;
-      if (state.hiddenIdSet.has(v.video_id)) return false;
-      return matchesSearch(v);
-    });
+    const filteredShorts = sortHiddenLast(
+      radarShortItems.filter((v) => {
+        if (v.is_live) return false;
+        return matchesSearch(v);
+      })
+    );
 
-    const filtered = radarItems.filter((v) => {
-      if (v.is_live || v.is_short) return false;
-      if (state.hiddenIdSet.has(v.video_id)) return false;
-      return matchesSearch(v);
-    });
+    const filtered = sortHiddenLast(
+      radarItems.filter((v) => {
+        if (v.is_live || v.is_short) return false;
+        return matchesSearch(v);
+      })
+    );
 
     els.radarCount.textContent = String(filtered.length + filteredShorts.length);
 
@@ -1263,13 +1288,14 @@
             const label = v.channel_label || v.channel_name || "";
             const isSelected = state.selectedIds.has(v.video_id);
             const isSaved = state.savedIdSet.has(v.video_id);
+            const isDimmed = state.hiddenIdSet.has(v.video_id);
             return `
-              <article class="short-card ${isSelected ? "is-selected" : ""}" data-open-short-id="${escapeHtml(v.video_id)}">
+              <article class="short-card ${isSelected ? "is-selected" : ""} ${isDimmed ? "is-dimmed" : ""}" data-open-short-id="${escapeHtml(v.video_id)}">
                 <img src="${escapeHtml(thumb)}" alt="${escapeHtml(v.title)}" loading="lazy" />
                 <div class="short-action-bar">
                   <button type="button" class="short-action-btn select ${isSelected ? "active" : ""}" data-select-id="${escapeHtml(v.video_id)}" title="선택">${isSelected ? "✓" : "☐"}</button>
                   <button type="button" class="short-action-btn save ${isSaved ? "active" : ""}" data-save-id="${escapeHtml(v.video_id)}" title="저장">${isSaved ? "★" : "☆"}</button>
-                  <button type="button" class="short-action-btn hide" data-hide-id="${escapeHtml(v.video_id)}" title="숨기기">×</button>
+                  <button type="button" class="short-action-btn hide ${isDimmed ? "active" : ""}" data-hide-id="${escapeHtml(v.video_id)}" title="${isDimmed ? "숨김 해제" : "음영 처리 후 맨 뒤로"}">${isDimmed ? "↩" : "×"}</button>
                 </div>
                 <div class="short-gradient"></div>
                 <div class="short-content">
@@ -1579,7 +1605,6 @@
       }
       if (dataSignature() !== prevSig) {
         renderAll();
-        if (!els.hiddenModal.classList.contains("hidden")) renderHiddenList();
       }
     } catch (_) {
       // Silent background sync failure; user can retry via manual refresh
@@ -1771,16 +1796,24 @@
     });
     els.selClearBtn.addEventListener("click", clearSelection);
 
-    els.hiddenModalBtn.addEventListener("click", openHiddenModal);
-    els.hiddenModalClose.addEventListener("click", closeHiddenModal);
-    els.hiddenRestoreAllBtn.addEventListener("click", () => {
-      if (!state.hiddenItems.length) return;
-      if (!confirm(`숨긴 영상 ${state.hiddenItems.length}개를 모두 복원할까요?`)) return;
-      restoreHiddenIds([], true);
-    });
-    els.hiddenModal.addEventListener("click", (e) => {
-      if (e.target === els.hiddenModal) closeHiddenModal();
-    });
+    if (els.hiddenModalBtn) {
+      els.hiddenModalBtn.addEventListener("click", openHiddenModal);
+    }
+    if (els.hiddenModalClose) {
+      els.hiddenModalClose.addEventListener("click", closeHiddenModal);
+    }
+    if (els.hiddenRestoreAllBtn) {
+      els.hiddenRestoreAllBtn.addEventListener("click", () => {
+        if (!state.hiddenItems.length) return;
+        if (!confirm(`숨긴 영상 ${state.hiddenItems.length}개를 모두 복원할까요?`)) return;
+        restoreHiddenIds([], true);
+      });
+    }
+    if (els.hiddenModal) {
+      els.hiddenModal.addEventListener("click", (e) => {
+        if (e.target === els.hiddenModal) closeHiddenModal();
+      });
+    }
 
     document.querySelectorAll("[data-export-format]").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -1817,7 +1850,7 @@
 
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
-        if (!els.hiddenModal.classList.contains("hidden")) closeHiddenModal();
+        if (els.hiddenModal && !els.hiddenModal.classList.contains("hidden")) closeHiddenModal();
         if (!els.exportModal.classList.contains("hidden")) closeExportModal();
         if (!els.playerModal.classList.contains("hidden")) closePlayerModal();
         if (!els.setupModal.classList.contains("hidden")) closeSetupModal();

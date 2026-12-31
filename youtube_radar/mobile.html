@@ -372,6 +372,46 @@
       border-color: #2563eb;
     }
 
+    .m-card.is-dimmed {
+      opacity: 0.45;
+      filter: saturate(0.28);
+      transition: opacity 0.15s ease, filter 0.15s ease;
+    }
+
+    .m-card.is-dimmed .m-thumb::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.25);
+      pointer-events: none;
+    }
+
+    .m-dim-pill {
+      background: rgba(30, 41, 59, 0.85);
+      color: #e2e8f0;
+      font-size: 9px;
+      font-weight: 800;
+      padding: 1.5px 4.5px;
+      border-radius: 4px;
+    }
+
+    .m-btn.dim-active {
+      background: var(--border-strong);
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+
+    .m-short.is-dimmed {
+      opacity: 0.42;
+      filter: saturate(0.25);
+      transition: opacity 0.15s ease, filter 0.15s ease;
+    }
+
+    .m-short-btn.dim-active {
+      background: rgba(100, 116, 139, 0.92);
+      border-color: rgba(226, 232, 240, 0.65);
+    }
+
     .m-thumb {
       position: relative;
       width: 100%;
@@ -1106,10 +1146,6 @@
       </div>
       <div class="app-actions">
         <button type="button" class="icon-btn" id="search-toggle-btn" title="검색" aria-label="검색">🔍</button>
-        <button type="button" class="icon-btn" id="hidden-open-btn" title="숨김함" aria-label="숨김함">
-          👁
-          <span class="icon-badge hidden" id="hidden-badge">0</span>
-        </button>
         <button type="button" class="icon-btn hidden" id="install-app-btn" title="앱 설치" aria-label="앱 설치">📲</button>
         <a class="icon-btn" href="./index.html?pc=1" title="PC 화면으로 전환" aria-label="PC 화면으로 전환">🖥️</a>
         <button type="button" class="icon-btn" id="theme-btn" title="테마 전환" aria-label="테마 전환">🌙</button>
@@ -1160,23 +1196,6 @@
       <div class="modal-foot">
         <span id="player-meta"></span>
         <a id="player-link" href="#" target="_blank" rel="noopener noreferrer" style="color:var(--accent);font-weight:700;">YouTube 원문 ↗</a>
-      </div>
-    </div>
-  </div>
-
-  <!-- Hidden Videos Modal -->
-  <div class="modal-bg hidden" id="hidden-modal">
-    <div class="modal-card">
-      <div class="modal-head">
-        <h3 id="hidden-modal-title">숨긴 영상</h3>
-        <button type="button" class="modal-x" id="hidden-close">×</button>
-      </div>
-      <div class="modal-body">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-          <span style="font-size:12px;color:var(--text-muted);" id="hidden-desc"></span>
-          <button type="button" class="pill-btn" id="hidden-restore-all">모두 복원</button>
-        </div>
-        <div id="hidden-list" style="display:flex;flex-direction:column;gap:8px;"></div>
       </div>
     </div>
   </div>
@@ -1350,11 +1369,18 @@
       function setHidden(items) {
         state.hidden = Array.isArray(items) ? items : [];
         state.hiddenSet = new Set(state.hidden.map((x) => x.video_id).filter(Boolean));
-        const badge = el("hidden-badge");
-        badge.textContent = String(state.hidden.length);
-        badge.classList.toggle("hidden", state.hidden.length === 0);
         writeLS(HIDDEN_KEY, state.hidden);
       }
+
+      const sortHiddenLast = (arr) => {
+        const active = [];
+        const dimmed = [];
+        for (const v of arr) {
+          if (state.hiddenSet.has(v.video_id)) dimmed.push(v);
+          else active.push(v);
+        }
+        return active.concat(dimmed);
+      };
 
       async function saveVideos(videos) {
         const list = (videos || []).filter((v) => v && v.video_id);
@@ -1422,7 +1448,11 @@
             if (r.ok) {
               setHidden((await r.json()).items);
               render();
-              toast(list.length === 1 ? "영상을 숨겼습니다." : `${list.length}개 숨김`, 5000, { label: "되돌리기", onClick: () => restoreHidden(ids) });
+              toast(
+                list.length === 1 ? "음영 처리해 맨 뒤로 보냈습니다." : `${list.length}개 음영 처리해 맨 뒤로 보냈습니다.`,
+                5000,
+                { label: "되돌리기", onClick: () => restoreHidden(ids) }
+              );
               return;
             }
           } catch (_) {}
@@ -1432,7 +1462,11 @@
         list.forEach((v) => m.set(v.video_id, { video_id: v.video_id, title: v.title || v.video_id, channel_label: v.channel_label || v.channel_name || "", url: urlOf(v), published_at: v.published_at || "", hidden_at: now }));
         setHidden(Array.from(m.values()));
         render();
-        toast(list.length === 1 ? "영상을 숨겼습니다." : `${list.length}개 숨김`, 5000, { label: "되돌리기", onClick: () => restoreHidden(ids) });
+        toast(
+          list.length === 1 ? "음영 처리해 맨 뒤로 보냈습니다." : `${list.length}개 음영 처리해 맨 뒤로 보냈습니다.`,
+          5000,
+          { label: "되돌리기", onClick: () => restoreHidden(ids) }
+        );
       }
 
       async function restoreHidden(ids, all = false) {
@@ -1446,8 +1480,7 @@
             if (r.ok) {
               setHidden((await r.json()).items);
               render();
-              renderHiddenList();
-              toast(all ? "모두 복원했습니다." : "복원했습니다.");
+              toast(all ? "모든 숨김을 해제했습니다." : "숨김을 해제했습니다.");
               return;
             }
           } catch (_) {}
@@ -1455,8 +1488,7 @@
         if (all) setHidden([]);
         else { const rm = new Set(ids); setHidden(state.hidden.filter((x) => !rm.has(x.video_id))); }
         render();
-        renderHiddenList();
-        toast(all ? "모두 복원했습니다." : "복원했습니다.");
+        toast(all ? "모든 숨김을 해제했습니다." : "숨김을 해제했습니다.");
       }
 
       async function refreshSavedMeta() {
@@ -1585,49 +1617,6 @@
       el("export-close").addEventListener("click", () => el("export-modal").classList.add("hidden"));
       el("export-modal").addEventListener("click", (e) => { if (e.target === el("export-modal")) el("export-modal").classList.add("hidden"); });
 
-      /* Hidden modal */
-      function renderHiddenList() {
-        el("hidden-desc").textContent = state.hidden.length
-          ? `총 ${state.hidden.length}개 숨겨짐 · 28일 후 자동 삭제`
-          : "숨긴 영상 없음 · 28일 후 자동 삭제";
-        el("hidden-restore-all").classList.toggle("hidden", !state.hidden.length);
-        el("hidden-list").innerHTML = state.hidden.length
-          ? state.hidden.map((it) => {
-              const href = it.url || `https://www.youtube.com/watch?v=${it.video_id}`;
-              const thumb =
-                it.thumbnail_url ||
-                state.byId.get(it.video_id)?.thumbnail_url ||
-                `https://i.ytimg.com/vi/${encodeURIComponent(it.video_id)}/mqdefault.jpg`;
-              const cached = state.byId.get(it.video_id);
-              const pubIso = it.published_at || cached?.published_at || "";
-              const pubLabel = it.published_label || cached?.published_label || "";
-              const pubText = fmtDateTime(pubIso, pubLabel);
-              const dateNote = pubText ? `게시 ${pubText}` : `숨김 ${fmtDate(it.hidden_at, "")}`;
-              return `
-              <div class="hidden-row">
-                <a class="hidden-thumb" href="${esc(href)}" target="_blank" rel="noopener">
-                  <img src="${esc(thumb)}" alt="" loading="lazy" />
-                </a>
-                <div class="hidden-info">
-                  <a class="hidden-title" href="${esc(href)}" target="_blank" rel="noopener">${esc(it.title)}</a>
-                  <span class="hidden-meta">${esc(it.channel_label || "YouTube")} · ${esc(dateNote)}</span>
-                </div>
-                <button type="button" class="pill-btn" data-restore="${esc(it.video_id)}">복원</button>
-              </div>
-            `;
-            }).join("")
-          : `<div class="m-empty">숨긴 영상이 없습니다.</div>`;
-        el("hidden-list").querySelectorAll("[data-restore]").forEach((b) => b.addEventListener("click", () => restoreHidden([b.dataset.restore])));
-      }
-      el("hidden-open-btn").addEventListener("click", () => { renderHiddenList(); el("hidden-modal").classList.remove("hidden"); });
-      el("hidden-close").addEventListener("click", () => el("hidden-modal").classList.add("hidden"));
-      el("hidden-restore-all").addEventListener("click", () => {
-        if (!state.hidden.length) return;
-        if (!confirm(`숨긴 영상 ${state.hidden.length}개를 모두 복원할까요?`)) return;
-        restoreHidden([], true);
-      });
-      el("hidden-modal").addEventListener("click", (e) => { if (e.target === el("hidden-modal")) el("hidden-modal").classList.add("hidden"); });
-
       /* Player modal */
       function openPlayer(v, isShort = false) {
         el("player-title").textContent = v.title || "";
@@ -1685,17 +1674,19 @@
         const meta = [v.channel_label || v.channel_name, fmtDateTime(v.published_at, v.published_label)].filter(Boolean).join(" · ");
         const isSel = state.selected.has(v.video_id);
         const isSav = state.savedSet.has(v.video_id);
+        const isDim = !isSavedView && state.hiddenSet.has(v.video_id);
         const isMem = Boolean(v.is_members_only);
         const playAttr = isMem ? `data-ext-play="${esc(urlOf(v))}"` : `data-play="${esc(v.video_id)}"`;
         const badges = [
-          isNew(v.published_at) ? `<span class="m-new">NEW</span>` : "",
+          isDim ? `<span class="m-dim-pill">숨김</span>` : "",
+          !isDim && isNew(v.published_at) ? `<span class="m-new">NEW</span>` : "",
           isMem ? `<span class="m-members">★ 회원전용</span>` : "",
         ].filter(Boolean).join("");
         const strip = isSavedView
           ? `<div class="m-saved-strip"><span>저장 ${esc(fmtDate(v.saved_at, "") || "오늘")} · 갱신 ${esc(fmtDate(v.last_refreshed_at || v.fetched_at, "") || "오늘")}</span><span>${v.refresh_status === "unavailable" ? "불가" : "정상"}</span></div>`
           : "";
         return `
-          <article class="m-card ${isSel ? "is-selected" : ""}">
+          <article class="m-card ${isSel ? "is-selected" : ""} ${isDim ? "is-dimmed" : ""}">
             <div class="m-thumb" ${playAttr}>
               <img src="${esc(thumb)}" alt="" loading="lazy" />
               ${badges ? `<div class="m-thumb-badges">${badges}</div>` : ""}
@@ -1709,7 +1700,7 @@
                 <div class="m-action-left">
                   <button type="button" class="m-btn ${isSel ? "sel-active" : ""}" data-sel="${esc(v.video_id)}">${isSel ? "✓" : "☐"}</button>
                   <button type="button" class="m-btn ${isSav ? "save-active" : ""}" data-sav="${esc(v.video_id)}">${isSavedView ? "해제" : isSav ? "★" : "☆"}</button>
-                  ${!isSavedView ? `<button type="button" class="m-btn" data-hid="${esc(v.video_id)}">×</button>` : ""}
+                  ${!isSavedView ? `<button type="button" class="m-btn ${isDim ? "dim-active" : ""}" data-hid="${esc(v.video_id)}" title="${isDim ? "숨김 해제" : "음영 처리 후 맨 뒤로"}">${isDim ? "↩" : "×"}</button>` : ""}
                 </div>
                 <a class="m-ext" href="${esc(urlOf(v))}" target="_blank" rel="noopener">↗</a>
               </div>
@@ -1727,7 +1718,7 @@
         if (state.tab === "featured") {
           title.textContent = "핵심 채널";
           const chs = state.feed.channels?.featured || [];
-          const base = (state.feed.featured || []).filter((v) => !v.is_short && !v.is_live && !state.hiddenSet.has(v.video_id) && matchSearch(v));
+          const base = (state.feed.featured || []).filter((v) => !v.is_short && !v.is_live && matchSearch(v));
           const now = new Date();
           const todayCnt = base.filter(isToday).length;
           sub.classList.remove("hidden");
@@ -1744,7 +1735,9 @@
           sub.querySelectorAll("[data-fdate]").forEach((b) => b.addEventListener("click", () => { state.featuredDate = b.dataset.fdate; render(); }));
           sub.querySelectorAll("[data-fch]").forEach((b) => b.addEventListener("click", () => { state.featuredChannel = b.dataset.fch; render(); }));
 
-          const items = base.filter((v) => (state.featuredDate !== "today" || isToday(v)) && (state.featuredChannel === "all" || v.channel_key === state.featuredChannel));
+          const items = sortHiddenLast(
+            base.filter((v) => (state.featuredDate !== "today" || isToday(v)) && (state.featuredChannel === "all" || v.channel_key === state.featuredChannel))
+          );
           main.innerHTML =
             `<div class="swipe-hint">← 좌우로 스와이프해 채널 전환 →</div>` +
             (items.length ? `<div class="m-grid-2">${items.map((v) => cardHtml(v)).join("")}</div>` : `<div class="m-empty">표시할 핵심 채널 영상이 없습니다.</div>`);
@@ -1752,9 +1745,9 @@
         } else if (state.tab === "collection") {
           title.textContent = "모아보기";
           const chs = state.feed.channels?.collection || [];
-          const base = (state.feed.collection || []).filter((v) => !v.is_live && !state.hiddenSet.has(v.video_id) && matchSearch(v) && (state.colChannel === "all" || v.channel_key === state.colChannel));
-          const regs = base.filter((v) => !v.is_short);
-          const shorts = base.filter((v) => v.is_short);
+          const base = (state.feed.collection || []).filter((v) => !v.is_live && matchSearch(v) && (state.colChannel === "all" || v.channel_key === state.colChannel));
+          const regs = sortHiddenLast(base.filter((v) => !v.is_short));
+          const shorts = sortHiddenLast(base.filter((v) => v.is_short));
           sub.classList.remove("hidden");
           sub.innerHTML = `
             <div class="chip-row">
@@ -1776,13 +1769,14 @@
               <div class="m-shorts-shelf" id="s-shelf">${shorts.map((v) => {
                 const isSel = state.selected.has(v.video_id);
                 const isSav = state.savedSet.has(v.video_id);
+                const isDim = state.hiddenSet.has(v.video_id);
                 return `
-                  <article class="m-short ${isSel ? "is-selected" : ""}" data-play-short="${esc(v.video_id)}">
+                  <article class="m-short ${isSel ? "is-selected" : ""} ${isDim ? "is-dimmed" : ""}" data-play-short="${esc(v.video_id)}">
                     <img src="${esc(v.thumbnail_url || `https://i.ytimg.com/vi/${v.video_id}/hqdefault.jpg`)}" alt="" loading="lazy" />
                     <div class="m-short-actions">
                       <button type="button" class="m-short-btn ${isSel ? "sel-active" : ""}" data-sel="${esc(v.video_id)}">${isSel ? "✓" : "☐"}</button>
                       <button type="button" class="m-short-btn ${isSav ? "save-active" : ""}" data-sav="${esc(v.video_id)}">${isSav ? "★" : "☆"}</button>
-                      <button type="button" class="m-short-btn" data-hid="${esc(v.video_id)}">×</button>
+                      <button type="button" class="m-short-btn ${isDim ? "dim-active" : ""}" data-hid="${esc(v.video_id)}" title="${isDim ? "숨김 해제" : "음영 처리 후 맨 뒤로"}">${isDim ? "↩" : "×"}</button>
                     </div>
                     <div class="m-short-grad"></div>
                     <div class="m-short-info">
@@ -1807,8 +1801,8 @@
           title.textContent = "주제별 급상승";
           sub.classList.add("hidden");
           sub.innerHTML = "";
-          const shorts = (state.feed.radar_shorts || []).filter((v) => !v.is_live && !state.hiddenSet.has(v.video_id) && matchSearch(v));
-          const items = (state.feed.radar || []).filter((v) => !v.is_live && !v.is_short && !state.hiddenSet.has(v.video_id) && matchSearch(v));
+          const shorts = sortHiddenLast((state.feed.radar_shorts || []).filter((v) => !v.is_live && matchSearch(v)));
+          const items = sortHiddenLast((state.feed.radar || []).filter((v) => !v.is_live && !v.is_short && matchSearch(v)));
           const sBlock = shorts.length
             ? `
               <div class="section-head">
@@ -1821,13 +1815,14 @@
               <div class="m-shorts-shelf" id="rs-shelf">${shorts.map((v) => {
                 const isSel = state.selected.has(v.video_id);
                 const isSav = state.savedSet.has(v.video_id);
+                const isDim = state.hiddenSet.has(v.video_id);
                 return `
-                  <article class="m-short ${isSel ? "is-selected" : ""}" data-play-short="${esc(v.video_id)}">
+                  <article class="m-short ${isSel ? "is-selected" : ""} ${isDim ? "is-dimmed" : ""}" data-play-short="${esc(v.video_id)}">
                     <img src="${esc(v.thumbnail_url || `https://i.ytimg.com/vi/${v.video_id}/hqdefault.jpg`)}" alt="" loading="lazy" />
                     <div class="m-short-actions">
                       <button type="button" class="m-short-btn ${isSel ? "sel-active" : ""}" data-sel="${esc(v.video_id)}">${isSel ? "✓" : "☐"}</button>
                       <button type="button" class="m-short-btn ${isSav ? "save-active" : ""}" data-sav="${esc(v.video_id)}">${isSav ? "★" : "☆"}</button>
-                      <button type="button" class="m-short-btn" data-hid="${esc(v.video_id)}">×</button>
+                      <button type="button" class="m-short-btn ${isDim ? "dim-active" : ""}" data-hid="${esc(v.video_id)}" title="${isDim ? "숨김 해제" : "음영 처리 후 맨 뒤로"}">${isDim ? "↩" : "×"}</button>
                     </div>
                     <div class="m-short-grad"></div>
                     <div class="m-short-info">
@@ -1941,8 +1936,13 @@
         }));
         main.querySelectorAll("[data-hid]").forEach((b) => b.addEventListener("click", (e) => {
           e.stopPropagation();
-          const v = state.byId.get(b.dataset.hid);
-          if (v) hideVideos([v]);
+          const id = b.dataset.hid;
+          if (state.hiddenSet.has(id)) {
+            restoreHidden([id]);
+          } else {
+            const v = state.byId.get(id);
+            if (v) hideVideos([v]);
+          }
         }));
       }
 
@@ -2066,9 +2066,6 @@
           const nextSig = dataSignature();
           if (!isBackground || nextSig !== prevSig) {
             render();
-            if (nextSig !== prevSig && !el("hidden-modal").classList.contains("hidden")) {
-              renderHiddenList();
-            }
           }
         } finally {
           syncInFlight = false;
