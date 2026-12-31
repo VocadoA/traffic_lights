@@ -321,6 +321,8 @@ st.markdown(
     border-radius: 999px;
     font-weight: 700;
     font-size: 0.83rem;
+    white-space: nowrap;
+    flex-shrink: 0;
 }
 .kill-banner {
     display: flex;
@@ -905,6 +907,10 @@ st.markdown(
     }
 }
 @media (max-width: 960px) {
+    h1 {
+        font-size: 1.45rem !important;
+        line-height: 1.26 !important;
+    }
     .signal-grid-4 {
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 0.6rem;
@@ -1010,6 +1016,15 @@ st.markdown(
     }
     .section-label {
         font-size: 0.86rem;
+    }
+    .summary-bar {
+        padding: 0.54rem 0.7rem;
+        gap: 0.36rem;
+        font-size: 0.78rem;
+    }
+    .summary-pill {
+        padding: 0.14rem 0.5rem;
+        font-size: 0.74rem;
     }
 }
 /* 맨 하단 실전 활용법(KBE 2단 신용 방어선) · 단계별 투입 메커니즘 · 집행 체크 */
@@ -1201,6 +1216,8 @@ st.markdown(
     border-radius: 999px;
     font-weight: 700;
     font-size: 0.8rem;
+    white-space: nowrap;
+    flex-shrink: 0;
 }
 .wl-grid {
     display: flex;
@@ -5066,47 +5083,77 @@ def render_sector_watchlist_tab(use_live_toss: bool = True) -> None:
     """섹터별 스파크라인 워치리스트 탭을 렌더링합니다."""
     total_cnt = sum(len(items) for _, items in SECTOR_WATCHLIST)
 
-    c_scheme, c_basis, c_sort, c_cols = st.columns(
-        [1.55, 1.4, 1.0, 0.95], vertical_alignment="bottom"
-    )
-    with c_scheme:
-        color_scheme = st.radio(
-            "색상 기준",
-            options=["🇰🇷 상승 빨강 · 하락 파랑", "🇺🇸 상승 초록 · 하락 빨강"],
-            index=0,
-            horizontal=True,
-            key="wl_color_scheme",
-        )
-    with c_basis:
-        basis_choice = st.radio(
-            "표시 · 라인 색상 기준",
-            options=["1일 등락 기준", "3거래일 누적"],
-            index=0,
-            horizontal=True,
-            key="wl_basis_choice",
-            help="스파크라인 곡선은 항상 최근 3거래일 시간봉 흐름을 그리며, 곡선 색상·대표 등락률·회색 점선 기준선이 선택한 기준(전일 종가 / 3거래일 기준가)에 맞춰 동기화됩니다.",
-        )
-    with c_sort:
-        sort_choice = st.selectbox(
-            "섹터 내 정렬",
-            options=["기본 순서", "상승률 순", "하락률 순"],
-            index=0,
-            key="wl_sort_choice",
-        )
-    with c_cols:
-        cols_choice = st.selectbox(
-            "카드 배치",
-            options=["2열 보기", "3열 보기", "1열 보기"],
-            index=0,
-            key="wl_cols_choice",
-        )
-
-    f_sec, f_q = st.columns([1.3, 2.2])
     sector_names = ["전체"] + [name for name, _ in SECTOR_WATCHLIST]
-    with f_sec:
-        selected_sector = st.selectbox("섹터 필터", options=sector_names, index=0, key="wl_sector_filter")
-    with f_q:
-        search_q = st.text_input("종목명 / 티커 검색", value="", placeholder="예: 엔비디아, NVDA, 삼성, 005930", key="wl_search_q").strip().lower()
+    selected_sector = (
+        st.pills(
+            "섹터 필터",
+            options=sector_names,
+            default="전체",
+            selection_mode="single",
+            label_visibility="collapsed",
+            key="wl_sector_filter",
+        )
+        or "전체"
+    )
+
+    cur_cols = st.session_state.get("wl_cols_choice") or "2열 보기"
+    cur_basis = st.session_state.get("wl_basis_choice") or "1일 등락 기준"
+    cur_sort = st.session_state.get("wl_sort_choice") or "기본 순서"
+    cur_color = st.session_state.get("wl_color_scheme") or "🇰🇷 상승 빨강 · 하락 파랑"
+    cur_search = str(st.session_state.get("wl_search_q") or "").strip()
+    cur_basis_short = "3거래일" if str(cur_basis).startswith("3거래일") else "1일"
+    cur_color_short = "🇰🇷" if str(cur_color).startswith("🇰🇷") else "🇺🇸"
+    search_tag = f" · 검색 '{cur_search}'" if cur_search else ""
+    exp_label = f"⚙️ 보기 · 정렬 · 검색 옵션 ({cur_cols} · {cur_basis_short} · {cur_sort} · {cur_color_short}{search_tag})"
+
+    with st.expander(exp_label, expanded=False):
+        c_scheme, c_basis = st.columns([1.4, 1.2])
+        with c_scheme:
+            color_scheme = st.radio(
+                "색상 기준",
+                options=["🇰🇷 상승 빨강 · 하락 파랑", "🇺🇸 상승 초록 · 하락 빨강"],
+                index=0,
+                horizontal=True,
+                key="wl_color_scheme",
+            )
+        with c_basis:
+            basis_choice = st.radio(
+                "표시 · 라인 색상 기준",
+                options=["1일 등락 기준", "3거래일 누적"],
+                index=0,
+                horizontal=True,
+                key="wl_basis_choice",
+                help="스파크라인 곡선은 항상 최근 3거래일 시간봉 흐름을 그리며, 곡선 색상·대표 등락률·회색 점선 기준선이 선택한 기준(전일 종가 / 3거래일 기준가)에 맞춰 동기화됩니다.",
+            )
+        c_sort, c_cols = st.columns([1.15, 1.15])
+        with c_sort:
+            sort_choice = (
+                st.segmented_control(
+                    "섹터 내 정렬",
+                    options=["기본 순서", "상승률 순", "하락률 순"],
+                    default="기본 순서",
+                    selection_mode="single",
+                    key="wl_sort_choice",
+                )
+                or "기본 순서"
+            )
+        with c_cols:
+            cols_choice = (
+                st.segmented_control(
+                    "카드 배치",
+                    options=["2열 보기", "3열 보기", "1열 보기"],
+                    default="2열 보기",
+                    selection_mode="single",
+                    key="wl_cols_choice",
+                )
+                or "2열 보기"
+            )
+        search_q = st.text_input(
+            "종목명 / 티커 검색",
+            value="",
+            placeholder="예: 엔비디아, NVDA, 삼성, 005930",
+            key="wl_search_q",
+        ).strip().lower()
 
     spinner_msg = (
         f"섹터별 {total_cnt}종목의 토스 실시간 시세 및 최근 3거래일 흐름을 불러오는 중입니다..."
