@@ -130,7 +130,7 @@ def _fmt_price_compact(val: float) -> str:
     return f"${val:,.2f}"
 
 
-# 섹터별 워치리스트 (11개 섹터 · 총 83종목 · US 71 / KR 12)
+# 섹터별 워치리스트 (12개 섹터 · 총 85종목 · US 73 / KR 12)
 SECTOR_WATCHLIST: list[tuple[str, list[tuple[str, str, str]]]] = [
     (
         "빅테크 · 하이퍼스케일러",
@@ -256,7 +256,7 @@ SECTOR_WATCHLIST: list[tuple[str, list[tuple[str, str, str]]]] = [
         ],
     ),
     (
-        "가치 · 소비재 · 헬스케어",
+        "가치 · 소비재",
         [
             ("버크셔 해서웨이 B", "BRK-B", "US"),
             ("코카콜라", "KO", "US"),
@@ -265,6 +265,13 @@ SECTOR_WATCHLIST: list[tuple[str, list[tuple[str, str, str]]]] = [
             ("맥도날드", "MCD", "US"),
             ("달러 트리", "DLTR", "US"),
             ("레나", "LEN", "US"),
+        ],
+    ),
+    (
+        "바이오 · 헬스케어",
+        [
+            ("IBB (바이오 ETF)", "IBB", "US"),
+            ("XLV (헬스케어 ETF)", "XLV", "US"),
             ("일라이 릴리", "LLY", "US"),
             ("존슨 앤 존슨", "JNJ", "US"),
             ("유나이티드헬스 그룹", "UNH", "US"),
@@ -5378,7 +5385,7 @@ def render_sector_watchlist_tab(use_live_toss: bool = True) -> None:
 
 
 # -----------------------------------------------------------------------------
-# 📸 AI 브리핑 요약 (핵심 10개 신호 + 11개 섹터 평균 + 급등락 Top 3)
+# 📸 AI 브리핑 요약 (핵심 10개 신호 + 12개 섹터 평균 + 급등락 Top 3)
 # -----------------------------------------------------------------------------
 def _compute_watchlist_snapshot(quotes: dict[str, dict], sort_by_change: bool = True) -> dict:
     """워치리스트 전체에서 섹터별 평균 등락률(1일·3일)과 당일 급등·급락 Top 3를 계산합니다."""
@@ -5828,7 +5835,7 @@ def _build_ai_brief_html(
     )
     signals_grid = '<div class="snap-grid-5">' + "".join(cards) + '</div>'
 
-    # ---- 워치리스트 요약 (11개 섹터 평균 + 급등·급락 Top 3) ----
+    # ---- 워치리스트 요약 (12개 섹터 평균 + 급등·급락 Top 3) ----
     sector_rows: list[str] = []
     for sec in wl_snap.get("sectors", []):
         a1 = sec.get("avg_1d")
@@ -5874,7 +5881,7 @@ def _build_ai_brief_html(
     left_panel = (
         '<div class="snap-panel">'
         '<div class="snap-panel-hdr">'
-        f'<span>📊 11개 섹터 평균 등락률 (1일 · 3일)</span>'
+        f'<span>📊 {len(SECTOR_WATCHLIST)}개 섹터 평균 등락률 (1일 · 3일)</span>'
         f'<span style="font-size:0.68rem;font-weight:700;">'
         f'<span style="color:{up_color};">▲{wl_up}</span> '
         f'<span style="color:{down_color};">▼{wl_dn}</span> '
@@ -6103,7 +6110,7 @@ def main() -> None:
         with snap_hdr:
             st.markdown(
                 '<div style="font-size:1.35rem;font-weight:900;color:#F8FAFC;line-height:1.2;">📸 AI 브리핑 요약</div>'
-                '<div style="font-size:0.74rem;color:#94A3B8;margin-top:0.1rem;">신호등 핵심 10개 + 11개 섹터 평균 + 급등락 Top 3 한 화면 캡처</div>',
+                f'<div style="font-size:0.74rem;color:#94A3B8;margin-top:0.1rem;">신호등 핵심 10개 + {len(SECTOR_WATCHLIST)}개 섹터 평균 + 급등락 Top 3 한 화면 캡처</div>',
                 unsafe_allow_html=True,
             )
         with snap_mode_col:
