@@ -1879,7 +1879,10 @@ def _load_supabase_store() -> Any:
 
 
 def run_collection(skip_ai: bool = False, max_summary: int = 40) -> dict[str, Any]:
-    config = load_json(CONFIG_PATH, {})
+    sb_store = _load_supabase_store()
+    config = sb_store.load_config() if sb_store is not None else load_json(CONFIG_PATH, {})
+    if not config:
+        config = load_json(CONFIG_PATH, {})
     if not config:
         raise RuntimeError(f"Missing or empty config: {CONFIG_PATH}")
 
@@ -2211,7 +2214,6 @@ def run_collection(skip_ai: bool = False, max_summary: int = 40) -> dict[str, An
         fresh_by_id=fresh_by_id,
     )
 
-    sb_store = _load_supabase_store()
     hidden_purge_stats: dict[str, Any] = {
         "retention_days": retention_days,
         "local_purged": 0,
@@ -2223,8 +2225,8 @@ def run_collection(skip_ai: bool = False, max_summary: int = 40) -> dict[str, An
         except Exception as exc:  # noqa: BLE001
             print(f"[warn] Expired hidden cleanup skipped: {exc}")
 
-    # Experimental community posts (/posts HTML) for configured pilot channels
-    posts_channel_ids = list(config.get("posts_channels", []))
+    # Experimental community posts (/posts HTML) for configured channels (string IDs or standalone dicts)
+    raw_posts_entries = list(config.get("posts_channels", []))
     posts_limit = int(config.get("posts_per_channel_limit", 5))
     meta_by_id = {m["id"]: m for m in channel_meta["featured"] + channel_meta["collection"]}
     prev_posts_by_ch: dict[str, list[dict[str, Any]]] = {}
@@ -2235,11 +2237,45 @@ def run_collection(skip_ai: bool = False, max_summary: int = 40) -> dict[str, An
 
     community_posts: list[dict[str, Any]] = []
     posts_channels_meta: list[dict[str, str]] = []
-    valid_post_targets = [
-        (idx, ck, meta_by_id[ck])
-        for idx, ck in enumerate(posts_channel_ids)
-        if ck in meta_by_id and meta_by_id[ck].get("channel_id")
-    ]
+    valid_post_targets: list[tuple[int, str, dict[str, str]]] = []
+    seen_post_ids: set[str] = set()
+
+    for idx, entry in enumerate(raw_posts_entries):
+        if isinstance(entry, str):
+            ck = entry.strip()
+            if ck and ck in meta_by_id and meta_by_id[ck].get("channel_id") and ck not in seen_post_ids:
+                seen_post_ids.add(ck)
+                valid_post_targets.append((idx, ck, meta_by_id[ck]))
+        elif isinstance(entry, dict) and entry.get("url"):
+            ck = str(entry.get("id") or "").strip()
+            if ck and ck in meta_by_id and meta_by_id[ck].get("channel_id") and ck not in seen_post_ids:
+                seen_post_ids.add(ck)
+                valid_post_targets.append((idx, ck, meta_by_id[ck]))
+                continue
+            with _CACHE_LOCK:
+                cache_snapshot = dict(channel_cache)
+            resolved = resolve_channel(entry, cache_snapshot, youtube_api_key)
+            cid = resolved.get("channel_id", "")
+            if cid:
+                with _CACHE_LOCK:
+                    channel_cache[entry["url"]] = resolved
+                cname = resolved.get("channel_name") or entry.get("label") or entry["url"]
+                if not ck:
+                    ck = f"post_{cid[-8:]}"
+                if ck in seen_post_ids:
+                    continue
+                seen_post_ids.add(ck)
+                meta_obj = {
+                    "id": ck,
+                    "channel_id": cid,
+                    "channel_name": cname,
+                    "label": entry.get("label") or cname,
+                    "badge": entry.get("badge") or cname,
+                    "accent": entry.get("accent", "blue"),
+                    "avatar_url": resolved.get("avatar_url", ""),
+                    "url": entry["url"],
+                }
+                valid_post_targets.append((idx, ck, meta_obj))
 
     def _fetch_one_posts(idx: int, ck: str, meta: dict[str, str]) -> tuple[int, dict[str, str], list[dict[str, Any]]]:
         pm = {

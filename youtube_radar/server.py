@@ -38,6 +38,7 @@ HIDDEN_PATH = collector.DATA_DIR / "hidden_videos.json"
 _state_lock = threading.Lock()
 _saved_lock = threading.Lock()
 _hidden_lock = threading.Lock()
+_config_lock = threading.Lock()
 _refresh_state: dict[str, Any] = {
     "running": False,
     "started_at": None,
@@ -170,6 +171,11 @@ class RadarHandler(SimpleHTTPRequestHandler):
             with _hidden_lock:
                 items = _load_hidden_items()
             self._send_json(200, {"ok": True, "items": items})
+            return
+        if path == "/api/config":
+            with _config_lock:
+                cfg = supabase_store.load_config()
+            self._send_json(200, {"ok": True, "config": cfg})
             return
         if path == "/":
             self.path = "/index.html"
@@ -363,6 +369,50 @@ class RadarHandler(SimpleHTTPRequestHandler):
                         items = [it for it in _load_hidden_items() if str(it.get("video_id")) not in restore_set]
                         _save_hidden_items(items)
             self._send_json(200, {"ok": True, "items": items})
+            return
+
+        if path == "/api/config":
+            try:
+                payload = self._read_json_body()
+            except ValueError as exc:
+                self._send_json(400, {"ok": False, "error": str(exc)})
+                return
+            incoming_cfg = payload.get("config")
+            if not isinstance(incoming_cfg, dict):
+                self._send_json(400, {"ok": False, "error": "config object is required"})
+                return
+            with _config_lock:
+                existing_cfg = supabase_store.load_config() or {}
+                next_cfg = dict(existing_cfg)
+                for k in ("featured_channels", "collection_channels", "posts_channels"):
+                    if isinstance(incoming_cfg.get(k), list):
+                        next_cfg[k] = incoming_cfg[k]
+                supabase_store.save_config(next_cfg)
+
+            refresh_started = False
+            refresh_message = "설정을 저장했습니다."
+            if payload.get("trigger_refresh") is True:
+                load_dotenv(REPO_ROOT / ".env", override=True)
+                with _state_lock:
+                    if not _refresh_state["running"]:
+                        _refresh_state["running"] = True
+                        _refresh_state["started_at"] = utc_iso()
+                        _refresh_state["last_error"] = None
+                        t = threading.Thread(target=_run_refresh_worker, daemon=True)
+                        t.start()
+                        refresh_started = True
+                        refresh_message = "설정 저장 완료 — 새 영상 수집을 시작했습니다."
+                    else:
+                        refresh_message = "설정 저장 완료 — 이미 수집이 진행 중입니다."
+            self._send_json(
+                200,
+                {
+                    "ok": True,
+                    "config": next_cfg,
+                    "refresh_started": refresh_started,
+                    "refresh_message": refresh_message,
+                },
+            )
             return
 
         self._send_json(404, {"ok": False, "error": "Not found"})

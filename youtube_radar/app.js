@@ -1855,6 +1855,8 @@
 
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
+        const sm = document.getElementById("settings-modal");
+        if (sm && !sm.classList.contains("hidden")) closeSettingsModal();
         if (els.hiddenModal && !els.hiddenModal.classList.contains("hidden")) closeHiddenModal();
         if (!els.exportModal.classList.contains("hidden")) closeExportModal();
         if (!els.playerModal.classList.contains("hidden")) closePlayerModal();
@@ -1863,8 +1865,305 @@
     });
   }
 
+  /* Channel Settings Modal */
+  const cfgState = { draft: null, tab: "featured", saving: false };
+
+  function cfgAllKnown() {
+    if (!cfgState.draft) return [];
+    return [
+      ...(cfgState.draft.featured_channels || []),
+      ...(cfgState.draft.collection_channels || []),
+    ];
+  }
+
+  function cfgShortUrl(url) {
+    try {
+      const s = decodeURIComponent(String(url || "").replace(/^https?:\/\/(?:www\.)?youtube\.com/i, ""));
+      return s.length > 52 ? s.slice(0, 52) + "…" : s;
+    } catch (_) {
+      return String(url || "").slice(0, 52);
+    }
+  }
+
+  function cfgResolvePostItem(entry) {
+    if (typeof entry === "string") {
+      const found = cfgAllKnown().find((c) => c.id === entry);
+      return found
+        ? { label: found.label || found.badge || found.id, url: found.url || "", refId: entry, standalone: false }
+        : { label: entry, url: "", refId: entry, standalone: false };
+    }
+    return {
+      label: entry.label || entry.badge || cfgShortUrl(entry.url),
+      url: entry.url || "",
+      refId: entry.id || "",
+      standalone: true,
+    };
+  }
+
+  function renderSettingsModal() {
+    const listEl = document.getElementById("cfg-list");
+    const noteEl = document.getElementById("cfg-status-note");
+    const d = cfgState.draft;
+    if (!d) {
+      if (listEl) listEl.innerHTML = `<div class="empty-state">설정을 불러오는 중…</div>`;
+      return;
+    }
+    const fList = d.featured_channels || [];
+    const cList = d.collection_channels || [];
+    const pList = d.posts_channels || [];
+    document.getElementById("cfg-tab-featured").textContent = `핵심 (${fList.length})`;
+    document.getElementById("cfg-tab-collection").textContent = `모아보기 (${cList.length})`;
+    document.getElementById("cfg-tab-posts").textContent = `게시판 (${pList.length})`;
+    document.querySelectorAll("[data-cfg-tab]").forEach((b) => {
+      b.classList.toggle("active", b.dataset.cfgTab === cfgState.tab);
+    });
+
+    const quickSec = document.getElementById("cfg-quick-section");
+    const quickChips = document.getElementById("cfg-quick-chips");
+    if (cfgState.tab === "posts") {
+      const activePostIds = new Set(pList.map((p) => (typeof p === "string" ? p : p.id)).filter(Boolean));
+      const avail = cfgAllKnown().filter((c) => c.id && !activePostIds.has(c.id));
+      quickSec.classList.toggle("hidden", avail.length === 0);
+      quickChips.innerHTML = avail
+        .map((c) => `<button type="button" class="filter-pill" data-cfg-qadd="${escapeHtml(c.id)}">+ ${escapeHtml(c.label || c.id)}</button>`)
+        .join("");
+      quickChips.querySelectorAll("[data-cfg-qadd]").forEach((b) => {
+        b.addEventListener("click", () => {
+          d.posts_channels.push(b.dataset.cfgQadd);
+          if (noteEl) noteEl.textContent = "저장 전 변경사항 있음";
+          renderSettingsModal();
+        });
+      });
+    } else {
+      quickSec.classList.add("hidden");
+    }
+
+    if (cfgState.tab === "posts") {
+      if (!pList.length) {
+        listEl.innerHTML = `<div class="empty-state">게시판 수집 채널이 없습니다.</div>`;
+        return;
+      }
+      listEl.innerHTML = pList
+        .map((raw, i) => {
+          const it = cfgResolvePostItem(raw);
+          return `
+            <div class="cfg-row">
+              <div class="cfg-row-info">
+                <div class="cfg-row-title">${escapeHtml(it.label)}<span class="cfg-tag">${it.standalone ? "링크전용" : "연동"}</span></div>
+                <div class="cfg-row-url">${escapeHtml(cfgShortUrl(it.url) || it.refId)}</div>
+              </div>
+              <div class="cfg-row-btns">
+                <button type="button" class="cfg-mini-btn" data-cfg-up="${i}" ${i === 0 ? "disabled" : ""}>▲</button>
+                <button type="button" class="cfg-mini-btn" data-cfg-dn="${i}" ${i === pList.length - 1 ? "disabled" : ""}>▼</button>
+                <button type="button" class="cfg-mini-btn del" data-cfg-del="${i}">삭제</button>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+    } else {
+      const arr = cfgState.tab === "featured" ? fList : cList;
+      const moveLabel = cfgState.tab === "featured" ? "→ 모아보기" : "→ 핵심";
+      if (!arr.length) {
+        listEl.innerHTML = `<div class="empty-state">등록된 채널이 없습니다.</div>`;
+        return;
+      }
+      listEl.innerHTML = arr
+        .map((c, i) => {
+          const lbl = c.label || c.badge || cfgShortUrl(c.url);
+          const hasFilter = Array.isArray(c.title_include_keywords) && c.title_include_keywords.length > 0;
+          return `
+            <div class="cfg-row">
+              <div class="cfg-row-info">
+                <div class="cfg-row-title">${escapeHtml(lbl)}${hasFilter ? `<span class="cfg-tag">필터</span>` : ""}</div>
+                <div class="cfg-row-url">${escapeHtml(cfgShortUrl(c.url))}</div>
+              </div>
+              <div class="cfg-row-btns">
+                <button type="button" class="cfg-mini-btn" data-cfg-up="${i}" ${i === 0 ? "disabled" : ""}>▲</button>
+                <button type="button" class="cfg-mini-btn" data-cfg-dn="${i}" ${i === arr.length - 1 ? "disabled" : ""}>▼</button>
+                <button type="button" class="cfg-mini-btn" data-cfg-move="${i}">${moveLabel}</button>
+                <button type="button" class="cfg-mini-btn del" data-cfg-del="${i}">삭제</button>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    const key = cfgState.tab === "featured" ? "featured_channels" : cfgState.tab === "collection" ? "collection_channels" : "posts_channels";
+    const arr = d[key];
+    listEl.querySelectorAll("[data-cfg-up]").forEach((b) => b.addEventListener("click", () => {
+      const i = Number(b.dataset.cfgUp);
+      if (i > 0) { [arr[i - 1], arr[i]] = [arr[i], arr[i - 1]]; noteEl.textContent = "저장 전 변경사항 있음"; renderSettingsModal(); }
+    }));
+    listEl.querySelectorAll("[data-cfg-dn]").forEach((b) => b.addEventListener("click", () => {
+      const i = Number(b.dataset.cfgDn);
+      if (i < arr.length - 1) { [arr[i], arr[i + 1]] = [arr[i + 1], arr[i]]; noteEl.textContent = "저장 전 변경사항 있음"; renderSettingsModal(); }
+    }));
+    listEl.querySelectorAll("[data-cfg-move]").forEach((b) => b.addEventListener("click", () => {
+      const i = Number(b.dataset.cfgMove);
+      const [item] = arr.splice(i, 1);
+      const targetKey = key === "featured_channels" ? "collection_channels" : "featured_channels";
+      d[targetKey].push(item);
+      noteEl.textContent = "저장 전 변경사항 있음";
+      renderSettingsModal();
+    }));
+    listEl.querySelectorAll("[data-cfg-del]").forEach((b) => b.addEventListener("click", () => {
+      const i = Number(b.dataset.cfgDel);
+      const [removed] = arr.splice(i, 1);
+      if (key !== "posts_channels" && removed && removed.id) {
+        d.posts_channels = (d.posts_channels || []).filter((p) => p !== removed.id);
+      }
+      noteEl.textContent = "저장 전 변경사항 있음";
+      renderSettingsModal();
+    }));
+  }
+
+  async function openSettingsModal() {
+    const modal = document.getElementById("settings-modal");
+    const noteEl = document.getElementById("cfg-status-note");
+    if (!modal) return;
+    modal.classList.remove("hidden");
+    document.body.style.overflow = "hidden";
+    cfgState.draft = null;
+    if (noteEl) noteEl.textContent = "불러오는 중…";
+    renderSettingsModal();
+    try {
+      const r = await fetch(`/api/config?t=${Date.now()}`, { cache: "no-store" });
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      const data = await r.json();
+      const c = data.config || {};
+      cfgState.draft = {
+        ...c,
+        featured_channels: Array.isArray(c.featured_channels) ? c.featured_channels.map((x) => ({ ...x })) : [],
+        collection_channels: Array.isArray(c.collection_channels) ? c.collection_channels.map((x) => ({ ...x })) : [],
+        posts_channels: Array.isArray(c.posts_channels) ? c.posts_channels.map((x) => (typeof x === "string" ? x : { ...x })) : [],
+      };
+      if (noteEl) noteEl.textContent = "변경 후 저장해 주세요";
+      renderSettingsModal();
+    } catch (_) {
+      if (noteEl) noteEl.textContent = "설정 불러오기 실패";
+      document.getElementById("cfg-list").innerHTML = `<div class="empty-state">설정을 불러오지 못했습니다.</div>`;
+    }
+  }
+
+  function closeSettingsModal() {
+    const modal = document.getElementById("settings-modal");
+    if (!modal) return;
+    modal.classList.add("hidden");
+    document.body.style.overflow = "";
+  }
+
+  function applyConfigToLocalFeed(cfg) {
+    if (!state.feed || !cfg) return;
+    const reorder = (metaArr, cfgArr, vidArr) => {
+      const metaMap = new Map((metaArr || []).map((m) => [m.id, m]));
+      const allowed = new Set(cfgArr.map((c) => c.id).filter(Boolean));
+      const nextMeta = [];
+      for (const c of cfgArr) {
+        if (metaMap.has(c.id)) nextMeta.push(metaMap.get(c.id));
+      }
+      const nextVids = (vidArr || []).filter((v) => allowed.has(v.channel_key));
+      return [nextMeta, nextVids];
+    };
+    const [fMeta, fVids] = reorder(state.feed.channels?.featured, cfg.featured_channels || [], state.feed.featured);
+    const [cMeta, cVids] = reorder(state.feed.channels?.collection, cfg.collection_channels || [], state.feed.collection);
+    state.feed.channels = { featured: fMeta, collection: cMeta };
+    state.feed.featured = fVids;
+    state.feed.collection = cVids;
+
+    const postIds = new Set((cfg.posts_channels || []).map((p) => (typeof p === "string" ? p : p.id)).filter(Boolean));
+    if (Array.isArray(state.feed.posts_channels)) {
+      const pmMap = new Map(state.feed.posts_channels.map((m) => [m.id, m]));
+      state.feed.posts_channels = (cfg.posts_channels || [])
+        .map((p) => pmMap.get(typeof p === "string" ? p : p.id))
+        .filter(Boolean);
+    }
+    if (Array.isArray(state.feed.posts)) {
+      state.feed.posts = state.feed.posts.filter((p) => postIds.has(p.channel_key));
+    }
+    renderAll();
+  }
+
+  async function saveSettings(triggerRefresh) {
+    if (!cfgState.draft || cfgState.saving) return;
+    cfgState.saving = true;
+    const saveBtn = document.getElementById("cfg-save-btn");
+    const runBtn = document.getElementById("cfg-save-run-btn");
+    const noteEl = document.getElementById("cfg-status-note");
+    saveBtn.disabled = true;
+    runBtn.disabled = true;
+    noteEl.textContent = "저장 중…";
+    try {
+      const r = await fetch("/api/config", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ config: cfgState.draft, trigger_refresh: Boolean(triggerRefresh) }),
+      });
+      const data = await r.json();
+      if (!r.ok || !data.ok) throw new Error(data.error || `HTTP ${r.status}`);
+      applyConfigToLocalFeed(data.config);
+      closeSettingsModal();
+      showToast(data.refresh_message || "채널 설정을 저장했습니다.", 3800);
+      if (data.refresh_started) {
+        setRefreshing(true);
+        startPollingRefresh();
+      }
+    } catch (err) {
+      noteEl.textContent = `저장 실패: ${err.message || err}`;
+      showToast("설정 저장에 실패했습니다.");
+    } finally {
+      cfgState.saving = false;
+      saveBtn.disabled = false;
+      runBtn.disabled = false;
+    }
+  }
+
+  function initSettingsEvents() {
+    document.getElementById("settings-open-btn")?.addEventListener("click", openSettingsModal);
+    document.getElementById("settings-modal-close")?.addEventListener("click", closeSettingsModal);
+    document.getElementById("settings-modal")?.addEventListener("click", (e) => {
+      if (e.target === e.currentTarget) closeSettingsModal();
+    });
+    document.querySelectorAll("[data-cfg-tab]").forEach((b) => {
+      b.addEventListener("click", () => {
+        cfgState.tab = b.dataset.cfgTab;
+        renderSettingsModal();
+      });
+    });
+    document.getElementById("cfg-add-btn")?.addEventListener("click", () => {
+      if (!cfgState.draft) return;
+      const urlIn = document.getElementById("cfg-url-input");
+      const labelIn = document.getElementById("cfg-label-input");
+      const url = urlIn.value.trim();
+      const label = labelIn.value.trim();
+      if (!url || !/youtube\.com|youtu\.be|^@/i.test(url)) {
+        showToast("유튜브 채널 또는 영상 링크를 입력해 주세요.");
+        return;
+      }
+      const cleanUrl = url.startsWith("@") ? `https://www.youtube.com/${url}` : url;
+      const newEntry = {
+        id: `ch_${Date.now().toString(36)}`,
+        url: cleanUrl,
+        label,
+        badge: label,
+        accent: "blue",
+      };
+      if (cfgState.tab === "featured") cfgState.draft.featured_channels.push(newEntry);
+      else if (cfgState.tab === "collection") cfgState.draft.collection_channels.push(newEntry);
+      else cfgState.draft.posts_channels.push(newEntry);
+      urlIn.value = "";
+      labelIn.value = "";
+      document.getElementById("cfg-status-note").textContent = "추가됨 — 저장 & 바로 수집을 눌러주세요";
+      renderSettingsModal();
+    });
+    document.getElementById("cfg-save-btn")?.addEventListener("click", () => saveSettings(false));
+    document.getElementById("cfg-save-run-btn")?.addEventListener("click", () => saveSettings(true));
+  }
+
   initTheme();
   initEvents();
+  initSettingsEvents();
   checkServerStatus();
   loadFeed();
 })();

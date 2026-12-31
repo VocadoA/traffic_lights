@@ -24,9 +24,11 @@ ENV_PATH = REPO_ROOT / ".env"
 FEED_PATH = DATA_DIR / "feed.json"
 SAVED_PATH = DATA_DIR / "saved_videos.json"
 HIDDEN_PATH = DATA_DIR / "hidden_videos.json"
+CONFIG_PATH = BASE_DIR / "channels_config.json"
 
 DEFAULT_SUPABASE_URL = "https://frbraqgcozrtirjxrdxm.supabase.co"
 FEED_ROW_ID = "latest"
+CONFIG_ROW_ID = "default"
 HIDDEN_RETENTION_DAYS = 28
 
 
@@ -150,6 +152,65 @@ def _save_local_json(path: Path, data: Any) -> None:
     tmp = path.with_suffix(path.suffix + ".tmp")
     tmp.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
     tmp.replace(path)
+
+
+def load_config() -> dict[str, Any]:
+    if is_supabase_configured():
+        url, _ = _supabase_credentials()
+        try:
+            r = requests.get(
+                f"{url}/rest/v1/yt_radar_config",
+                params={"select": "payload,updated_at", "id": f"eq.{CONFIG_ROW_ID}", "limit": "1"},
+                headers=_headers(),
+                timeout=12,
+            )
+            if r.ok:
+                rows = r.json()
+                if isinstance(rows, list) and rows:
+                    payload = rows[0].get("payload")
+                    if isinstance(payload, dict) and (
+                        "featured_channels" in payload or "collection_channels" in payload
+                    ):
+                        return payload
+        except Exception as exc:  # noqa: BLE001
+            print(f"[warn] Supabase load_config failed: {exc}")
+    data = _load_local_json(CONFIG_PATH, {})
+    return data if isinstance(data, dict) else {}
+
+
+def save_config(config: dict[str, Any]) -> bool:
+    if not isinstance(config, dict):
+        return False
+    if not os.getenv("GITHUB_ACTIONS"):
+        try:
+            tmp = CONFIG_PATH.with_suffix(CONFIG_PATH.suffix + ".tmp")
+            tmp.write_text(json.dumps(config, ensure_ascii=False, indent=2), encoding="utf-8")
+            tmp.replace(CONFIG_PATH)
+        except Exception as exc:  # noqa: BLE001
+            print(f"[warn] Local save_config failed: {exc}")
+    if not is_supabase_configured():
+        return False
+    url, _ = _supabase_credentials()
+    try:
+        body = {
+            "id": CONFIG_ROW_ID,
+            "payload": config,
+            "updated_at": _utc_iso(),
+        }
+        r = requests.post(
+            f"{url}/rest/v1/yt_radar_config",
+            params={"on_conflict": "id"},
+            headers=_headers({"Prefer": "resolution=merge-duplicates,return=minimal"}),
+            json=body,
+            timeout=15,
+        )
+        if not r.ok:
+            print(f"[warn] Supabase save_config HTTP {r.status_code}: {r.text[:200]}")
+            return False
+        return True
+    except Exception as exc:  # noqa: BLE001
+        print(f"[warn] Supabase save_config failed: {exc}")
+        return False
 
 
 def load_feed() -> dict[str, Any]:

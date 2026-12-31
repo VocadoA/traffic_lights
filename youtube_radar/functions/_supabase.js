@@ -94,3 +94,34 @@ export async function purgeExpiredHiddenRows(env, retentionDays = HIDDEN_RETENTI
 export function encodeInList(ids) {
   return ids.map((id) => `"${String(id).replace(/"/g, "")}"`).join(",");
 }
+
+export async function loadConfigRow(env) {
+  const res = await sbFetch(
+    env,
+    "yt_radar_config?select=payload,updated_at&id=eq.default&limit=1"
+  );
+  if (!res.ok) {
+    const txt = await res.text();
+    throw new Error(`yt_radar_config GET HTTP ${res.status}: ${txt.slice(0, 160)}`);
+  }
+  const rows = await res.json();
+  if (!Array.isArray(rows) || !rows.length || !rows[0]?.payload) return null;
+  return { config: rows[0].payload, updated_at: rows[0].updated_at || null };
+}
+
+export async function saveConfigRow(env, config) {
+  const res = await sbFetch(env, "yt_radar_config?on_conflict=id", {
+    method: "POST",
+    headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
+    body: JSON.stringify({
+      id: "default",
+      payload: config,
+      updated_at: utcIso(),
+    }),
+  });
+  if (!res.ok) {
+    const txt = await res.text();
+    throw new Error(`yt_radar_config POST HTTP ${res.status}: ${txt.slice(0, 160)}`);
+  }
+  return true;
+}

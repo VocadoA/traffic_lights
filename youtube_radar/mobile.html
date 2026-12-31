@@ -1096,6 +1096,147 @@
       resize: vertical;
     }
 
+    /* Settings Modal */
+    .cfg-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      background: var(--surface-2);
+      padding: 4px;
+      border-radius: 10px;
+    }
+    .cfg-tab {
+      border: none;
+      background: transparent;
+      color: var(--text-sub);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 7px 6px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .cfg-tab.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14);
+    }
+    .cfg-add-box {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+    }
+    .cfg-add-row {
+      display: flex;
+      gap: 6px;
+    }
+    .cfg-input {
+      flex: 1;
+      min-width: 0;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 12.5px;
+      outline: none;
+    }
+    .cfg-input:focus { border-color: var(--accent); }
+    .cfg-quick-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .cfg-quick-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+    .cfg-quick-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .cfg-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .cfg-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+    .cfg-row-info {
+      min-width: 0;
+      flex: 1;
+    }
+    .cfg-row-title {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+    .cfg-tag {
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 999px;
+      background: rgba(59, 130, 246, 0.16);
+      color: #60a5fa;
+    }
+    .cfg-row-url {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 2px;
+    }
+    .cfg-row-btns {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      flex-shrink: 0;
+    }
+    .cfg-mini-btn {
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text-sub);
+      border-radius: 6px;
+      padding: 4px 6px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      line-height: 1.1;
+    }
+    .cfg-mini-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    .cfg-mini-btn.del { color: #f87171; border-color: rgba(248, 113, 113, 0.35); }
+    .cfg-foot {
+      padding: 10px 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--surface);
+    }
+    .cfg-foot-note {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
     /* Toast */
     .toast {
       position: fixed;
@@ -1146,6 +1287,7 @@
       </div>
       <div class="app-actions">
         <button type="button" class="icon-btn" id="search-toggle-btn" title="검색" aria-label="검색">🔍</button>
+        <button type="button" class="icon-btn" id="settings-open-btn" title="채널 설정" aria-label="채널 설정">⚙️</button>
         <button type="button" class="icon-btn hidden" id="install-app-btn" title="앱 설치" aria-label="앱 설치">📲</button>
         <a class="icon-btn" href="./index.html?pc=1" title="PC 화면으로 전환" aria-label="PC 화면으로 전환">🖥️</a>
         <button type="button" class="icon-btn" id="theme-btn" title="테마 전환" aria-label="테마 전환">🌙</button>
@@ -1220,6 +1362,42 @@
             <button type="button" class="pill-btn hidden" id="export-share-btn">공유</button>
             <button type="button" class="pill-btn primary" id="export-copy-btn">복사</button>
           </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Channel Settings Modal -->
+  <div class="modal-bg hidden" id="settings-modal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>⚙️ 채널 설정 (추가 · 삭제 · 이동 · 순서)</h3>
+        <button type="button" class="modal-x" id="settings-close">×</button>
+      </div>
+      <div class="modal-body" id="settings-body">
+        <div class="cfg-tabs">
+          <button type="button" class="cfg-tab active" data-cfg-tab="featured" id="cfg-tab-featured">핵심</button>
+          <button type="button" class="cfg-tab" data-cfg-tab="collection" id="cfg-tab-collection">모아보기</button>
+          <button type="button" class="cfg-tab" data-cfg-tab="posts" id="cfg-tab-posts">게시판</button>
+        </div>
+        <div id="cfg-quick-section" class="cfg-quick-wrap hidden">
+          <span class="cfg-quick-label">기존 채널에서 게시판 바로 추가</span>
+          <div id="cfg-quick-chips" class="cfg-quick-chips"></div>
+        </div>
+        <div class="cfg-add-box">
+          <input type="url" class="cfg-input" id="cfg-url-input" placeholder="유튜브 채널 또는 영상 링크 붙여넣기" autocomplete="off" />
+          <div class="cfg-add-row">
+            <input type="text" class="cfg-input" id="cfg-label-input" placeholder="표시 이름 (비워두면 자동)" autocomplete="off" />
+            <button type="button" class="pill-btn primary" id="cfg-add-btn" style="flex-shrink:0;">+ 추가</button>
+          </div>
+        </div>
+        <div id="cfg-list" class="cfg-list"></div>
+      </div>
+      <div class="cfg-foot">
+        <span class="cfg-foot-note" id="cfg-status-note">변경 후 저장해 주세요</span>
+        <div style="display:flex;gap:6px;flex-shrink:0;">
+          <button type="button" class="pill-btn" id="cfg-save-btn">저장</button>
+          <button type="button" class="pill-btn primary" id="cfg-save-run-btn">저장 &amp; 수집</button>
         </div>
       </div>
     </div>
@@ -2107,6 +2285,276 @@
         if (installBtn) installBtn.classList.add("hidden");
         toast("홈 화면에 앱으로 설치되었습니다.");
       });
+
+      /* Channel Settings Modal */
+      const cfgState = {
+        draft: null,
+        tab: "featured",
+        saving: false,
+      };
+
+      function cfgAllKnownChannels() {
+        if (!cfgState.draft) return [];
+        return [
+          ...(cfgState.draft.featured_channels || []),
+          ...(cfgState.draft.collection_channels || []),
+        ];
+      }
+
+      function cfgShortUrl(url) {
+        try {
+          const s = decodeURIComponent(String(url || "").replace(/^https?:\/\/(?:www\.)?youtube\.com/i, ""));
+          return s.length > 42 ? s.slice(0, 42) + "…" : s;
+        } catch (_) {
+          return String(url || "").slice(0, 42);
+        }
+      }
+
+      function cfgResolvePostItem(entry) {
+        if (typeof entry === "string") {
+          const found = cfgAllKnownChannels().find((c) => c.id === entry);
+          return found
+            ? { label: found.label || found.badge || found.id, url: found.url || "", refId: entry, standalone: false }
+            : { label: entry, url: "", refId: entry, standalone: false };
+        }
+        return {
+          label: entry.label || entry.badge || cfgShortUrl(entry.url),
+          url: entry.url || "",
+          refId: entry.id || "",
+          standalone: true,
+        };
+      }
+
+      function renderSettingsModal() {
+        const d = cfgState.draft;
+        if (!d) {
+          el("cfg-list").innerHTML = `<div class="m-empty">설정을 불러오는 중…</div>`;
+          return;
+        }
+        const fList = d.featured_channels || [];
+        const cList = d.collection_channels || [];
+        const pList = d.posts_channels || [];
+        el("cfg-tab-featured").textContent = `핵심 (${fList.length})`;
+        el("cfg-tab-collection").textContent = `모아보기 (${cList.length})`;
+        el("cfg-tab-posts").textContent = `게시판 (${pList.length})`;
+        document.querySelectorAll("[data-cfg-tab]").forEach((b) => b.classList.toggle("active", b.dataset.cfgTab === cfgState.tab));
+
+        const quickSec = el("cfg-quick-section");
+        if (cfgState.tab === "posts") {
+          const activePostIds = new Set(pList.map((p) => (typeof p === "string" ? p : p.id)).filter(Boolean));
+          const avail = cfgAllKnownChannels().filter((c) => c.id && !activePostIds.has(c.id));
+          quickSec.classList.toggle("hidden", avail.length === 0);
+          el("cfg-quick-chips").innerHTML = avail
+            .map((c) => `<button type="button" class="chip" data-cfg-qadd="${esc(c.id)}">+ ${esc(c.label || c.id)}</button>`)
+            .join("");
+          el("cfg-quick-chips").querySelectorAll("[data-cfg-qadd]").forEach((b) => {
+            b.addEventListener("click", () => {
+              d.posts_channels.push(b.dataset.cfgQadd);
+              el("cfg-status-note").textContent = "저장 전 변경사항 있음";
+              renderSettingsModal();
+            });
+          });
+        } else {
+          quickSec.classList.add("hidden");
+        }
+
+        const listEl = el("cfg-list");
+        if (cfgState.tab === "posts") {
+          if (!pList.length) {
+            listEl.innerHTML = `<div class="m-empty">게시판 수집 채널이 없습니다.</div>`;
+            return;
+          }
+          listEl.innerHTML = pList.map((raw, i) => {
+            const it = cfgResolvePostItem(raw);
+            return `
+              <div class="cfg-row">
+                <div class="cfg-row-info">
+                  <div class="cfg-row-title">${esc(it.label)}${it.standalone ? `<span class="cfg-tag">링크전용</span>` : `<span class="cfg-tag">연동</span>`}</div>
+                  <div class="cfg-row-url">${esc(cfgShortUrl(it.url) || it.refId)}</div>
+                </div>
+                <div class="cfg-row-btns">
+                  <button type="button" class="cfg-mini-btn" data-cfg-up="${i}" ${i === 0 ? "disabled" : ""}>▲</button>
+                  <button type="button" class="cfg-mini-btn" data-cfg-dn="${i}" ${i === pList.length - 1 ? "disabled" : ""}>▼</button>
+                  <button type="button" class="cfg-mini-btn del" data-cfg-del="${i}">삭제</button>
+                </div>
+              </div>
+            `;
+          }).join("");
+        } else {
+          const arr = cfgState.tab === "featured" ? fList : cList;
+          const moveLabel = cfgState.tab === "featured" ? "→모아" : "→핵심";
+          if (!arr.length) {
+            listEl.innerHTML = `<div class="m-empty">등록된 채널이 없습니다.</div>`;
+            return;
+          }
+          listEl.innerHTML = arr.map((c, i) => {
+            const lbl = c.label || c.badge || cfgShortUrl(c.url);
+            const hasFilter = Array.isArray(c.title_include_keywords) && c.title_include_keywords.length > 0;
+            return `
+              <div class="cfg-row">
+                <div class="cfg-row-info">
+                  <div class="cfg-row-title">${esc(lbl)}${hasFilter ? `<span class="cfg-tag">필터</span>` : ""}</div>
+                  <div class="cfg-row-url">${esc(cfgShortUrl(c.url))}</div>
+                </div>
+                <div class="cfg-row-btns">
+                  <button type="button" class="cfg-mini-btn" data-cfg-up="${i}" ${i === 0 ? "disabled" : ""}>▲</button>
+                  <button type="button" class="cfg-mini-btn" data-cfg-dn="${i}" ${i === arr.length - 1 ? "disabled" : ""}>▼</button>
+                  <button type="button" class="cfg-mini-btn" data-cfg-move="${i}">${moveLabel}</button>
+                  <button type="button" class="cfg-mini-btn del" data-cfg-del="${i}">삭제</button>
+                </div>
+              </div>
+            `;
+          }).join("");
+        }
+
+        const key = cfgState.tab === "featured" ? "featured_channels" : cfgState.tab === "collection" ? "collection_channels" : "posts_channels";
+        const arr = d[key];
+        listEl.querySelectorAll("[data-cfg-up]").forEach((b) => b.addEventListener("click", () => {
+          const i = Number(b.dataset.cfgUp);
+          if (i > 0) { [arr[i - 1], arr[i]] = [arr[i], arr[i - 1]]; el("cfg-status-note").textContent = "저장 전 변경사항 있음"; renderSettingsModal(); }
+        }));
+        listEl.querySelectorAll("[data-cfg-dn]").forEach((b) => b.addEventListener("click", () => {
+          const i = Number(b.dataset.cfgDn);
+          if (i < arr.length - 1) { [arr[i], arr[i + 1]] = [arr[i + 1], arr[i]]; el("cfg-status-note").textContent = "저장 전 변경사항 있음"; renderSettingsModal(); }
+        }));
+        listEl.querySelectorAll("[data-cfg-move]").forEach((b) => b.addEventListener("click", () => {
+          const i = Number(b.dataset.cfgMove);
+          const [item] = arr.splice(i, 1);
+          const targetKey = key === "featured_channels" ? "collection_channels" : "featured_channels";
+          d[targetKey].push(item);
+          el("cfg-status-note").textContent = "저장 전 변경사항 있음";
+          renderSettingsModal();
+        }));
+        listEl.querySelectorAll("[data-cfg-del]").forEach((b) => b.addEventListener("click", () => {
+          const i = Number(b.dataset.cfgDel);
+          const [removed] = arr.splice(i, 1);
+          if (key !== "posts_channels" && removed && removed.id) {
+            d.posts_channels = (d.posts_channels || []).filter((p) => p !== removed.id);
+          }
+          el("cfg-status-note").textContent = "저장 전 변경사항 있음";
+          renderSettingsModal();
+        }));
+      }
+
+      async function openSettingsModal() {
+        el("settings-modal").classList.remove("hidden");
+        el("cfg-status-note").textContent = "불러오는 중…";
+        cfgState.draft = null;
+        renderSettingsModal();
+        try {
+          const r = await fetch(`/api/config?t=${Date.now()}`, { cache: "no-store" });
+          if (!r.ok) throw new Error(`HTTP ${r.status}`);
+          const data = await r.json();
+          const c = data.config || {};
+          cfgState.draft = {
+            ...c,
+            featured_channels: Array.isArray(c.featured_channels) ? c.featured_channels.map((x) => ({ ...x })) : [],
+            collection_channels: Array.isArray(c.collection_channels) ? c.collection_channels.map((x) => ({ ...x })) : [],
+            posts_channels: Array.isArray(c.posts_channels) ? c.posts_channels.map((x) => (typeof x === "string" ? x : { ...x })) : [],
+          };
+          el("cfg-status-note").textContent = "변경 후 저장해 주세요";
+          renderSettingsModal();
+        } catch (_) {
+          el("cfg-status-note").textContent = "설정 불러오기 실패";
+          el("cfg-list").innerHTML = `<div class="m-empty">설정을 불러오지 못했습니다.</div>`;
+        }
+      }
+
+      function applyConfigToLocalFeed(cfg) {
+        if (!state.feed || !cfg) return;
+        const reorder = (metaArr, cfgArr, vidArr) => {
+          const metaMap = new Map((metaArr || []).map((m) => [m.id, m]));
+          const allowed = new Set(cfgArr.map((c) => c.id).filter(Boolean));
+          const nextMeta = [];
+          for (const c of cfgArr) {
+            if (metaMap.has(c.id)) nextMeta.push(metaMap.get(c.id));
+          }
+          const nextVids = (vidArr || []).filter((v) => allowed.has(v.channel_key));
+          return [nextMeta, nextVids];
+        };
+        const [fMeta, fVids] = reorder(state.feed.channels?.featured, cfg.featured_channels || [], state.feed.featured);
+        const [cMeta, cVids] = reorder(state.feed.channels?.collection, cfg.collection_channels || [], state.feed.collection);
+        state.feed.channels = { featured: fMeta, collection: cMeta };
+        state.feed.featured = fVids;
+        state.feed.collection = cVids;
+
+        const postIds = new Set((cfg.posts_channels || []).map((p) => (typeof p === "string" ? p : p.id)).filter(Boolean));
+        if (Array.isArray(state.feed.posts_channels)) {
+          const pmMap = new Map(state.feed.posts_channels.map((m) => [m.id, m]));
+          state.feed.posts_channels = (cfg.posts_channels || [])
+            .map((p) => pmMap.get(typeof p === "string" ? p : p.id))
+            .filter(Boolean);
+        }
+        if (Array.isArray(state.feed.posts)) {
+          state.feed.posts = state.feed.posts.filter((p) => postIds.has(p.channel_key));
+        }
+        render();
+      }
+
+      async function saveSettings(triggerRefresh) {
+        if (!cfgState.draft || cfgState.saving) return;
+        cfgState.saving = true;
+        el("cfg-save-btn").disabled = true;
+        el("cfg-save-run-btn").disabled = true;
+        el("cfg-status-note").textContent = "저장 중…";
+        try {
+          const r = await fetch("/api/config", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ config: cfgState.draft, trigger_refresh: Boolean(triggerRefresh) }),
+          });
+          const data = await r.json();
+          if (!r.ok || !data.ok) throw new Error(data.error || `HTTP ${r.status}`);
+          applyConfigToLocalFeed(data.config);
+          el("settings-modal").classList.add("hidden");
+          toast(data.refresh_message || "채널 설정을 저장했습니다.", 3800);
+          if (data.refresh_started) {
+            setRefreshing(true);
+            pollRefresh();
+          }
+        } catch (err) {
+          el("cfg-status-note").textContent = `저장 실패: ${err.message || err}`;
+          toast("설정 저장에 실패했습니다.");
+        } finally {
+          cfgState.saving = false;
+          el("cfg-save-btn").disabled = false;
+          el("cfg-save-run-btn").disabled = false;
+        }
+      }
+
+      el("settings-open-btn").addEventListener("click", openSettingsModal);
+      el("settings-close").addEventListener("click", () => el("settings-modal").classList.add("hidden"));
+      el("settings-modal").addEventListener("click", (e) => { if (e.target === el("settings-modal")) el("settings-modal").classList.add("hidden"); });
+      document.querySelectorAll("[data-cfg-tab]").forEach((b) => b.addEventListener("click", () => {
+        cfgState.tab = b.dataset.cfgTab;
+        renderSettingsModal();
+      }));
+      el("cfg-add-btn").addEventListener("click", () => {
+        if (!cfgState.draft) return;
+        const url = el("cfg-url-input").value.trim();
+        const label = el("cfg-label-input").value.trim();
+        if (!url || !/youtube\.com|youtu\.be|^@/i.test(url)) {
+          toast("유튜브 채널 또는 영상 링크를 입력해 주세요.");
+          return;
+        }
+        const cleanUrl = url.startsWith("@") ? `https://www.youtube.com/${url}` : url;
+        const newEntry = {
+          id: `ch_${Date.now().toString(36)}`,
+          url: cleanUrl,
+          label,
+          badge: label,
+          accent: "blue",
+        };
+        if (cfgState.tab === "featured") cfgState.draft.featured_channels.push(newEntry);
+        else if (cfgState.tab === "collection") cfgState.draft.collection_channels.push(newEntry);
+        else cfgState.draft.posts_channels.push(newEntry);
+        el("cfg-url-input").value = "";
+        el("cfg-label-input").value = "";
+        el("cfg-status-note").textContent = "추가됨 — 저장 & 수집을 눌러주세요";
+        renderSettingsModal();
+      });
+      el("cfg-save-btn").addEventListener("click", () => saveSettings(false));
+      el("cfg-save-run-btn").addEventListener("click", () => saveSettings(true));
 
       document.addEventListener("visibilitychange", () => {
         if (document.visibilityState === "visible") syncIfStale();
