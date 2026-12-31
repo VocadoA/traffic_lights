@@ -1716,7 +1716,11 @@
 
     els.hiddenModalBtn.addEventListener("click", openHiddenModal);
     els.hiddenModalClose.addEventListener("click", closeHiddenModal);
-    els.hiddenRestoreAllBtn.addEventListener("click", () => restoreHiddenIds([], true));
+    els.hiddenRestoreAllBtn.addEventListener("click", () => {
+      if (!state.hiddenItems.length) return;
+      if (!confirm(`숨긴 영상 ${state.hiddenItems.length}개를 모두 복원할까요?`)) return;
+      restoreHiddenIds([], true);
+    });
     els.hiddenModal.addEventListener("click", (e) => {
       if (e.target === els.hiddenModal) closeHiddenModal();
     });

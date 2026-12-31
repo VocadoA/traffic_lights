@@ -55,6 +55,7 @@
       margin: 0;
       padding: 0;
       min-height: 100%;
+      overflow-x: clip;
       overscroll-behavior-y: none;
       background: var(--bg);
       color: var(--text);
@@ -143,7 +144,7 @@
       min-width: 16px;
       height: 16px;
       border-radius: 999px;
-      background: #ef4444;
+      background: #64748b;
       color: #ffffff;
       font-size: 9.5px;
       font-weight: 800;
@@ -151,6 +152,11 @@
       align-items: center;
       justify-content: center;
       padding: 0 4px;
+    }
+
+    :root[data-theme="dark"] .icon-badge {
+      background: #475569;
+      color: #f1f5f9;
     }
 
     .search-drawer {
@@ -242,6 +248,8 @@
       flex-direction: column;
       gap: 12px;
       min-height: calc(100vh - 120px);
+      width: 100%;
+      overflow-x: clip;
       touch-action: pan-y;
       max-width: 960px;
       margin: 0 auto;
@@ -1610,7 +1618,11 @@
       }
       el("hidden-open-btn").addEventListener("click", () => { renderHiddenList(); el("hidden-modal").classList.remove("hidden"); });
       el("hidden-close").addEventListener("click", () => el("hidden-modal").classList.add("hidden"));
-      el("hidden-restore-all").addEventListener("click", () => restoreHidden([], true));
+      el("hidden-restore-all").addEventListener("click", () => {
+        if (!state.hidden.length) return;
+        if (!confirm(`숨긴 영상 ${state.hidden.length}개를 모두 복원할까요?`)) return;
+        restoreHidden([], true);
+      });
       el("hidden-modal").addEventListener("click", (e) => { if (e.target === el("hidden-modal")) el("hidden-modal").classList.add("hidden"); });
 
       /* Player modal */
@@ -1639,7 +1651,19 @@
       el("search-input").addEventListener("input", (e) => { state.search = (e.target.value || "").trim().toLowerCase(); render(); });
       document.querySelectorAll("[data-tab]").forEach((b) => {
         b.addEventListener("click", () => {
-          state.tab = b.dataset.tab;
+          const nextTab = b.dataset.tab;
+          if (state.tab === nextTab) {
+            if (nextTab === "featured") {
+              state.featuredChannel = "all";
+              state.featuredDate = "all";
+            } else if (nextTab === "collection") {
+              state.colChannel = "all";
+            } else if (nextTab === "posts") {
+              state.postsChannel = "all";
+            }
+          } else {
+            state.tab = nextTab;
+          }
           document.querySelectorAll("[data-tab]").forEach((x) => x.classList.toggle("active", x === b));
           window.scrollTo({ top: 0 });
           render();
