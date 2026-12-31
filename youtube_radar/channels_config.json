@@ -120,6 +120,13 @@
       "label": "테크피드",
       "badge": "테크피드",
       "accent": "violet"
+    },
+    {
+      "id": "jaetech_pilot",
+      "url": "https://www.youtube.com/channel/UCaWi2foADm_lKAKnmeQwLSA",
+      "label": "재테크 파일럿",
+      "badge": "재테크읽어주는파일럿",
+      "accent": "blue"
     }
   ],
   "radar_config": {
