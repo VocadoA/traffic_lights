@@ -127,6 +127,13 @@
       "label": "재테크 파일럿",
       "badge": "재테크읽어주는파일럿",
       "accent": "blue"
+    },
+    {
+      "id": "osint_kr",
+      "url": "https://www.youtube.com/channel/UCkAXv5gUEGk5ihhGmP5hqKw",
+      "label": "오신트",
+      "badge": "오신트ㅣOSINT",
+      "accent": "red"
     }
   ],
   "radar_config": {
