@@ -106,6 +106,20 @@
       "label": "영머니 이쓴영",
       "badge": "영머니 이쓴영",
       "accent": "indigo"
+    },
+    {
+      "id": "sosumonkey",
+      "url": "https://www.youtube.com/@sosumonkey",
+      "label": "소수몽키",
+      "badge": "소수몽키",
+      "accent": "amber"
+    },
+    {
+      "id": "t3chfeed",
+      "url": "https://www.youtube.com/@t3chfeed",
+      "label": "테크피드",
+      "badge": "테크피드",
+      "accent": "violet"
     }
   ],
   "radar_config": {
