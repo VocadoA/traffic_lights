@@ -1719,12 +1719,13 @@
           title.textContent = "핵심 채널";
           const chs = state.feed.channels?.featured || [];
           const base = (state.feed.featured || []).filter((v) => !v.is_short && !v.is_live && matchSearch(v));
+          const activeBase = base.filter((v) => !state.hiddenSet.has(v.video_id));
           const now = new Date();
-          const todayCnt = base.filter(isToday).length;
+          const todayCnt = activeBase.filter(isToday).length;
           sub.classList.remove("hidden");
           sub.innerHTML = `
             <div class="date-seg">
-              <button type="button" data-fdate="all" class="${state.featuredDate === "all" ? "active" : ""}">전체 (${base.length})</button>
+              <button type="button" data-fdate="all" class="${state.featuredDate === "all" ? "active" : ""}">전체 (${activeBase.length})</button>
               <button type="button" data-fdate="today" class="${state.featuredDate === "today" ? "active" : ""}">오늘 ${now.getMonth() + 1}/${now.getDate()} (${todayCnt})</button>
             </div>
             <div class="chip-row">
@@ -1748,6 +1749,8 @@
           const base = (state.feed.collection || []).filter((v) => !v.is_live && matchSearch(v) && (state.colChannel === "all" || v.channel_key === state.colChannel));
           const regs = sortHiddenLast(base.filter((v) => !v.is_short));
           const shorts = sortHiddenLast(base.filter((v) => v.is_short));
+          const activeRegsCnt = regs.filter((v) => !state.hiddenSet.has(v.video_id)).length;
+          const activeShortsCnt = shorts.filter((v) => !state.hiddenSet.has(v.video_id)).length;
           sub.classList.remove("hidden");
           sub.innerHTML = `
             <div class="chip-row">
@@ -1760,7 +1763,7 @@
           const sBlock = shorts.length
             ? `
               <div class="section-head">
-                <div>쇼츠<span class="cnt">${shorts.length}개</span></div>
+                <div>쇼츠<span class="cnt">${activeShortsCnt}개</span></div>
                 <div class="head-right">
                   <button type="button" class="shelf-btn" id="s-prev">‹</button>
                   <button type="button" class="shelf-btn" id="s-next">›</button>
@@ -1789,7 +1792,7 @@
             `
             : "";
           const rBlock = regs.length
-            ? `<div class="section-head"><div>일반 영상<span class="cnt">${regs.length}개</span></div></div><div class="m-grid-2">${regs.map((v) => cardHtml(v)).join("")}</div>`
+            ? `<div class="section-head"><div>일반 영상<span class="cnt">${activeRegsCnt}개</span></div></div><div class="m-grid-2">${regs.map((v) => cardHtml(v)).join("")}</div>`
             : `<div class="m-empty">표시할 일반 영상이 없습니다.</div>`;
 
           main.innerHTML = `<div class="swipe-hint">← 좌우로 스와이프해 채널 전환 →</div>` + sBlock + rBlock;
@@ -1803,10 +1806,12 @@
           sub.innerHTML = "";
           const shorts = sortHiddenLast((state.feed.radar_shorts || []).filter((v) => !v.is_live && matchSearch(v)));
           const items = sortHiddenLast((state.feed.radar || []).filter((v) => !v.is_live && !v.is_short && matchSearch(v)));
+          const activeShortsCnt = shorts.filter((v) => !state.hiddenSet.has(v.video_id)).length;
+          const activeItemsCnt = items.filter((v) => !state.hiddenSet.has(v.video_id)).length;
           const sBlock = shorts.length
             ? `
               <div class="section-head">
-                <div>급상승 쇼츠<span class="cnt">${shorts.length}개</span></div>
+                <div>급상승 쇼츠<span class="cnt">${activeShortsCnt}개</span></div>
                 <div class="head-right">
                   <button type="button" class="shelf-btn" id="rs-prev">‹</button>
                   <button type="button" class="shelf-btn" id="rs-next">›</button>
@@ -1835,7 +1840,7 @@
             `
             : "";
           const rBlock = items.length
-            ? `<div class="section-head"><div>일반 급상승<span class="cnt">${items.length}개</span></div></div><div class="m-grid-2">${items.map((v) => cardHtml(v)).join("")}</div>`
+            ? `<div class="section-head"><div>일반 급상승<span class="cnt">${activeItemsCnt}개</span></div></div><div class="m-grid-2">${items.map((v) => cardHtml(v)).join("")}</div>`
             : `<div class="m-empty">조건을 통과한 급상승 영상이 없습니다.</div>`;
           main.innerHTML = sBlock + rBlock;
           const rshelf = el("rs-shelf");

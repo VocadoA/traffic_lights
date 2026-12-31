@@ -1048,8 +1048,9 @@
       if (v.is_short || v.is_live) return false;
       return matchesSearch(v);
     });
-    const allCount = baseItems.length;
-    const todayCount = baseItems.filter((v) => isPublishedToday(v)).length;
+    const activeBase = baseItems.filter((v) => !state.hiddenIdSet.has(v.video_id));
+    const allCount = activeBase.length;
+    const todayCount = activeBase.filter((v) => isPublishedToday(v)).length;
     els.featuredAllCount.textContent = String(allCount);
     els.featuredTodayCount.textContent = String(todayCount);
 
@@ -1068,7 +1069,7 @@
     );
 
     state.visibleFeaturedIds = items.filter((v) => !state.hiddenIdSet.has(v.video_id)).map((v) => v.video_id);
-    els.featuredCount.textContent = String(items.length);
+    els.featuredCount.textContent = String(state.visibleFeaturedIds.length);
 
     const allVisSelected =
       state.visibleFeaturedIds.length > 0 && state.visibleFeaturedIds.every((id) => state.selectedIds.has(id));
@@ -1109,9 +1110,11 @@
 
     const regular = sortHiddenLast(allFiltered.filter((v) => !v.is_short));
     const shorts = sortHiddenLast(allFiltered.filter((v) => v.is_short));
+    const activeRegCount = regular.filter((v) => !state.hiddenIdSet.has(v.video_id)).length;
+    const activeShortsCount = shorts.filter((v) => !state.hiddenIdSet.has(v.video_id)).length;
 
-    els.collectionCount.textContent = String(allFiltered.length);
-    els.collectionRegCount.textContent = String(regular.length);
+    els.collectionCount.textContent = String(activeRegCount + activeShortsCount);
+    els.collectionRegCount.textContent = String(activeRegCount);
 
     const regTotalPages = Math.max(1, Math.ceil(regular.length / REG_PAGE_SIZE));
     if (state.collectionRegPage >= regTotalPages) state.collectionRegPage = regTotalPages - 1;
@@ -1137,7 +1140,7 @@
     if (shorts.length > 0) {
       els.collectionSplit.classList.remove("no-shorts");
       els.shortsBlock.classList.remove("hidden");
-      els.shortsCount.textContent = String(shorts.length);
+      els.shortsCount.textContent = String(activeShortsCount);
 
       const shortsTotalPages = Math.max(1, Math.ceil(shorts.length / SHORTS_PAGE_SIZE));
       if (state.collectionShortsPage >= shortsTotalPages) state.collectionShortsPage = shortsTotalPages - 1;
@@ -1276,12 +1279,14 @@
       })
     );
 
-    els.radarCount.textContent = String(filtered.length + filteredShorts.length);
+    const activeFilteredCount = filtered.filter((v) => !state.hiddenIdSet.has(v.video_id)).length;
+    const activeShortsCount = filteredShorts.filter((v) => !state.hiddenIdSet.has(v.video_id)).length;
+    els.radarCount.textContent = String(activeFilteredCount + activeShortsCount);
 
     if (els.radarShortsBlock && els.radarShortsTrack) {
       if (filteredShorts.length > 0) {
         els.radarShortsBlock.classList.remove("hidden");
-        if (els.radarShortsCount) els.radarShortsCount.textContent = String(filteredShorts.length);
+        if (els.radarShortsCount) els.radarShortsCount.textContent = String(activeShortsCount);
         els.radarShortsTrack.innerHTML = filteredShorts
           .map((v) => {
             const thumb = v.thumbnail_url || `https://i.ytimg.com/vi/${v.video_id}/hqdefault.jpg`;
