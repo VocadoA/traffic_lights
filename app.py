@@ -222,7 +222,7 @@ SECTOR_WATCHLIST: list[tuple[str, list[tuple[str, str, str]]]] = [
         "소프트웨어 · AI · IT서비스",
         [
             ("팔란티어", "PLTR", "US"),
-            ("삼성에스디에스", "018260.KS", "KR"),
+            ("삼성SDS", "018260.KS", "KR"),
             ("서비스나우", "NOW", "US"),
             ("앱러빈", "APP", "US"),
             ("세일즈포스", "CRM", "US"),
@@ -1265,6 +1265,293 @@ st.markdown(
     font-weight: 600;
     color: #94A3B8;
     font-variant-numeric: tabular-nums;
+}
+/* 📸 AI 브리핑 요약 (한 화면 캡처용 초밀도 레이아웃) */
+.snap-hero {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.45rem 0.8rem;
+    padding: 0.62rem 0.88rem;
+    border-radius: 12px;
+    border: 1px solid #334155;
+    border-left: 4px solid var(--sh-accent);
+    background: var(--sh-bg);
+    margin-bottom: 0.45rem;
+}
+.snap-hero-left {
+    min-width: 0;
+    flex: 1 1 420px;
+}
+.snap-hero-title {
+    font-size: 1.05rem;
+    font-weight: 900;
+    color: #F8FAFC;
+    line-height: 1.25;
+}
+.snap-hero-sub {
+    font-size: 0.74rem;
+    color: #CBD5E1;
+    margin-top: 0.12rem;
+    line-height: 1.3;
+}
+.snap-hero-right {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    justify-content: flex-end;
+}
+.snap-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.2rem;
+    padding: 0.14rem 0.5rem;
+    border-radius: 999px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+.snap-engine-strip {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.35rem 0.55rem;
+    padding: 0.38rem 0.7rem;
+    border-radius: 9px;
+    background: #111827;
+    border: 1px solid #1F2937;
+    margin-bottom: 0.48rem;
+    font-size: 0.72rem;
+    color: #CBD5E1;
+}
+.snap-eng-group {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.26rem;
+}
+.snap-eng-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.08rem 0.38rem;
+    border-radius: 5px;
+    font-size: 0.67rem;
+    font-weight: 700;
+    border: 1px solid transparent;
+    white-space: nowrap;
+}
+.snap-sec-hdr {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.75rem;
+    font-weight: 800;
+    color: #CBD5E1;
+    margin: 0.32rem 0 0.26rem;
+    padding: 0 0.1rem;
+}
+.snap-sec-sub {
+    font-size: 0.68rem;
+    font-weight: 600;
+    color: #94A3B8;
+}
+.snap-grid-5 {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0.42rem;
+    margin-bottom: 0.52rem;
+}
+@media (max-width: 1120px) {
+    .snap-grid-5 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+.snap-card {
+    background: #111827;
+    border: 1px solid #1F2937;
+    border-top: 3px solid var(--sc-accent);
+    border-radius: 10px;
+    padding: 0.44rem 0.58rem;
+    min-width: 0;
+}
+.snap-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.25rem;
+    margin-bottom: 0.14rem;
+}
+.snap-card-title {
+    font-size: 0.71rem;
+    font-weight: 800;
+    color: #CBD5E1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.snap-card-badge {
+    font-size: 0.63rem;
+    font-weight: 700;
+    color: var(--sc-accent);
+    white-space: nowrap;
+}
+.snap-val {
+    font-size: 1.02rem;
+    font-weight: 800;
+    color: #F8FAFC;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.18;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.snap-delta {
+    font-size: 0.7rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+    margin-top: 0.06rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.snap-meta {
+    font-size: 0.66rem;
+    color: #94A3B8;
+    line-height: 1.28;
+    margin-top: 0.16rem;
+    font-variant-numeric: tabular-nums;
+}
+.snap-wl-grid {
+    display: grid;
+    grid-template-columns: 1.28fr 1fr;
+    gap: 0.5rem;
+    align-items: stretch;
+}
+@media (max-width: 1000px) {
+    .snap-wl-grid {
+        grid-template-columns: 1fr;
+    }
+}
+.snap-panel {
+    background: #111827;
+    border: 1px solid #1F2937;
+    border-radius: 11px;
+    padding: 0.5rem 0.68rem;
+    min-width: 0;
+}
+.snap-panel-hdr {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+    padding-bottom: 0.34rem;
+    margin-bottom: 0.34rem;
+    border-bottom: 1px solid #1F2937;
+    font-size: 0.76rem;
+    font-weight: 800;
+    color: #F1F5F9;
+}
+.snap-sector-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.22rem 0.6rem;
+}
+@media (max-width: 720px) {
+    .snap-sector-grid {
+        grid-template-columns: 1fr;
+    }
+}
+.snap-sec-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.3rem;
+    padding: 0.22rem 0.38rem;
+    border-radius: 6px;
+    background: rgba(30, 41, 59, 0.55);
+    font-size: 0.71rem;
+    font-variant-numeric: tabular-nums;
+}
+.snap-sec-name {
+    color: #E2E8F0;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.snap-sec-nums {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.36rem;
+    white-space: nowrap;
+    flex: 0 0 auto;
+}
+.snap-movers-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.48rem;
+}
+@media (max-width: 680px) {
+    .snap-movers-grid {
+        grid-template-columns: 1fr;
+    }
+}
+.snap-mover-title {
+    font-size: 0.69rem;
+    font-weight: 800;
+    margin-bottom: 0.2rem;
+}
+.snap-mover-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.35rem;
+    padding: 0.23rem 0.36rem;
+    border-radius: 6px;
+    background: rgba(30, 41, 59, 0.55);
+    margin-bottom: 0.2rem;
+    font-variant-numeric: tabular-nums;
+}
+.snap-mover-row:last-child {
+    margin-bottom: 0;
+}
+.snap-mover-left {
+    min-width: 0;
+}
+.snap-mover-name {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #F1F5F9;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1.22;
+}
+.snap-mover-sub {
+    font-size: 0.61rem;
+    color: #94A3B8;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1.15;
+}
+.snap-mover-right {
+    text-align: right;
+    white-space: nowrap;
+    flex: 0 0 auto;
+    line-height: 1.2;
+}
+.snap-mover-pct {
+    font-size: 0.73rem;
+    font-weight: 800;
+}
+.snap-mover-px {
+    font-size: 0.61rem;
+    color: #94A3B8;
 }
 </style>""",
     unsafe_allow_html=True,
@@ -3563,25 +3850,24 @@ def _evaluate_target_split_buy(
         "stage_accent": stage_accent,
         "stage_bg": stage_bg,
         "unmet": unmet,
+        "step1_ok": step1_ok,
+        "track_a_ok": track_a_ok,
+        "track_b_ok": track_b_ok,
+        "step3_ok": step3_ok,
         "card_html": card_html,
     }
 
 
-def render_top_action_banner(
+def _summarize_top_action(
     qqq_eval: dict,
     soxx_eval: dict,
     step0_ok: bool,
     step0_reasons: list[str],
     session_state: dict,
-    t10y2y_inverted: bool = False,
-    t10y2y_val: Optional[float] = None,
-    kbe_bear: bool = False,
-    kbe_dd_pct: Optional[float] = None,
-) -> None:
-    """STEP 0 배너 위 최상단에 1초 만에 결론을 볼 수 있는 최종 행동 판정 히어로 바를 렌더링합니다."""
+) -> dict:
+    """메인 배너와 AI 브리핑 요약 탭이 동일한 최종 행동 판정 문구·색상을 공유하도록 계산합니다."""
     best = qqq_eval if qqq_eval["rank"] >= soxx_eval["rank"] else soxx_eval
 
-    # 핵심 미충족 조건 1줄 정리 (중복 제거)
     unmet_merged: list[str] = []
     for r in qqq_eval.get("unmet", []) + soxx_eval.get("unmet", []):
         if r not in unmet_merged:
@@ -3621,6 +3907,145 @@ def render_top_action_banner(
 
     if step0_ok and best["rank"] > 0 and not session_state["is_confirmed"]:
         sub += " (장중 미확정 — 종가 확정 후 집행 권장)"
+
+    return {
+        "verdict": verdict,
+        "sub": sub,
+        "accent": accent,
+        "bg": bg,
+        "unmet_summary": unmet_summary,
+        "best_rank": best["rank"],
+    }
+
+
+def _compute_waterfall_state(use_live_toss: bool, price_cfg: dict[str, float]) -> dict:
+    """4단계 Waterfall 신호등과 분할 매수 엔진 판정 상태를 일괄 계산합니다 (캐시 재사용)."""
+    indicators, reference_quotes, sync_meta = load_all_indicators(
+        use_live_toss=use_live_toss,
+        price_cfg=price_cfg,
+    )
+    indicator_map = {item.key: item for item in indicators}
+    step0_ok, step0_reasons = _evaluate_step0(indicator_map)
+    if use_live_toss:
+        session_state = _compute_us_session_state(datetime.now(KST))
+        is_regular_live = bool(session_state["is_regular_live"])
+    else:
+        session_state = {
+            "mode": "confirmed_close",
+            "is_confirmed": True,
+            "is_regular_live": False,
+            "badge_text": "🟢 [정규장 확정 종가 모드]",
+            "badge_desc": "토스 실시간 시세 제외 · Yahoo Finance 미국 정규장 마감 확정 종가 기준",
+            "accent": "#4ADE80",
+            "bg": "rgba(74, 222, 128, 0.16)",
+            "progress": 1.0,
+            "us_date": datetime.now(US_EASTERN).date(),
+        }
+        is_regular_live = False
+
+    t10y2y_item = indicator_map["t10y2y"]
+    t10y2y_val = t10y2y_item.latest_close
+    t10y2y_inverted = (t10y2y_val is not None) and (t10y2y_val < 0.0)
+    kbe_ref = reference_quotes.get("kbe", {})
+    kbe_bear = bool(kbe_ref.get("bear", False))
+    kbe_dd_pct = kbe_ref.get("dd_pct")
+
+    if kbe_bear and indicator_map["hyg_ief"].signal == "red":
+        step0_ok = False
+        dd_s = f"{kbe_dd_pct:.1f}%" if kbe_dd_pct is not None else "≤-20%"
+        step0_reasons = list(step0_reasons) + [f"시스템 전이 확정: KBE({dd_s}) + HYG/IEF 동반 이탈"]
+
+    lev_lock_reasons: list[str] = []
+    if t10y2y_inverted:
+        lev_lock_reasons.append("장단기 금리차 역전")
+    if kbe_bear:
+        lev_lock_reasons.append("은행주(KBE) ≤ -20%")
+    leverage_locked = len(lev_lock_reasons) > 0
+    leverage_lock_reason = " · ".join(lev_lock_reasons)
+
+    qqq_eval = _evaluate_target_split_buy(
+        card_title="나스닥100 본주 & QLD (2배)",
+        lev_name="QLD",
+        target=indicator_map["qqq"],
+        vix=indicator_map["vix"],
+        hyg_ief=indicator_map["hyg_ief"],
+        soxx_qqq=indicator_map["soxx_qqq"],
+        step0_ok=step0_ok,
+        step0_reasons=step0_reasons,
+        track_b_low=price_cfg["qqq_track_b_low"],
+        track_b_high=price_cfg["qqq_track_b_high"],
+        require_soxx_qqq_for_lev=False,
+        soxl_box_gate=None,
+        leverage_locked=leverage_locked,
+        leverage_lock_reason=leverage_lock_reason,
+    )
+    soxx_eval = _evaluate_target_split_buy(
+        card_title="반도체 본주 & SOXL (3배)",
+        lev_name="SOXL",
+        target=indicator_map["soxx"],
+        vix=indicator_map["vix"],
+        hyg_ief=indicator_map["hyg_ief"],
+        soxx_qqq=indicator_map["soxx_qqq"],
+        step0_ok=step0_ok,
+        step0_reasons=step0_reasons,
+        track_b_low=price_cfg["soxx_track_b_low"],
+        track_b_high=price_cfg["soxx_track_b_high"],
+        require_soxx_qqq_for_lev=True,
+        soxl_box_gate=price_cfg["soxx_box_high"],
+        leverage_locked=leverage_locked,
+        leverage_lock_reason=leverage_lock_reason,
+    )
+    top_action = _summarize_top_action(
+        qqq_eval=qqq_eval,
+        soxx_eval=soxx_eval,
+        step0_ok=step0_ok,
+        step0_reasons=step0_reasons,
+        session_state=session_state,
+    )
+    return {
+        "indicators": indicators,
+        "indicator_map": indicator_map,
+        "reference_quotes": reference_quotes,
+        "sync_meta": sync_meta,
+        "step0_ok": step0_ok,
+        "step0_reasons": step0_reasons,
+        "session_state": session_state,
+        "is_regular_live": is_regular_live,
+        "t10y2y_inverted": t10y2y_inverted,
+        "t10y2y_val": t10y2y_val,
+        "kbe_bear": kbe_bear,
+        "kbe_dd_pct": kbe_dd_pct,
+        "leverage_locked": leverage_locked,
+        "leverage_lock_reason": leverage_lock_reason,
+        "qqq_eval": qqq_eval,
+        "soxx_eval": soxx_eval,
+        "top_action": top_action,
+    }
+
+
+def render_top_action_banner(
+    qqq_eval: dict,
+    soxx_eval: dict,
+    step0_ok: bool,
+    step0_reasons: list[str],
+    session_state: dict,
+    t10y2y_inverted: bool = False,
+    t10y2y_val: Optional[float] = None,
+    kbe_bear: bool = False,
+    kbe_dd_pct: Optional[float] = None,
+) -> None:
+    """STEP 0 배너 위 최상단에 1초 만에 결론을 볼 수 있는 최종 행동 판정 히어로 바를 렌더링합니다."""
+    top = _summarize_top_action(
+        qqq_eval=qqq_eval,
+        soxx_eval=soxx_eval,
+        step0_ok=step0_ok,
+        step0_reasons=step0_reasons,
+        session_state=session_state,
+    )
+    verdict = top["verdict"]
+    sub = top["sub"]
+    accent = top["accent"]
+    bg = top["bg"]
 
     warn_tags: list[str] = []
     if t10y2y_inverted:
@@ -4149,6 +4574,8 @@ def load_sector_watchlist_data() -> tuple[dict[str, dict], str]:
                     "price": None,
                     "pct_1d": None,
                     "pct_3d": None,
+                    "prev_1d": None,
+                    "base_3d": None,
                     "spark_values": [],
                     "daily_closes": [],
                     "as_of": "-",
@@ -4212,6 +4639,8 @@ def load_sector_watchlist_data() -> tuple[dict[str, dict], str]:
                 "price": latest_price,
                 "pct_1d": pct_1d,
                 "pct_3d": pct_3d,
+                "prev_1d": prev_1d,
+                "base_3d": base_3d,
                 "spark_values": spark_values,
                 "daily_closes": daily_closes,
                 "as_of": as_of,
@@ -4349,6 +4778,8 @@ def _apply_toss_watchlist_overlay(base_quotes: dict[str, dict], toss_bundle: dic
                             spark = [live_price]
                     q["pct_1d"] = ((live_price - prev_1d) / prev_1d * 100.0) if prev_1d else 0.0
                     q["pct_3d"] = ((live_price - base_3d) / base_3d * 100.0) if base_3d else 0.0
+                    q["prev_1d"] = prev_1d
+                    q["base_3d"] = base_3d
                 else:
                     if len(spark) >= 2:
                         spark[-1] = live_price
@@ -4372,12 +4803,14 @@ def _build_sparkline_svg(
     grad_id: str,
     width: int = 78,
     height: int = 32,
+    ref_value: Optional[float] = None,
 ) -> str:
     """최근 3거래일 가격 시계열을 그라데이션 영역 포함 초경량 인라인 SVG 스파크라인으로 생성합니다."""
     clean = [float(v) for v in values if v is not None and np.isfinite(v)]
     if len(clean) < 2:
         return '<div class="wl-spark-empty">-</div>'
 
+    ref_clean = float(ref_value) if (ref_value is not None and np.isfinite(ref_value)) else None
     safe_id = re.sub(r"[^A-Za-z0-9]", "_", grad_id)
     pad_x, pad_y = 2.5, 4.0
     plot_w = width - pad_x * 2 - 2.0  # 우측 끝 점 여백
@@ -4385,6 +4818,9 @@ def _build_sparkline_svg(
 
     vmin = min(clean)
     vmax = max(clean)
+    if ref_clean is not None:
+        vmin = min(vmin, ref_clean)
+        vmax = max(vmax, ref_clean)
     span = vmax - vmin
     n = len(clean)
 
@@ -4403,7 +4839,7 @@ def _build_sparkline_svg(
         + line_pts
         + f" {pts[-1][0]:.1f},{height - 1.5:.1f}"
     )
-    base_y = pts[0][1]
+    base_y = _xy(0, ref_clean)[1] if ref_clean is not None else pts[0][1]
     end_x, end_y = pts[-1]
 
     return (
@@ -4445,7 +4881,7 @@ def render_sector_watchlist_tab(use_live_toss: bool = True) -> None:
             index=0,
             horizontal=True,
             key="wl_basis_choice",
-            help="스파크라인 곡선은 항상 최근 3거래일 시간봉 흐름을 그리며, 곡선 색상과 대표 등락률이 선택한 기준에 맞춰 동기화됩니다.",
+            help="스파크라인 곡선은 항상 최근 3거래일 시간봉 흐름을 그리며, 곡선 색상·대표 등락률·회색 점선 기준선이 선택한 기준(전일 종가 / 3거래일 기준가)에 맞춰 동기화됩니다.",
         )
     with c_sort:
         sort_choice = st.selectbox(
@@ -4555,7 +4991,7 @@ def render_sector_watchlist_tab(use_live_toss: bool = True) -> None:
                 down_cnt += 1
 
     # 상단 요약 바
-    basis_note = "라인: 최근 3거래일 흐름 · 색상/대표%: 3거래일 누적" if use_3d_primary else "라인: 최근 3거래일 흐름 · 색상/대표%: 전일 대비(1일)"
+    basis_note = "라인: 최근 3거래일 흐름 · 색상/대표%/점선: 3거래일 기준가" if use_3d_primary else "라인: 최근 3거래일 흐름 · 색상/대표%/점선: 전일 종가(1일)"
     if use_live_toss and toss_bundle is not None:
         if toss_bundle.get("status") == "connected":
             t_cnt = len(toss_bundle.get("quotes") or {})
@@ -4614,7 +5050,12 @@ def render_sector_watchlist_tab(use_live_toss: bool = True) -> None:
             s_val = q.get(sub_key)
             spark_vals = q.get("spark_values", [])
             line_col = _pick_color(p_val)
-            svg_html = _build_sparkline_svg(spark_vals, line_col, grad_id=sym) if spark_vals else '<div class="wl-spark-empty">-</div>'
+            ref_val = q.get("base_3d") if use_3d_primary else q.get("prev_1d")
+            svg_html = (
+                _build_sparkline_svg(spark_vals, line_col, grad_id=sym, ref_value=ref_val)
+                if spark_vals
+                else '<div class="wl-spark-empty">-</div>'
+            )
 
             mkt_cls = "wl-mkt-kr" if mkt == "KR" else "wl-mkt-us"
             mkt_lbl = "KR" if mkt == "KR" else "US"
@@ -4663,10 +5104,687 @@ def render_sector_watchlist_tab(use_live_toss: bool = True) -> None:
 
 
 # -----------------------------------------------------------------------------
+# 📸 AI 브리핑 요약 (핵심 10개 신호 + 11개 섹터 평균 + 급등락 Top 3)
+# -----------------------------------------------------------------------------
+def _compute_watchlist_snapshot(quotes: dict[str, dict], sort_by_change: bool = True) -> dict:
+    """워치리스트 전체에서 섹터별 평균 등락률(1일·3일)과 당일 급등·급락 Top 3를 계산합니다."""
+    loaded_cnt = up_cnt = down_cnt = flat_cnt = 0
+    sectors: list[dict] = []
+    movers_pool: list[dict] = []
+
+    for sec_name, items in SECTOR_WATCHLIST:
+        vals_1d: list[float] = []
+        vals_3d: list[float] = []
+        for disp_name, sym, mkt in items:
+            q = quotes.get(sym, {})
+            p1 = q.get("pct_1d")
+            p3 = q.get("pct_3d")
+            if p1 is not None:
+                p1f = float(p1)
+                vals_1d.append(p1f)
+                loaded_cnt += 1
+                if abs(p1f) < 0.005:
+                    flat_cnt += 1
+                elif p1f > 0:
+                    up_cnt += 1
+                else:
+                    down_cnt += 1
+                disp_ticker = sym.replace(".KS", "").replace(".KQ", "") if mkt == "KR" else sym
+                movers_pool.append(
+                    {
+                        "name": disp_name,
+                        "sym": sym,
+                        "disp_ticker": disp_ticker,
+                        "mkt": mkt,
+                        "sector": sec_name,
+                        "price": q.get("price"),
+                        "pct_1d": p1f,
+                        "pct_3d": float(p3) if p3 is not None else None,
+                        "source": q.get("source", "yfinance"),
+                    }
+                )
+            if p3 is not None:
+                vals_3d.append(float(p3))
+
+        sectors.append(
+            {
+                "name": sec_name,
+                "count": len(items),
+                "avg_1d": (sum(vals_1d) / len(vals_1d)) if vals_1d else None,
+                "avg_3d": (sum(vals_3d) / len(vals_3d)) if vals_3d else None,
+            }
+        )
+
+    if sort_by_change:
+        sectors.sort(
+            key=lambda s: (0, -float(s["avg_1d"])) if s["avg_1d"] is not None else (1, 0.0)
+        )
+
+    gainers_sorted = sorted(movers_pool, key=lambda x: x["pct_1d"], reverse=True)
+    top_gainers = gainers_sorted[:3]
+    gainer_syms = {m["sym"] for m in top_gainers}
+    losers_sorted = [m for m in sorted(movers_pool, key=lambda x: x["pct_1d"]) if m["sym"] not in gainer_syms]
+    top_losers = losers_sorted[:3]
+
+    return {
+        "loaded_cnt": loaded_cnt,
+        "up_cnt": up_cnt,
+        "down_cnt": down_cnt,
+        "flat_cnt": flat_cnt,
+        "sectors": sectors,
+        "top_gainers": top_gainers,
+        "top_losers": top_losers,
+    }
+
+
+def _snap_ox(flag: bool) -> str:
+    return '<span style="color:#4ADE80;font-weight:700;">O</span>' if flag else '<span style="color:#F87171;font-weight:700;">X</span>'
+
+
+def _snap_fmt_pct(val: Optional[float]) -> str:
+    if val is None:
+        return "-"
+    if abs(val) < 0.005:
+        return "0.00%"
+    return f"{val:+.2f}%"
+
+
+def _snap_fmt_px(val: Optional[float], mkt: str) -> str:
+    if val is None:
+        return "-"
+    return f"{val:,.0f}원" if mkt == "KR" else f"${val:,.2f}"
+
+
+def _snap_card(
+    title: str,
+    accent: str,
+    badge: str,
+    value_str: str,
+    delta_str: str,
+    delta_color: str,
+    meta_html: str,
+) -> str:
+    return (
+        f'<div class="snap-card" style="--sc-accent:{accent};">'
+        '<div class="snap-card-top">'
+        f'<span class="snap-card-title">{html.escape(title)}</span>'
+        f'<span class="snap-card-badge">{html.escape(badge)}</span>'
+        '</div>'
+        f'<div class="snap-val">{html.escape(value_str)}</div>'
+        f'<div class="snap-delta" style="color:{delta_color};">{html.escape(delta_str)}</div>'
+        f'<div class="snap-meta">{meta_html}</div>'
+        '</div>'
+    )
+
+
+def _snap_eng_chip(label: str, passed: bool) -> str:
+    if passed:
+        return f'<span class="snap-eng-chip" style="background:rgba(74,222,128,0.16);color:#4ADE80;border-color:rgba(74,222,128,0.35);">{html.escape(label)} ✔</span>'
+    return f'<span class="snap-eng-chip" style="background:rgba(100,116,139,0.14);color:#94A3B8;border-color:rgba(100,116,139,0.28);">{html.escape(label)} ✘</span>'
+
+
+def _build_ai_brief_html(
+    wf: dict,
+    wl_snap: dict,
+    wl_meta: dict,
+    price_cfg: dict[str, float],
+    kr_colors: bool = True,
+) -> str:
+    """한 화면 캡처용 AI 브리핑 요약 HTML을 생성합니다 (0-indent, $ -> &#36; 이스케이프)."""
+    if kr_colors:
+        up_color, down_color, flat_color = "#F04452", "#3182F6", "#94A3B8"
+    else:
+        up_color, down_color, flat_color = "#22C55E", "#EF4444", "#94A3B8"
+
+    def _pick_col(val: Optional[float]) -> str:
+        if val is None or abs(val) < 0.005:
+            return flat_color
+        return up_color if val > 0 else down_color
+
+    def _sig_accent(item: Optional[IndicatorResult]) -> str:
+        sig = item.signal if item is not None else "error"
+        return SIGNAL_STYLES.get(sig, SIGNAL_STYLES["error"])["accent"]
+
+    def _sig_emoji(item: Optional[IndicatorResult]) -> str:
+        sig = item.signal if item is not None else "error"
+        return SIGNAL_STYLES.get(sig, SIGNAL_STYLES["error"])["emoji"]
+
+    def _sig_badge(item: Optional[IndicatorResult]) -> str:
+        if item is None:
+            return "⚪ 없음"
+        return f'{_sig_emoji(item)} {item.status_text}'
+
+    imap: dict[str, IndicatorResult] = wf.get("indicator_map") or {}
+    refs: dict[str, dict] = wf.get("reference_quotes") or {}
+    indicators: list[IndicatorResult] = wf.get("indicators") or []
+    sync_meta: DataSyncMeta = wf["sync_meta"]
+    session_state: dict = wf["session_state"]
+    top: dict = wf["top_action"]
+    qqq_eval: dict = wf["qqq_eval"]
+    soxx_eval: dict = wf["soxx_eval"]
+
+    g_cnt = sum(1 for x in indicators if x.signal == "green")
+    y_cnt = sum(1 for x in indicators if x.signal == "yellow")
+    r_cnt = sum(1 for x in indicators if x.signal == "red")
+    n_cnt = sum(1 for x in indicators if x.signal == "neutral")
+    neutral_pill = (
+        f'<span class="snap-pill" style="background:rgba(100,116,139,0.2);color:#CBD5E1;">⚪ {n_cnt}</span>'
+        if n_cnt > 0
+        else ""
+    )
+
+    hero_html = (
+        f'<div class="snap-hero" style="--sh-accent:{top["accent"]};--sh-bg:{top["bg"]};">'
+        '<div class="snap-hero-left">'
+        f'<div class="snap-hero-title">{html.escape(top["verdict"])}</div>'
+        f'<div class="snap-hero-sub">{html.escape(top["sub"])}</div>'
+        '</div>'
+        '<div class="snap-hero-right">'
+        f'<span class="snap-pill" style="background:{session_state["bg"]};color:{session_state["accent"]};">{html.escape(session_state["badge_text"])}</span>'
+        f'<span class="snap-pill" style="background:rgba(74,222,128,0.16);color:#4ADE80;">🟢 {g_cnt}</span>'
+        f'<span class="snap-pill" style="background:rgba(250,204,21,0.18);color:#FACC15;">🟡 {y_cnt}</span>'
+        f'<span class="snap-pill" style="background:rgba(248,113,113,0.16);color:#F87171;">🔴 {r_cnt}</span>'
+        f'{neutral_pill}'
+        f'<span class="snap-pill" style="background:rgba(30,41,59,0.85);color:#CBD5E1;">KST {html.escape(sync_meta.reset_kst)}</span>'
+        '</div>'
+        '</div>'
+    )
+
+    if wf.get("leverage_locked"):
+        lev_chip = (
+            f'<span class="snap-eng-chip" style="background:rgba(248,113,113,0.18);color:#F87171;border-color:rgba(248,113,113,0.38);">'
+            f'🔒 레버리지 잠금 ({html.escape(str(wf.get("leverage_lock_reason") or "잠금"))})</span>'
+        )
+    else:
+        lev_chip = (
+            '<span class="snap-eng-chip" style="background:rgba(74,222,128,0.14);color:#4ADE80;border-color:rgba(74,222,128,0.32);">'
+            '🔓 QLD/SOXL 조건부 허용</span>'
+        )
+    step0_chip = (
+        '<span class="snap-eng-chip" style="background:rgba(74,222,128,0.14);color:#4ADE80;">STEP 0 통과</span>'
+        if wf.get("step0_ok")
+        else '<span class="snap-eng-chip" style="background:rgba(248,113,113,0.2);color:#F87171;">STEP 0 차단</span>'
+    )
+
+    engine_strip_html = (
+        '<div class="snap-engine-strip">'
+        f'{step0_chip}{lev_chip}'
+        '<span style="color:#475569;">|</span>'
+        '<span class="snap-eng-group"><b style="color:#E2E8F0;">QQQ</b>'
+        f'{_snap_eng_chip("1차", bool(qqq_eval.get("step1_ok")))}'
+        f'{_snap_eng_chip("2차A", bool(qqq_eval.get("track_a_ok")))}'
+        f'{_snap_eng_chip("2차B", bool(qqq_eval.get("track_b_ok")))}'
+        f'{_snap_eng_chip("3차", bool(qqq_eval.get("step3_ok")))}'
+        f'<span style="color:{qqq_eval["stage_accent"]};font-weight:700;">({html.escape(qqq_eval["stage_label"])})</span></span>'
+        '<span style="color:#475569;">|</span>'
+        '<span class="snap-eng-group"><b style="color:#E2E8F0;">SOXX</b>'
+        f'{_snap_eng_chip("1차", bool(soxx_eval.get("step1_ok")))}'
+        f'{_snap_eng_chip("2차A", bool(soxx_eval.get("track_a_ok")))}'
+        f'{_snap_eng_chip("2차B", bool(soxx_eval.get("track_b_ok")))}'
+        f'{_snap_eng_chip("3차", bool(soxx_eval.get("step3_ok")))}'
+        f'<span style="color:{soxx_eval["stage_accent"]};font-weight:700;">({html.escape(soxx_eval["stage_label"])})</span></span>'
+        '</div>'
+    )
+
+    # ---- 핵심 10개 신호등 지표 카드 (5×2) ----
+    tnx = imap.get("tnx")
+    real10 = imap.get("real10y")
+    t10y2y = imap.get("t10y2y")
+    hyg = imap.get("hyg_ief")
+    vix = imap.get("vix")
+    qqq = imap.get("qqq")
+    qqq_vol = imap.get("qqq_vol")
+    soxx = imap.get("soxx")
+    soxx_vol = imap.get("soxx_vol")
+    soxx_qqq = imap.get("soxx_qqq")
+    qqq_spy = imap.get("qqq_spy")
+    rsp_spy = imap.get("rsp_spy")
+    kbe = refs.get("kbe") or {}
+    brent = refs.get("brent") or {}
+
+    cards: list[str] = []
+
+    # 1. US10Y 명목금리
+    cards.append(
+        _snap_card(
+            "1. US10Y 명목금리",
+            _sig_accent(tnx),
+            _sig_badge(tnx),
+            tnx.value_str if tnx else "-",
+            tnx.delta_str if tnx else "-",
+            tnx.delta_color if tnx else "#94A3B8",
+            f'차단 기준: &lt;5.25%<br>기준일 {html.escape(tnx.as_of_date if tnx else "-")}',
+        )
+    )
+    # 2. 10Y 실질금리
+    cards.append(
+        _snap_card(
+            "2. 10Y 실질금리",
+            _sig_accent(real10),
+            _sig_badge(real10),
+            real10.value_str if real10 else "-",
+            real10.delta_str if real10 else "-",
+            real10.delta_color if real10 else "#94A3B8",
+            f'차단 기준: &lt;3.00%<br>기준일 {html.escape(real10.as_of_date if real10 else "-")}',
+        )
+    )
+    # 3. 장단기 금리차 T10Y2Y
+    cards.append(
+        _snap_card(
+            "3. 장단기차 T10Y2Y",
+            _sig_accent(t10y2y),
+            _sig_badge(t10y2y),
+            t10y2y.value_str if t10y2y else "-",
+            t10y2y.delta_str if t10y2y else "-",
+            t10y2y.delta_color if t10y2y else "#94A3B8",
+            f'잠금 기준: &lt;0%p 레버리지 금지<br>기준일 {html.escape(t10y2y.as_of_date if t10y2y else "-")}',
+        )
+    )
+    # 4. 은행주 KBE
+    if "price" in kbe:
+        k_st = str(kbe.get("status", "neutral"))
+        k_acc = SIGNAL_STYLES.get(k_st, SIGNAL_STYLES["neutral"])["accent"]
+        k_em = SIGNAL_STYLES.get(k_st, SIGNAL_STYLES["neutral"])["emoji"]
+        k_dd = kbe.get("dd_pct")
+        k_dd_s = f"52주 고점대비 {float(k_dd):.1f}%" if k_dd is not None else "-"
+        k_dd_col = "#F87171" if (k_dd is not None and float(k_dd) <= -20.0) else ("#FACC15" if (k_dd is not None and float(k_dd) <= -15.0) else "#4ADE80")
+        k_ma_ox = _snap_ox(bool(kbe.get("above_20", False)))
+        cards.append(
+            _snap_card(
+                "4. 은행주 KBE",
+                k_acc,
+                f'{k_em} {kbe.get("label", "-")}',
+                f'${float(kbe["price"]):,.2f}',
+                k_dd_s,
+                k_dd_col,
+                f'20일선 {k_ma_ox} · ≤-20% 잠금<br>기준일 {html.escape(str(kbe.get("as_of", "-")))}',
+            )
+        )
+    else:
+        cards.append(
+            _snap_card("4. 은행주 KBE", "#94A3B8", "⚪ 오류", "-", "수신 실패", "#94A3B8", "20일선 - · ≤-20% 잠금")
+        )
+    # 5. 신용 HYG/IEF
+    if hyg and hyg.latest_close is not None and hyg.ma20 is not None:
+        h_gap = (hyg.latest_close - hyg.ma20) / hyg.ma20 * 100.0
+        h_low = _snap_ox(bool(hyg.low_hold))
+        h_meta = f'20일선 {hyg.ma20:.4f} ({h_gap:+.2f}%)<br>20일 저점지지 {h_low} · {html.escape(hyg.as_of_date)}'
+    else:
+        h_meta = f'20일선 -<br>기준일 {html.escape(hyg.as_of_date if hyg else "-")}'
+    cards.append(
+        _snap_card(
+            "5. 신용 HYG/IEF",
+            _sig_accent(hyg),
+            _sig_badge(hyg),
+            hyg.value_str if hyg else "-",
+            hyg.delta_str if hyg else "-",
+            hyg.delta_color if hyg else "#94A3B8",
+            h_meta,
+        )
+    )
+    # 6. VIX 변동성
+    v_prev_txt = "-"
+    if vix is not None and vix.df is not None and "Close" in vix.df.columns and len(vix.df) >= 2:
+        v_prev_txt = f'{float(vix.df["Close"].iloc[-2]):.2f}'
+    cards.append(
+        _snap_card(
+            "6. 변동성 VIX",
+            _sig_accent(vix),
+            _sig_badge(vix),
+            vix.value_str if vix else "-",
+            vix.delta_str if vix else "-",
+            vix.delta_color if vix else "#94A3B8",
+            f'기준: ≤24 / 24~26 / &gt;26<br>전일 {v_prev_txt} · {html.escape(vix.as_of_date if vix else "-")}',
+        )
+    )
+    # 7. 브렌트유 BZ=F
+    b_warn = float(price_cfg["brent_warn"])
+    b_alert = float(price_cfg["brent_alert"])
+    if "price" in brent:
+        bp = float(brent["price"])
+        if bp >= b_alert:
+            b_acc, b_badge = "#F87171", "🔴 돌파 경보"
+        elif bp >= b_warn:
+            b_acc, b_badge = "#FACC15", "🟡 경계 도달"
+        else:
+            b_acc, b_badge = "#4ADE80", "🟢 안정"
+        b_delta = f'{brent.get("sign", "")}{float(brent.get("diff", 0.0)):,.2f} ({brent.get("sign", "")}{float(brent.get("pct", 0.0)):.2f}%)'
+        cards.append(
+            _snap_card(
+                "7. 브렌트유 BZ=F",
+                b_acc,
+                b_badge,
+                f'${bp:,.2f}',
+                b_delta,
+                str(brent.get("delta_color", "#CBD5E1")),
+                f'경계 {_fmt_price_compact(b_warn)} / 돌파 {_fmt_price_compact(b_alert)}<br>기준일 {html.escape(str(brent.get("as_of", "-")))}',
+            )
+        )
+    else:
+        cards.append(
+            _snap_card(
+                "7. 브렌트유 BZ=F",
+                "#94A3B8",
+                "⚪ 오류",
+                "-",
+                "수신 실패",
+                "#94A3B8",
+                f'경계 {_fmt_price_compact(b_warn)} / 돌파 {_fmt_price_compact(b_alert)}',
+            )
+        )
+    # 8. QQQ 나스닥100 + 거래량 배수
+    if qqq and qqq.latest_close is not None and qqq.ma20 is not None and qqq.ma50 is not None and qqq.ma200 is not None:
+        q_ma_line = (
+            f'20{_snap_ox(qqq.latest_close > qqq.ma20)} '
+            f'50{_snap_ox(qqq.latest_close > qqq.ma50)} '
+            f'200{_snap_ox(qqq.latest_close > qqq.ma200)} · '
+            f'2일{_snap_ox(bool(qqq.above_20_2days))}'
+        )
+        q_vol_s = f'{qqq_vol.latest_close:.2f}x' if (qqq_vol and qqq_vol.latest_close is not None) else "-"
+        q_vol_em = _sig_emoji(qqq_vol) if qqq_vol else "⚪"
+        q_meta = f'{q_ma_line}<br>거래량 {q_vol_em} {q_vol_s} (기준 1.2x)'
+    else:
+        q_meta = '이평선 -<br>거래량 - (기준 1.2x)'
+    cards.append(
+        _snap_card(
+            "8. QQQ 나스닥100",
+            _sig_accent(qqq),
+            _sig_badge(qqq),
+            qqq.value_str if qqq else "-",
+            qqq.delta_str if qqq else "-",
+            qqq.delta_color if qqq else "#94A3B8",
+            q_meta,
+        )
+    )
+    # 9. SOXX 반도체 + 박스권 + 거래량 배수
+    s_box_hi = float(price_cfg["soxx_box_high"])
+    s_lo_b = float(price_cfg["soxx_track_b_low"])
+    s_hi_b = float(price_cfg["soxx_track_b_high"])
+    if soxx and soxx.latest_close is not None and soxx.ma20 is not None and soxx.ma50 is not None and soxx.ma200 is not None:
+        s_ma_line = (
+            f'20{_snap_ox(soxx.latest_close > soxx.ma20)} '
+            f'50{_snap_ox(soxx.latest_close > soxx.ma50)} '
+            f'200{_snap_ox(soxx.latest_close > soxx.ma200)}'
+        )
+        s_vol_s = f'{soxx_vol.latest_close:.2f}x' if (soxx_vol and soxx_vol.latest_close is not None) else "-"
+        s_vol_em = _sig_emoji(soxx_vol) if soxx_vol else "⚪"
+        s_meta = (
+            f'{s_ma_line} · Vol {s_vol_em}{s_vol_s}<br>'
+            f'상단{_fmt_price_compact(s_box_hi)} · 저점{_fmt_price_compact(s_lo_b)}~{_fmt_price_compact(s_hi_b)}'
+        )
+    else:
+        s_meta = f'이평선 -<br>상단{_fmt_price_compact(s_box_hi)} · 저점{_fmt_price_compact(s_lo_b)}~{_fmt_price_compact(s_hi_b)}'
+    cards.append(
+        _snap_card(
+            "9. SOXX 반도체",
+            _sig_accent(soxx),
+            _sig_badge(soxx),
+            soxx.value_str if soxx else "-",
+            soxx.delta_str if soxx else "-",
+            soxx.delta_color if soxx else "#94A3B8",
+            s_meta,
+        )
+    )
+    # 10. 상대강도 SOXX/QQQ (+ QQQ/SPY, RSP/SPY)
+    if soxx_qqq and soxx_qqq.latest_close is not None and soxx_qqq.ma20 is not None:
+        sq_gap = (soxx_qqq.latest_close - soxx_qqq.ma20) / soxx_qqq.ma20 * 100.0
+        sq_meta = (
+            f'20일선 {soxx_qqq.ma20:.4f} ({sq_gap:+.2f}%)<br>'
+            f'QQQ/SPY {_sig_emoji(qqq_spy)} · RSP/SPY {_sig_emoji(rsp_spy)}'
+        )
+    else:
+        sq_meta = f'20일선 -<br>QQQ/SPY {_sig_emoji(qqq_spy)} · RSP/SPY {_sig_emoji(rsp_spy)}'
+    cards.append(
+        _snap_card(
+            "10. 상대강도 SOXX/QQQ",
+            _sig_accent(soxx_qqq),
+            _sig_badge(soxx_qqq),
+            soxx_qqq.value_str if soxx_qqq else "-",
+            soxx_qqq.delta_str if soxx_qqq else "-",
+            soxx_qqq.delta_color if soxx_qqq else "#94A3B8",
+            sq_meta,
+        )
+    )
+
+    signals_hdr = (
+        '<div class="snap-sec-hdr">'
+        '<span>🚦 신호등 핵심 10개 지표</span>'
+        f'<span class="snap-sec-sub">토스: {html.escape(sync_meta.toss_data_kst)} · yf: {html.escape(sync_meta.yf_data_kst)}</span>'
+        '</div>'
+    )
+    signals_grid = '<div class="snap-grid-5">' + "".join(cards) + '</div>'
+
+    # ---- 워치리스트 요약 (11개 섹터 평균 + 급등·급락 Top 3) ----
+    sector_rows: list[str] = []
+    for sec in wl_snap.get("sectors", []):
+        a1 = sec.get("avg_1d")
+        a3 = sec.get("avg_3d")
+        c1 = _pick_col(a1)
+        sector_rows.append(
+            '<div class="snap-sec-row">'
+            f'<span class="snap-sec-name">{html.escape(sec["name"])} <span style="color:#64748B;font-weight:600;font-size:0.64rem;">{sec["count"]}</span></span>'
+            '<span class="snap-sec-nums">'
+            f'<span style="color:{c1};font-weight:800;">{_snap_fmt_pct(a1)}</span>'
+            f'<span style="color:#64748B;font-size:0.63rem;">3일 {_snap_fmt_pct(a3)}</span>'
+            '</span>'
+            '</div>'
+        )
+
+    def _mover_rows_html(items: list[dict]) -> str:
+        if not items:
+            return '<div class="snap-meta">데이터 없음</div>'
+        out: list[str] = []
+        for m in items:
+            col = _pick_col(m["pct_1d"])
+            live_icon = "⚡" if m.get("source") == "toss" else ""
+            out.append(
+                '<div class="snap-mover-row">'
+                '<div class="snap-mover-left">'
+                f'<div class="snap-mover-name">{html.escape(m["name"])} {live_icon}</div>'
+                f'<div class="snap-mover-sub">{html.escape(m["disp_ticker"])} · {html.escape(m["sector"])}</div>'
+                '</div>'
+                '<div class="snap-mover-right">'
+                f'<div class="snap-mover-pct" style="color:{col};">{_snap_fmt_pct(m["pct_1d"])}</div>'
+                f'<div class="snap-mover-px">{_snap_fmt_px(m.get("price"), m["mkt"])} · 3일 {_snap_fmt_pct(m.get("pct_3d"))}</div>'
+                '</div>'
+                '</div>'
+            )
+        return "".join(out)
+
+    wl_src_label = html.escape(str(wl_meta.get("src_label", "yfinance")))
+    wl_loaded = int(wl_snap.get("loaded_cnt", 0))
+    wl_up = int(wl_snap.get("up_cnt", 0))
+    wl_dn = int(wl_snap.get("down_cnt", 0))
+    wl_fl = int(wl_snap.get("flat_cnt", 0))
+
+    left_panel = (
+        '<div class="snap-panel">'
+        '<div class="snap-panel-hdr">'
+        f'<span>📊 11개 섹터 평균 등락률 (1일 · 3일)</span>'
+        f'<span style="font-size:0.68rem;font-weight:700;">'
+        f'<span style="color:{up_color};">▲{wl_up}</span> '
+        f'<span style="color:{down_color};">▼{wl_dn}</span> '
+        f'<span style="color:{flat_color};">—{wl_fl}</span> '
+        f'<span style="color:#64748B;">({wl_loaded}종목)</span></span>'
+        '</div>'
+        f'<div class="snap-sector-grid">{"".join(sector_rows)}</div>'
+        '</div>'
+    )
+
+    right_panel = (
+        '<div class="snap-panel">'
+        '<div class="snap-panel-hdr">'
+        '<span>🔥 당일 급등 · 급락 Top 3 (1일)</span>'
+        f'<span style="font-size:0.66rem;font-weight:600;color:#94A3B8;">{wl_src_label}</span>'
+        '</div>'
+        '<div class="snap-movers-grid">'
+        f'<div><div class="snap-mover-title" style="color:{up_color};">▲ 급등 Top 3</div>{_mover_rows_html(wl_snap.get("top_gainers", []))}</div>'
+        f'<div><div class="snap-mover-title" style="color:{down_color};">▼ 급락 Top 3</div>{_mover_rows_html(wl_snap.get("top_losers", []))}</div>'
+        '</div>'
+        '</div>'
+    )
+
+    wl_grid = f'<div class="snap-wl-grid">{left_panel}{right_panel}</div>'
+    full_html = hero_html + engine_strip_html + signals_hdr + signals_grid + wl_grid
+    return full_html.replace("$", "&#36;")
+
+
+def _build_ai_brief_text(
+    wf: dict,
+    wl_snap: dict,
+    wl_meta: dict,
+    price_cfg: dict[str, float],
+) -> str:
+    """AI 채팅 붙여넣기용 초저토큰 1클릭 복사 텍스트 요약을 생성합니다."""
+    imap: dict[str, IndicatorResult] = wf.get("indicator_map") or {}
+    refs: dict[str, dict] = wf.get("reference_quotes") or {}
+    sync_meta: DataSyncMeta = wf["sync_meta"]
+    session_state: dict = wf["session_state"]
+    top: dict = wf["top_action"]
+    qqq_eval: dict = wf["qqq_eval"]
+    soxx_eval: dict = wf["soxx_eval"]
+
+    def _ox(flag: bool) -> str:
+        return "O" if flag else "X"
+
+    tnx = imap.get("tnx")
+    real10 = imap.get("real10y")
+    t10y2y = imap.get("t10y2y")
+    hyg = imap.get("hyg_ief")
+    vix = imap.get("vix")
+    qqq = imap.get("qqq")
+    qqq_vol = imap.get("qqq_vol")
+    soxx = imap.get("soxx")
+    soxx_vol = imap.get("soxx_vol")
+    soxx_qqq = imap.get("soxx_qqq")
+    qqq_spy = imap.get("qqq_spy")
+    rsp_spy = imap.get("rsp_spy")
+    kbe = refs.get("kbe") or {}
+    brent = refs.get("brent") or {}
+
+    lev_txt = f"잠금({wf.get('leverage_lock_reason')})" if wf.get("leverage_locked") else "조건부 허용"
+    lines: list[str] = [
+        f"[신호등 요약 | {sync_meta.reset_kst} KST | {session_state['badge_text']}]",
+        f"판정: {top['verdict']} ({top['sub']})",
+        f"엔진: STEP0={'통과' if wf.get('step0_ok') else '차단'} | 레버리지={lev_txt}",
+        f"  QQQ: 1차{_ox(bool(qqq_eval.get('step1_ok')))} 2차A{_ox(bool(qqq_eval.get('track_a_ok')))} 2차B{_ox(bool(qqq_eval.get('track_b_ok')))} 3차{_ox(bool(qqq_eval.get('step3_ok')))} -> {qqq_eval['stage_label']}",
+        f"  SOXX: 1차{_ox(bool(soxx_eval.get('step1_ok')))} 2차A{_ox(bool(soxx_eval.get('track_a_ok')))} 2차B{_ox(bool(soxx_eval.get('track_b_ok')))} 3차{_ox(bool(soxx_eval.get('step3_ok')))} -> {soxx_eval['stage_label']}",
+        f"STEP0: US10Y={tnx.value_str if tnx else '-'} ({tnx.status_text if tnx else '-'}) | 10Y실질={real10.value_str if real10 else '-'} ({real10.status_text if real10 else '-'}) | T10Y2Y={t10y2y.value_str if t10y2y else '-'} ({t10y2y.status_text if t10y2y else '-'})",
+    ]
+
+    if "price" in kbe:
+        k_dd = f"{float(kbe['dd_pct']):.1f}%" if kbe.get("dd_pct") is not None else "-"
+        kbe_txt = f"${float(kbe['price']):,.2f} (52주 {k_dd}, 20일{_ox(bool(kbe.get('above_20')))}, {kbe.get('label', '-')})"
+    else:
+        kbe_txt = "-"
+    if hyg and hyg.latest_close is not None and hyg.ma20 is not None:
+        h_gap = (hyg.latest_close - hyg.ma20) / hyg.ma20 * 100.0
+        hyg_txt = f"{hyg.value_str} (20일 {h_gap:+.2f}%, 저점지지{_ox(bool(hyg.low_hold))}, {hyg.status_text})"
+    else:
+        hyg_txt = "-"
+    lines.append(f"신용: KBE={kbe_txt} | HYG/IEF={hyg_txt}")
+
+    b_txt = (
+        f"${float(brent['price']):,.2f} ({brent.get('sign', '')}{float(brent.get('pct', 0.0)):.2f}%, 경계{_fmt_price_compact(price_cfg['brent_warn'])}/돌파{_fmt_price_compact(price_cfg['brent_alert'])})"
+        if "price" in brent
+        else "-"
+    )
+    lines.append(f"변동성/원유: VIX={vix.value_str if vix else '-'} ({vix.status_text if vix else '-'}) | 브렌트={b_txt}")
+
+    if qqq and qqq.latest_close is not None and qqq.ma20 is not None and qqq.ma50 is not None and qqq.ma200 is not None:
+        qv = f"{qqq_vol.latest_close:.2f}x" if (qqq_vol and qqq_vol.latest_close is not None) else "-"
+        q_txt = f"{qqq.value_str} ({qqq.delta_str}) [20{_ox(qqq.latest_close > qqq.ma20)}/50{_ox(qqq.latest_close > qqq.ma50)}/200{_ox(qqq.latest_close > qqq.ma200)}, 2일{_ox(bool(qqq.above_20_2days))}, Vol {qv}]"
+    else:
+        q_txt = "-"
+    if soxx and soxx.latest_close is not None and soxx.ma20 is not None and soxx.ma50 is not None and soxx.ma200 is not None:
+        sv = f"{soxx_vol.latest_close:.2f}x" if (soxx_vol and soxx_vol.latest_close is not None) else "-"
+        s_txt = f"{soxx.value_str} ({soxx.delta_str}) [20{_ox(soxx.latest_close > soxx.ma20)}/50{_ox(soxx.latest_close > soxx.ma50)}/200{_ox(soxx.latest_close > soxx.ma200)}, Vol {sv}, 박스상단{_fmt_price_compact(price_cfg['soxx_box_high'])}]"
+    else:
+        s_txt = "-"
+    lines.append(f"QQQ: {q_txt}")
+    lines.append(f"SOXX: {s_txt}")
+
+    if soxx_qqq and soxx_qqq.latest_close is not None and soxx_qqq.ma20 is not None:
+        sq_gap = (soxx_qqq.latest_close - soxx_qqq.ma20) / soxx_qqq.ma20 * 100.0
+        sq_txt = f"{soxx_qqq.value_str} (20일 {sq_gap:+.2f}%, {soxx_qqq.status_text})"
+    else:
+        sq_txt = "-"
+    lines.append(
+        f"상대강도: SOXX/QQQ={sq_txt} | QQQ/SPY={qqq_spy.status_text if qqq_spy else '-'} | RSP/SPY={rsp_spy.status_text if rsp_spy else '-'}"
+    )
+
+    lines.append(
+        f"[워치리스트 ({wl_snap.get('loaded_cnt', 0)}종목 | ▲{wl_snap.get('up_cnt', 0)} ▼{wl_snap.get('down_cnt', 0)} —{wl_snap.get('flat_cnt', 0)}) | {wl_meta.get('src_label', 'yfinance')}]"
+    )
+    sec_parts = [f"{s['name']} {_snap_fmt_pct(s['avg_1d'])}(3일{_snap_fmt_pct(s['avg_3d'])})" for s in wl_snap.get("sectors", [])]
+    if sec_parts:
+        lines.append("섹터(1일/3일): " + " | ".join(sec_parts))
+
+    g_parts = [f"{m['name']}({_snap_fmt_pct(m['pct_1d'])})" for m in wl_snap.get("top_gainers", [])]
+    l_parts = [f"{m['name']}({_snap_fmt_pct(m['pct_1d'])})" for m in wl_snap.get("top_losers", [])]
+    lines.append("급등 Top3: " + (", ".join(g_parts) if g_parts else "-"))
+    lines.append("급락 Top3: " + (", ".join(l_parts) if l_parts else "-"))
+    return "\n".join(lines)
+
+
+def render_ai_brief_tab(
+    use_live_toss: bool,
+    price_cfg: dict[str, float],
+    kr_colors: bool = True,
+    sort_sectors_by_change: bool = True,
+) -> None:
+    """한 화면 캡처 및 초저토큰 텍스트 복사용 AI 브리핑 요약 탭을 렌더링합니다."""
+    spinner_msg = (
+        "신호등 핵심 10개 지표와 워치리스트 요약을 집계하는 중입니다..."
+        if use_live_toss
+        else "미국 정규장 확정 종가 기준 신호등·워치리스트 요약을 집계하는 중입니다..."
+    )
+    with st.spinner(spinner_msg):
+        wf = _compute_waterfall_state(use_live_toss=use_live_toss, price_cfg=price_cfg)
+        base_quotes, fetched_kst = load_sector_watchlist_data()
+        total_cnt = sum(len(items) for _, items in SECTOR_WATCHLIST)
+        if use_live_toss:
+            toss_bundle = _fetch_toss_watchlist_quotes()
+            if toss_bundle.get("status") == "connected" and toss_bundle.get("quotes"):
+                quotes = _apply_toss_watchlist_overlay(base_quotes, toss_bundle)
+                t_cnt = len(toss_bundle.get("quotes") or {})
+                t_ts = _format_kst_short(toss_bundle.get("latest_data_kst"))
+                wl_src_label = f"⚡ 토스 실시간 {t_cnt}/{total_cnt} · {t_ts}"
+            else:
+                quotes = base_quotes
+                wl_src_label = f"📊 yfinance ({fetched_kst})"
+        else:
+            quotes = base_quotes
+            wl_src_label = f"📊 yfinance ({fetched_kst})"
+
+        wl_snap = _compute_watchlist_snapshot(quotes, sort_by_change=sort_sectors_by_change)
+        wl_meta = {"src_label": wl_src_label}
+
+    brief_html = _build_ai_brief_html(
+        wf=wf,
+        wl_snap=wl_snap,
+        wl_meta=wl_meta,
+        price_cfg=price_cfg,
+        kr_colors=kr_colors,
+    )
+    st.markdown(brief_html, unsafe_allow_html=True)
+
+    brief_text = _build_ai_brief_text(
+        wf=wf,
+        wl_snap=wl_snap,
+        wl_meta=wl_meta,
+        price_cfg=price_cfg,
+    )
+    with st.expander("📋 텍스트 1클릭 복사 (AI 브리핑 채팅 붙여넣기용 · 초저토큰)", expanded=False):
+        st.caption("스크린샷 대신 아래 우측 상단 복사 아이콘을 눌러 채팅에 붙여넣으면 토큰 소모를 크게 줄일 수 있습니다.")
+        st.code(brief_text, language="text")
+
+
+# -----------------------------------------------------------------------------
 # 메인 화면 구성 (4단계 Waterfall · 3분 컷 대시보드)
 # -----------------------------------------------------------------------------
 def main() -> None:
-    tab_options = ["🚦 4단계 매매 신호등", "📈 섹터별 워치리스트", "⚙️ 전략 가이드 · 가격 설정"]
+    tab_options = ["🚦 4단계 매매 신호등", "📈 섹터별 워치리스트", "📸 AI 브리핑 요약", "⚙️ 전략 가이드 · 가격 설정"]
     active_tab = st.segmented_control(
         "화면 선택",
         options=tab_options,
@@ -4705,6 +5823,49 @@ def main() -> None:
         return
 
     if active_tab == tab_options[2]:
+        snap_hdr, snap_mode_col, snap_col_col, snap_btn_col = st.columns(
+            [2.6, 2.0, 1.6, 1.1], vertical_alignment="bottom"
+        )
+        with snap_hdr:
+            st.markdown(
+                '<div style="font-size:1.35rem;font-weight:900;color:#F8FAFC;line-height:1.2;">📸 AI 브리핑 요약</div>'
+                '<div style="font-size:0.74rem;color:#94A3B8;margin-top:0.1rem;">신호등 핵심 10개 + 11개 섹터 평균 + 급등락 Top 3 한 화면 캡처</div>',
+                unsafe_allow_html=True,
+            )
+        with snap_mode_col:
+            snap_data_mode = st.radio(
+                "데이터 기준",
+                options=["⚡ 실시간", "🟢 확정 종가"],
+                index=0,
+                horizontal=True,
+                key="snap_data_mode",
+            )
+        with snap_col_col:
+            snap_color_mode = st.radio(
+                "색상",
+                options=["🇰🇷 빨강↑", "🇺🇸 초록↑"],
+                index=0,
+                horizontal=True,
+                key="snap_color_mode",
+            )
+        with snap_btn_col:
+            if st.button("🔄 새로고침", width="stretch", type="primary", key="snap_refresh_btn"):
+                _fetch_waterfall_base_market_data.clear()
+                _fetch_toss_live_bundle_cached.clear()
+                _fetch_yf_live_timestamps_cached.clear()
+                load_sector_watchlist_data.clear()
+                _fetch_toss_watchlist_quotes.clear()
+                st.rerun()
+        price_cfg = _load_price_config()
+        render_ai_brief_tab(
+            use_live_toss=snap_data_mode.startswith("⚡"),
+            price_cfg=price_cfg,
+            kr_colors=snap_color_mode.startswith("🇰🇷"),
+            sort_sectors_by_change=True,
+        )
+        return
+
+    if active_tab == tab_options[3]:
         st.title("⚙️ 전략 가이드 · 고정 가격대 설정")
         st.caption("KBE × HYG/IEF 2단 신용 방어선 · 단계별 투입 메커니즘 · 고정 가격대 지표 영구 저장 (box_levels.json)")
         price_cfg = _load_price_config()
@@ -4741,85 +5902,25 @@ def main() -> None:
         else "미국 정규장 확정 종가(Yahoo Finance · 미 재무부/FRED) 데이터를 불러오는 중입니다..."
     )
     with st.spinner(spinner_msg):
-        indicators, reference_quotes, sync_meta = load_all_indicators(
+        wf = _compute_waterfall_state(
             use_live_toss=use_live_toss,
             price_cfg=price_cfg,
         )
 
-    indicator_map = {item.key: item for item in indicators}
-    step0_ok, step0_reasons = _evaluate_step0(indicator_map)
-    if use_live_toss:
-        session_state = _compute_us_session_state(datetime.now(KST))
-        is_regular_live = bool(session_state["is_regular_live"])
-    else:
-        session_state = {
-            "mode": "confirmed_close",
-            "is_confirmed": True,
-            "is_regular_live": False,
-            "badge_text": "🟢 [정규장 확정 종가 모드]",
-            "badge_desc": "토스 실시간 시세 제외 · Yahoo Finance 미국 정규장 마감 확정 종가 기준",
-            "accent": "#4ADE80",
-            "bg": "rgba(74, 222, 128, 0.16)",
-            "progress": 1.0,
-            "us_date": datetime.now(US_EASTERN).date(),
-        }
-        is_regular_live = False
-
-    # 장단기 금리차 역전 & 은행주 약세장(KBE ≤ -20%) 판정
-    t10y2y_item = indicator_map["t10y2y"]
-    t10y2y_val = t10y2y_item.latest_close
-    t10y2y_inverted = (t10y2y_val is not None) and (t10y2y_val < 0.0)
-    kbe_ref = reference_quotes.get("kbe", {})
-    kbe_bear = bool(kbe_ref.get("bear", False))
-    kbe_dd_pct = kbe_ref.get("dd_pct")
-
-    # 2단 신용 방어선: KBE ≤ -20% AND HYG/IEF 빨강 동반 이탈 시 STEP 0급 전면 동결
-    if kbe_bear and indicator_map["hyg_ief"].signal == "red":
-        step0_ok = False
-        dd_s = f"{kbe_dd_pct:.1f}%" if kbe_dd_pct is not None else "≤-20%"
-        step0_reasons = list(step0_reasons) + [f"시스템 전이 확정: KBE({dd_s}) + HYG/IEF 동반 이탈"]
-
-    lev_lock_reasons: list[str] = []
-    if t10y2y_inverted:
-        lev_lock_reasons.append("장단기 금리차 역전")
-    if kbe_bear:
-        lev_lock_reasons.append("은행주(KBE) ≤ -20%")
-    leverage_locked = len(lev_lock_reasons) > 0
-    leverage_lock_reason = " · ".join(lev_lock_reasons)
-
-    # 분할 매수 최종 판정 사전 계산 (최상단 1초 확인 바 & 하단 상세 엔진 공유)
-    qqq_eval = _evaluate_target_split_buy(
-        card_title="나스닥100 본주 & QLD (2배)",
-        lev_name="QLD",
-        target=indicator_map["qqq"],
-        vix=indicator_map["vix"],
-        hyg_ief=indicator_map["hyg_ief"],
-        soxx_qqq=indicator_map["soxx_qqq"],
-        step0_ok=step0_ok,
-        step0_reasons=step0_reasons,
-        track_b_low=price_cfg["qqq_track_b_low"],
-        track_b_high=price_cfg["qqq_track_b_high"],
-        require_soxx_qqq_for_lev=False,
-        soxl_box_gate=None,
-        leverage_locked=leverage_locked,
-        leverage_lock_reason=leverage_lock_reason,
-    )
-    soxx_eval = _evaluate_target_split_buy(
-        card_title="반도체 본주 & SOXL (3배)",
-        lev_name="SOXL",
-        target=indicator_map["soxx"],
-        vix=indicator_map["vix"],
-        hyg_ief=indicator_map["hyg_ief"],
-        soxx_qqq=indicator_map["soxx_qqq"],
-        step0_ok=step0_ok,
-        step0_reasons=step0_reasons,
-        track_b_low=price_cfg["soxx_track_b_low"],
-        track_b_high=price_cfg["soxx_track_b_high"],
-        require_soxx_qqq_for_lev=True,
-        soxl_box_gate=price_cfg["soxx_box_high"],
-        leverage_locked=leverage_locked,
-        leverage_lock_reason=leverage_lock_reason,
-    )
+    indicators = wf["indicators"]
+    reference_quotes = wf["reference_quotes"]
+    sync_meta = wf["sync_meta"]
+    indicator_map = wf["indicator_map"]
+    step0_ok = wf["step0_ok"]
+    step0_reasons = wf["step0_reasons"]
+    session_state = wf["session_state"]
+    is_regular_live = wf["is_regular_live"]
+    t10y2y_inverted = wf["t10y2y_inverted"]
+    t10y2y_val = wf["t10y2y_val"]
+    kbe_bear = wf["kbe_bear"]
+    kbe_dd_pct = wf["kbe_dd_pct"]
+    qqq_eval = wf["qqq_eval"]
+    soxx_eval = wf["soxx_eval"]
 
     # 최상단: 최종 행동 판정 히어로 바 + 정규장 종가/장중 구분 배지
     render_top_action_banner(
