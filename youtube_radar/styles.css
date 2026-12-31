@@ -27,6 +27,7 @@ html,
 body {
   margin: 0;
   padding: 0;
+  overscroll-behavior-y: none;
   background: var(--bg);
   color: var(--text);
   font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Segoe UI", sans-serif;
