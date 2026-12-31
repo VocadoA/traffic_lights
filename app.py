@@ -904,24 +904,112 @@ st.markdown(
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }
-@media (max-width: 768px) {
+@media (max-width: 960px) {
+    .signal-grid-4 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.6rem;
+    }
+    .signal-grid-3 {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.6rem;
+    }
+    .signal-grid-2 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.6rem;
+    }
+    .stage-grid {
+        grid-template-columns: 1fr;
+    }
+    .signal-card {
+        padding: 0.6rem 0.54rem 0.56rem;
+        gap: 0.24rem;
+    }
+    .traffic-bulb {
+        width: 24px;
+        height: 24px;
+        border-width: 2px;
+    }
+    .card-title {
+        font-size: 0.79rem;
+    }
+    .status-badge {
+        font-size: 0.8rem;
+    }
+    .metric-value {
+        font-size: 1.02rem;
+    }
+}
+@media (max-width: 600px) {
     .signal-grid-4,
     .signal-grid-3,
-    .signal-grid-2,
+    .signal-grid-2 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.46rem;
+    }
+    .signal-grid-3 > .signal-card:last-child:nth-child(odd) {
+        grid-column: 1 / -1;
+    }
     .oil-grid,
     .source-time-grid,
     .stage-grid {
         grid-template-columns: 1fr;
     }
     .signal-card {
-        border-top: 1px solid #334155;
-        border-left: 6px solid var(--accent-color);
-        text-align: left;
+        border-top: 3px solid var(--accent-color);
+        border-left: 1px solid #334155;
+        text-align: center;
+        padding: 0.5rem 0.45rem 0.46rem;
+        border-radius: 10px;
+        gap: 0.18rem;
     }
     .traffic-light-wrap {
         flex-direction: row;
-        justify-content: flex-start;
-        gap: 0.7rem;
+        justify-content: center;
+        gap: 0.34rem;
+        margin: 0.06rem 0;
+    }
+    .traffic-bulb {
+        width: 18px;
+        height: 18px;
+        border-width: 1.5px;
+        box-shadow: 0 0 8px var(--glow-color), inset 0 -2px 4px rgba(0, 0, 0, 0.3), inset 0 2px 4px rgba(255, 255, 255, 0.35);
+    }
+    .card-title {
+        font-size: 0.75rem;
+        line-height: 1.2;
+    }
+    .card-ticker {
+        font-size: 0.62rem;
+    }
+    .status-badge {
+        font-size: 0.74rem;
+        white-space: normal;
+        line-height: 1.18;
+    }
+    .metric-value {
+        font-size: 0.94rem;
+    }
+    .metric-delta {
+        font-size: 0.65rem;
+    }
+    .metric-sub {
+        font-size: 0.62rem;
+        padding-top: 0.28rem;
+        margin-top: 0.14rem;
+        line-height: 1.32;
+    }
+    .action-hero {
+        padding: 0.68rem 0.8rem;
+        gap: 0.45rem;
+    }
+    .action-hero-verdict {
+        font-size: 0.96rem;
+    }
+    .kill-banner {
+        padding: 0.58rem 0.72rem;
+    }
+    .section-label {
+        font-size: 0.86rem;
     }
 }
 /* 맨 하단 실전 활용법(KBE 2단 신용 방어선) · 단계별 투입 메커니즘 · 집행 체크 */
@@ -1129,10 +1217,119 @@ st.markdown(
 }
 @media (max-width: 960px) {
     .wl-grid {
-        flex-direction: column;
+        flex-direction: row;
+        gap: 0.55rem;
     }
     .wl-col {
-        width: 100%;
+        gap: 0.55rem;
+    }
+    .wl-sector-card {
+        padding: 0.6rem 0.62rem 0.44rem;
+    }
+    .wl-sector-hdr {
+        padding-bottom: 0.42rem;
+    }
+    .wl-sector-title {
+        font-size: 0.84rem;
+    }
+    .wl-sector-avg {
+        font-size: 0.69rem;
+        padding: 0.1rem 0.42rem;
+    }
+    .wl-row {
+        gap: 0.42rem;
+        padding: 0.4rem 0.2rem;
+    }
+    .wl-spark,
+    .wl-spark-empty {
+        width: 50px;
+        height: 24px;
+        flex: 0 0 50px;
+    }
+    .wl-name {
+        font-size: 0.8rem;
+    }
+    .wl-meta {
+        font-size: 0.66rem;
+    }
+    .wl-price {
+        font-size: 0.81rem;
+    }
+    .wl-pct {
+        font-size: 0.72rem;
+    }
+    .wl-pct-sub {
+        font-size: 0.62rem;
+    }
+}
+@media (max-width: 560px) {
+    .wl-cols-2,
+    .wl-cols-3 {
+        gap: 0.36rem;
+    }
+    .wl-cols-2 .wl-col,
+    .wl-cols-3 .wl-col {
+        gap: 0.45rem;
+    }
+    .wl-cols-2 .wl-sector-card,
+    .wl-cols-3 .wl-sector-card {
+        padding: 0.46rem 0.44rem 0.34rem;
+        border-radius: 10px;
+    }
+    .wl-cols-2 .wl-sector-title,
+    .wl-cols-3 .wl-sector-title {
+        font-size: 0.76rem;
+    }
+    .wl-cols-2 .wl-sector-count,
+    .wl-cols-3 .wl-sector-count {
+        font-size: 0.64rem;
+        margin-left: 0.2rem;
+    }
+    .wl-cols-2 .wl-sector-avg,
+    .wl-cols-3 .wl-sector-avg {
+        font-size: 0.63rem;
+        padding: 0.08rem 0.32rem;
+    }
+    .wl-cols-2 .wl-row,
+    .wl-cols-3 .wl-row {
+        gap: 0.28rem;
+        padding: 0.34rem 0.12rem;
+    }
+    .wl-cols-2 .wl-name,
+    .wl-cols-3 .wl-name {
+        font-size: 0.72rem;
+    }
+    .wl-cols-2 .wl-meta,
+    .wl-cols-3 .wl-meta {
+        font-size: 0.6rem;
+        gap: 0.2rem;
+    }
+    .wl-cols-2 .wl-mkt-tag,
+    .wl-cols-3 .wl-mkt-tag {
+        font-size: 0.54rem;
+        padding: 0.02rem 0.22rem;
+    }
+    .wl-cols-2 .wl-price,
+    .wl-cols-3 .wl-price {
+        font-size: 0.73rem;
+    }
+    .wl-cols-2 .wl-pct,
+    .wl-cols-3 .wl-pct {
+        font-size: 0.66rem;
+    }
+    .wl-cols-2 .wl-pct-sub,
+    .wl-cols-3 .wl-pct-sub {
+        font-size: 0.58rem;
+    }
+    .wl-cols-2 .wl-spark,
+    .wl-cols-2 .wl-spark-empty {
+        width: 32px;
+        height: 18px;
+        flex: 0 0 32px;
+    }
+    .wl-cols-3 .wl-spark,
+    .wl-cols-3 .wl-spark-empty {
+        display: none;
     }
 }
 .wl-sector-card {
@@ -4096,8 +4293,8 @@ def _compute_envelope_trendlines(
       최소 12~15거래일(lookback//4) 이후~최근 5거래일 전 사이의 점 중 기울기가 가장 완만한 점 P2와 연결해 오늘까지 투영.
       → 돌파 발생 시 현재가가 추세선을 뚫고 올라가는 모습이 그대로 보이며, SPY 같은 단기 쌍봉의 수평 왜곡을 방지합니다.
     - 하단 수평 바닥선 (항상): 구간 최저 종가 L1 가격.
-    - 하단 우상향 지지선 (조건부, Lower Envelope): 최근 5거래일을 제외한 구간에서 L1 → L1+5거래일 이후 점 중
-      기울기가 가장 작은 점 L2(기울기 ≥ 0일 때만)를 연결해 오늘까지 투영.
+    - 하단 우상향 지지선 (조건부, Lower Envelope): 최근 5거래일을 제외한 구간에서 L1 → 최소 12~15거래일(lookback//4) 이후 점 중
+      기울기가 가장 작은 점 L2(기울기 ≥ 0일 때만)를 연결해 오늘까지 투영하고, 상단 저항선 역전 및 과도한 급등(고가+2% 초과) 시 제외.
     """
     if full_df is None or "Close" not in full_df.columns:
         return None
@@ -4163,23 +4360,26 @@ def _compute_envelope_trendlines(
 
     # 3) 하단 우상향 지지선 (조건부 · Lower Envelope · 최근 5거래일 제외 후 오늘까지 투영)
     l1 = int(np.argmin(c_hist))
-    if calc_end - 1 - l1 >= min_gap:
-        js = np.arange(l1 + min_gap, calc_end)
+    support_min_gap = max(12, n // 4)
+    if calc_end - 1 - l1 >= support_min_gap:
+        js = np.arange(l1 + support_min_gap, calc_end)
         dt_lo = t[js] - t[l1]
         slopes = (c[js] - c[l1]) / dt_lo
         k = int(np.argmin(slopes))
         s = float(slopes[k])
         if s >= 0:
             end_val = float(c[l1] + s * (t[last] - t[l1]))
-            out["support"] = {
-                "start": l1,
-                "t0": float(t[l1]),
-                "l2": int(js[k]),
-                "slope": s,
-                "y0": float(c[l1]),
-                "end_val": end_val,
-                "df": line_df(l1, float(c[l1]), end_val, f"{tag} 지지 ${end_val:,.2f} ({pct(end_val):+.1f}%)"),
-            }
+            upper_end = out["upper"]["end_val"] if out["upper"] is not None else None
+            if end_val <= float(np.max(c)) * 1.02 and (upper_end is None or end_val <= upper_end):
+                out["support"] = {
+                    "start": l1,
+                    "t0": float(t[l1]),
+                    "l2": int(js[k]),
+                    "slope": s,
+                    "y0": float(c[l1]),
+                    "end_val": end_val,
+                    "df": line_df(l1, float(c[l1]), end_val, f"{tag} 지지 ${end_val:,.2f} ({pct(end_val):+.1f}%)"),
+                }
 
     # 4) 저항선 + 우상향 지지선이 동시에 있을 때만 수렴 음영 (달력 일수 기준 직선 경계)
     up, sp = out["upper"], out["support"]
@@ -5102,7 +5302,7 @@ def render_sector_watchlist_tab(use_live_toss: bool = True) -> None:
         col_heights[best_col] += len(items) + 1.6
 
     cols_html = [f'<div class="wl-col">' + "".join(bucket) + '</div>' for bucket in col_buckets]
-    grid_html = '<div class="wl-grid">' + "".join(cols_html) + '</div>'
+    grid_html = f'<div class="wl-grid wl-cols-{eff_cols}">' + "".join(cols_html) + '</div>'
     st.markdown(grid_html.replace("$", "&#36;"), unsafe_allow_html=True)
 
 
