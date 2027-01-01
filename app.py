@@ -236,6 +236,15 @@ SECTOR_WATCHLIST: list[tuple[str, list[tuple[str, str, str]]]] = [
         ],
     ),
     (
+        "피지컬 AI",
+        [
+            ("테슬라", "TSLA", "US"),
+            ("현대차", "005380.KS", "KR"),
+            ("레인보우로보틱스", "277810.KQ", "KR"),
+            ("두산로보틱스", "454910.KS", "KR"),
+        ],
+    ),
+    (
         "네오클라우드",
         [
             ("코어위브", "CRWV", "US"),
@@ -257,18 +266,6 @@ SECTOR_WATCHLIST: list[tuple[str, list[tuple[str, str, str]]]] = [
         ],
     ),
     (
-        "가치 · 소비재",
-        [
-            ("버크셔 해서웨이 B", "BRK-B", "US"),
-            ("코카콜라", "KO", "US"),
-            ("월마트", "WMT", "US"),
-            ("코스트코", "COST", "US"),
-            ("맥도날드", "MCD", "US"),
-            ("달러 트리", "DLTR", "US"),
-            ("레나", "LEN", "US"),
-        ],
-    ),
-    (
         "바이오 · 헬스케어",
         [
             ("IBB (바이오 ETF)", "IBB", "US"),
@@ -279,12 +276,15 @@ SECTOR_WATCHLIST: list[tuple[str, list[tuple[str, str, str]]]] = [
         ],
     ),
     (
-        "피지컬 AI",
+        "가치 · 소비재",
         [
-            ("테슬라", "TSLA", "US"),
-            ("현대차", "005380.KS", "KR"),
-            ("레인보우로보틱스", "277810.KQ", "KR"),
-            ("두산로보틱스", "454910.KS", "KR"),
+            ("버크셔 해서웨이 B", "BRK-B", "US"),
+            ("코카콜라", "KO", "US"),
+            ("월마트", "WMT", "US"),
+            ("코스트코", "COST", "US"),
+            ("맥도날드", "MCD", "US"),
+            ("달러 트리", "DLTR", "US"),
+            ("레나", "LEN", "US"),
         ],
     ),
 ]
@@ -4493,7 +4493,41 @@ def render_ma_chart(
     chart_key: Optional[str] = None,
 ) -> None:
     """종가·20/50/200일선 + 60거래일(3M) 외곽선 추세선 + 회귀 채널 + 신규 박스권 기준선/투매음영을 렌더링합니다."""
-    st.markdown(f"#### {item.title}")
+    latest_px: Optional[float] = item.latest_close
+    px_diff: Optional[float] = None
+    px_pct: Optional[float] = None
+    px_color = "#CBD5E1"
+    px_sign = ""
+    px_as_of = item.as_of_date
+    if item.df is not None and "Close" in item.df.columns and len(item.df["Close"].dropna()) >= 2:
+        try:
+            latest_px, px_diff, px_pct, px_color, px_sign, px_as_of = _daily_change(item.df)
+        except Exception:  # noqa: BLE001
+            pass
+
+    if latest_px is not None:
+        delta_part = (
+            f'<span style="font-size:0.82rem;font-weight:700;color:{px_color};">'
+            f'{px_sign}{px_pct:.2f}% ({px_sign}${abs(px_diff):,.2f})</span>'
+            if px_diff is not None and px_pct is not None
+            else ""
+        )
+        src_part = "⚡ 토스 실시간" if item.source == "toss" else f"기준일 {html.escape(str(px_as_of))}"
+        hdr_html = (
+            '<div style="display:flex;align-items:baseline;flex-wrap:wrap;gap:0.45rem 0.6rem;margin:0.15rem 0 0.45rem;">'
+            f'<span style="font-size:1.18rem;font-weight:800;color:#F8FAFC;">{html.escape(item.title)}</span>'
+            f'<span style="display:inline-flex;align-items:baseline;gap:0.4rem;padding:0.14rem 0.56rem;'
+            f'border-radius:8px;background:rgba(15,23,42,0.72);border:1px solid {close_color}55;">'
+            f'<span style="font-size:0.98rem;font-weight:900;color:{close_color};font-variant-numeric:tabular-nums;">'
+            f'${latest_px:,.2f}</span>'
+            f'{delta_part}'
+            '</span>'
+            f'<span style="font-size:0.74rem;color:#94A3B8;">{src_part}</span>'
+            '</div>'
+        ).replace("$", "&#36;")
+        st.markdown(hdr_html, unsafe_allow_html=True)
+    else:
+        st.markdown(f"#### {item.title}")
 
     required_cols = {"Close", "MA20", "MA50", "MA200"}
     if item.df is None or not required_cols.issubset(item.df.columns):
@@ -4660,6 +4694,27 @@ def render_ma_chart(
             ],
         )
     )
+    if latest_px is not None and y_dom_low <= latest_px <= y_dom_high:
+        cur_line_df = pd.DataFrame({"Date": [d0, d1], "y": [latest_px, latest_px]})
+        cur_pt_df = pd.DataFrame({"Date": [d1], "y": [latest_px], "label": [f"현재가 ${latest_px:,.2f}"]})
+        layers.append(
+            alt.Chart(cur_line_df)
+            .mark_line(color=close_color, opacity=0.35, strokeDash=[2, 3], strokeWidth=1.0, clip=True)
+            .encode(x=alt.X("Date:T", scale=shared_x_scale), y=alt.Y("y:Q", scale=shared_y_scale))
+        )
+        layers.append(
+            alt.Chart(cur_pt_df)
+            .mark_point(filled=True, size=64, color=close_color, stroke="#0F172A", strokeWidth=1.5, clip=True)
+            .encode(
+                x=alt.X("Date:T", scale=shared_x_scale),
+                y=alt.Y("y:Q", scale=shared_y_scale),
+                tooltip=[
+                    alt.Tooltip("label:N", title="구분"),
+                    alt.Tooltip("Date:T", title="날짜", format="%Y-%m-%d"),
+                    alt.Tooltip("y:Q", title="가격", format=",.2f"),
+                ],
+            )
+        )
 
     # 5) 60거래일(3M) 외곽선 추세선 (마지막 거래일까지만 작도, 라벨은 우측 빈 여백에 정렬)
     trend_caption: Optional[str] = None
