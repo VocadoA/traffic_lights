@@ -4920,7 +4920,29 @@
       function openExportModal() {
         if (!state.selected.size) { showToast('먼저 영상을 선택하세요'); return; }
         refreshExportModal();
+        const wasOpen = el.exportModal.classList.contains('open');
         el.exportModal.classList.add('open');
+        if (!wasOpen) pushOverlayHistory('export');
+      }
+
+      function closeExportModal(fromPopstate) {
+        const wasOpen = el.exportModal.classList.contains('open');
+        el.exportModal.classList.remove('open');
+        if (wasOpen) popOverlayHistory('export', Boolean(fromPopstate));
+      }
+
+      function openSettingsModal() {
+        syncSettingsUI();
+        const wasOpen = el.settingsModal.classList.contains('open');
+        el.settingsModal.classList.add('open');
+        if (state.settingsTab === 'manage' && !state.cfgDraft) loadConfigDraft();
+        if (!wasOpen) pushOverlayHistory('settings');
+      }
+
+      function closeSettingsModal(fromPopstate) {
+        const wasOpen = el.settingsModal.classList.contains('open');
+        el.settingsModal.classList.remove('open');
+        if (wasOpen) popOverlayHistory('settings', Boolean(fromPopstate));
       }
 
       async function saveVideosBatch(list) {
@@ -6359,6 +6381,31 @@
         }, 85);
       }
 
+      const overlayHistoryStack = [];
+      let ignoringPopCount = 0;
+
+      function pushOverlayHistory(kind) {
+        if (overlayHistoryStack.length && overlayHistoryStack[overlayHistoryStack.length - 1] === kind) return;
+        overlayHistoryStack.push(kind);
+        try {
+          window.history.pushState({ ytRadarOverlay: kind, depth: overlayHistoryStack.length }, '');
+        } catch (_) { /* 무시 */ }
+      }
+
+      function popOverlayHistory(kind, fromPopstate) {
+        const idx = overlayHistoryStack.lastIndexOf(kind);
+        if (idx < 0) return;
+        overlayHistoryStack.splice(idx, 1);
+        if (!fromPopstate) {
+          ignoringPopCount += 1;
+          try {
+            window.history.back();
+          } catch (_) {
+            ignoringPopCount = Math.max(0, ignoringPopCount - 1);
+          }
+        }
+      }
+
       function openExpandOverlay(initialFilter) {
         el.expandOverlay.style.transition = '';
         el.expandOverlay.style.transform = '';
@@ -6371,12 +6418,14 @@
           state.expandGroup = state.tab === 'collection' ? 'collection' : 'featured';
           state.expandFilter = `cat:${state.expandGroup}`;
         }
+        const wasOpen = isExpandOpen();
         el.expandOverlay.classList.add('open');
         el.expandOverlay.setAttribute('aria-hidden', 'false');
+        if (!wasOpen) pushOverlayHistory('expand');
         renderExpandOverlay();
       }
 
-      function closeExpandOverlay() {
+      function closeExpandOverlay(fromPopstate) {
         window.clearTimeout(expandSwipeAnimTimer);
         expandSwipeAnimTimer = null;
         el.expandScroll.classList.remove('is-swiping');
@@ -6391,8 +6440,10 @@
         state.expandQuery = '';
         el.btnExpandSearch.classList.remove('is-active');
         el.btnExpandSearch.setAttribute('aria-expanded', 'false');
+        const wasOpen = isExpandOpen();
         el.expandOverlay.classList.remove('open');
         el.expandOverlay.setAttribute('aria-hidden', 'true');
+        if (wasOpen) popOverlayHistory('expand', Boolean(fromPopstate));
       }
 
       function openPlayer(v, isShort) {
@@ -6422,15 +6473,19 @@
         el.playerTitle.textContent = v.title;
         el.playerMeta.textContent = [v.channelName, formatPlayerDateTime(v)].filter(Boolean).join(' · ');
         el.btnPlayerOpenYT.href = safeExternalUrl(v.url, '#');
+        const wasOpen = el.playerModal.classList.contains('open');
         el.playerModal.classList.add('open');
+        if (!wasOpen) pushOverlayHistory('player');
       }
 
-      function closePlayer() {
+      function closePlayer(fromPopstate) {
         el.playerStage.textContent = '';
         el.playerStage.classList.add('hidden');
         el.playerDemoBanner.classList.add('hidden');
         activePreviewVideo = null;
+        const wasOpen = el.playerModal.classList.contains('open');
         el.playerModal.classList.remove('open');
+        if (wasOpen) popOverlayHistory('player', Boolean(fromPopstate));
       }
 
       function syncSettingsUI() {
@@ -6618,7 +6673,7 @@
           const d = await r.json();
           if (!r.ok || !d.ok) throw new Error(d.error || `HTTP ${r.status}`);
           showToast(d.refresh_message || '채널 설정을 저장했습니다', { duration: 3600 });
-          el.settingsModal.classList.remove('open');
+          closeSettingsModal(false);
           if (d.refresh_started) { setRefreshing(true); pollRefresh(); }
           else if (triggerRefresh) loadAll(false);
         } catch (err) {
@@ -6948,7 +7003,7 @@
         });
 
         el.btnOpenFavorites.addEventListener('click', () => openExpandOverlay('fav'));
-        el.btnCloseExpand.addEventListener('click', closeExpandOverlay);
+        el.btnCloseExpand.addEventListener('click', () => closeExpandOverlay(false));
         el.btnExpandCols.addEventListener('click', () => {
           state.settings.gridCols = state.settings.gridCols === 2 ? 3 : 2;
           saveSettings();
@@ -7013,9 +7068,9 @@
         el.btnExportShare.addEventListener('click', async () => {
           try { await navigator.share({ title: '유튜브 영상 링크', text: el.exportTa.value }); } catch (_) { /* 무시 */ }
         });
-        el.btnCloseExport.addEventListener('click', () => el.exportModal.classList.remove('open'));
-        el.btnExportDone.addEventListener('click', () => el.exportModal.classList.remove('open'));
-        el.exportModal.addEventListener('click', (e) => { if (e.target === el.exportModal) el.exportModal.classList.remove('open'); });
+        el.btnCloseExport.addEventListener('click', () => closeExportModal(false));
+        el.btnExportDone.addEventListener('click', () => closeExportModal(false));
+        el.exportModal.addEventListener('click', (e) => { if (e.target === el.exportModal) closeExportModal(false); });
 
         attachHorizontalSwipe(el.expandScroll, () => el.expandVideoGrid, () => isExpandOpen() && state.expandFilter !== 'fav', stepExpandChannel);
         attachHorizontalSwipe(el.mainScroll, () => el.postsList, () => !isExpandOpen() && !isAnyModalOpen() && state.tab === 'posts', stepPostsChannel);
@@ -7074,11 +7129,11 @@
             el.expandOverlay.style.transition = '';
             el.expandOverlay.style.transform = '';
             el.expandOverlay.style.opacity = '';
-            if (dy >= 70) closeExpandOverlay();
+            if (dy >= 70) closeExpandOverlay(false);
           };
           el.expandCloseHandle.addEventListener('pointerup', end);
           el.expandCloseHandle.addEventListener('pointercancel', end);
-          el.expandCloseHandle.addEventListener('click', closeExpandOverlay);
+          el.expandCloseHandle.addEventListener('click', () => closeExpandOverlay(false));
         })();
 
         el.deckCarousel.addEventListener('wheel', (e) => {
@@ -7192,12 +7247,23 @@
         el.deckCarousel.addEventListener('pointerup', endDeckDrag);
         el.deckCarousel.addEventListener('pointercancel', endDeckDrag);
 
+        window.addEventListener('popstate', () => {
+          if (ignoringPopCount > 0) {
+            ignoringPopCount -= 1;
+            return;
+          }
+          if (el.playerModal.classList.contains('open')) closePlayer(true);
+          else if (el.exportModal.classList.contains('open')) closeExportModal(true);
+          else if (el.settingsModal.classList.contains('open')) closeSettingsModal(true);
+          else if (isExpandOpen()) closeExpandOverlay(true);
+        });
+
         window.addEventListener('keydown', (e) => {
           if (e.key === 'Escape') {
-            if (el.playerModal.classList.contains('open')) closePlayer();
-            else if (el.exportModal.classList.contains('open')) el.exportModal.classList.remove('open');
-            else if (el.settingsModal.classList.contains('open')) el.settingsModal.classList.remove('open');
-            else if (isExpandOpen()) closeExpandOverlay();
+            if (el.playerModal.classList.contains('open')) closePlayer(false);
+            else if (el.exportModal.classList.contains('open')) closeExportModal(false);
+            else if (el.settingsModal.classList.contains('open')) closeSettingsModal(false);
+            else if (isExpandOpen()) closeExpandOverlay(false);
             return;
           }
           if (isAnyModalOpen()) return;
@@ -7221,12 +7287,12 @@
           }
         });
 
-        el.btnClosePlayer.addEventListener('click', closePlayer);
-        el.playerModal.addEventListener('click', (e) => { if (e.target === el.playerModal) closePlayer(); });
+        el.btnClosePlayer.addEventListener('click', () => closePlayer(false));
+        el.playerModal.addEventListener('click', (e) => { if (e.target === el.playerModal) closePlayer(false); });
 
-        el.btnSettings.addEventListener('click', () => { syncSettingsUI(); el.settingsModal.classList.add('open'); if (state.settingsTab === 'manage' && !state.cfgDraft) loadConfigDraft(); });
-        el.btnCloseSettings.addEventListener('click', () => el.settingsModal.classList.remove('open'));
-        el.settingsModal.addEventListener('click', (e) => { if (e.target === el.settingsModal) el.settingsModal.classList.remove('open'); });
+        el.btnSettings.addEventListener('click', openSettingsModal);
+        el.btnCloseSettings.addEventListener('click', () => closeSettingsModal(false));
+        el.settingsModal.addEventListener('click', (e) => { if (e.target === el.settingsModal) closeSettingsModal(false); });
         el.tabBtnDisplay.addEventListener('click', () => setSettingsTab('display'));
         el.tabBtnFilter.addEventListener('click', () => setSettingsTab('filter'));
         el.tabBtnManage.addEventListener('click', () => setSettingsTab('manage'));
