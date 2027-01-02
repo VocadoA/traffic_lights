@@ -247,12 +247,13 @@
     /* 상단 유틸 바 */
     .top-bar {
       flex-shrink: 0;
+      position: relative;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
       padding: 8px 14px 0;
-      z-index: 22;
+      z-index: 26;
     }
 
     .brand-status {
@@ -403,12 +404,13 @@
     /* 상단 채널 헤더 */
     .header {
       flex-shrink: 0;
+      position: relative;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
       padding: 6px 14px 4px;
-      z-index: 20;
+      z-index: 24;
     }
 
     .icon-circle-btn {
@@ -516,6 +518,20 @@
       overflow-x: hidden;
       padding-bottom: 10px;
       scrollbar-width: none;
+    }
+
+    main.app-shell.deck-mode .main-scroll {
+      margin-top: -68px;
+      padding-top: 68px;
+      position: relative;
+      z-index: 10;
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0px, rgba(0, 0, 0, 0.62) 18px, #000 66px, #000 100%);
+      mask-image: linear-gradient(to bottom, transparent 0px, rgba(0, 0, 0, 0.62) 18px, #000 66px, #000 100%);
+    }
+
+    #mainSmartTabsWrap {
+      position: relative;
+      z-index: 20;
     }
 
     .main-scroll::-webkit-scrollbar {
@@ -628,7 +644,8 @@
     .deck-carousel {
       position: relative;
       width: 100%;
-      overflow: hidden;
+      overflow-x: clip;
+      overflow-y: visible;
       touch-action: none;
       user-select: none;
       -webkit-user-select: none;
@@ -674,15 +691,15 @@
       overflow: hidden;
       container-type: inline-size;
       will-change: transform, opacity;
-      background: linear-gradient(160deg, rgba(255, 255, 255, 0.16), rgba(18, 22, 36, 0.58));
-      border: 1px solid rgba(255, 255, 255, 0.44);
+      background: #151926;
+      border: 1px solid rgba(255, 255, 255, 0.38);
       box-shadow: 0 16px 34px rgba(0, 0, 0, 0.44),
-        inset 0 1px 0 rgba(255, 255, 255, 0.58);
+        inset 0 1px 0 rgba(255, 255, 255, 0.50);
       cursor: pointer;
     }
 
     body.light .stack-card {
-      background: linear-gradient(160deg, rgba(255, 255, 255, 0.72), rgba(235, 242, 254, 0.64));
+      background: #eef3fb;
       border-color: rgba(255, 255, 255, 0.94);
       box-shadow: 0 12px 26px rgba(15, 23, 42, 0.14),
         0 0 0 1px rgba(15, 23, 42, 0.08),
@@ -705,13 +722,13 @@
       flex-direction: column;
       justify-content: center;
       gap: 2px;
-      background: linear-gradient(180deg, rgba(18, 22, 34, 0.62), rgba(10, 12, 20, 0.78));
+      background: linear-gradient(180deg, rgba(14, 16, 24, 0.88), rgba(10, 12, 20, 0.94));
       border-top: 1px solid rgba(255, 255, 255, 0.24);
       color: var(--text);
     }
 
     body.light .card-footer {
-      background: rgba(255, 255, 255, 0.72);
+      background: rgba(255, 255, 255, 0.88);
       color: #0f172a;
       border-top-color: rgba(15, 23, 42, 0.10);
     }
@@ -861,22 +878,13 @@
     }
 
     .stack-card.is-hidden-card .thumb-art {
-      opacity: 0.24;
-      filter: grayscale(1) brightness(0.72);
+      opacity: 0.44;
+      filter: grayscale(0.75);
     }
 
     body.light .stack-card.is-hidden-card .thumb-art {
-      opacity: 0.28;
-      filter: grayscale(1) contrast(0.76);
-    }
-
-    .stack-card.is-hidden-card .card-footer {
-      opacity: 0.52;
-    }
-
-    .stack-card.is-hidden-card .card-footer-title {
-      text-decoration: line-through;
-      opacity: 0.72;
+      opacity: 0.46;
+      filter: grayscale(0.75);
     }
 
     .stack-card.is-hidden-card .count-badge {
@@ -892,23 +900,18 @@
     }
 
     .stack-card.is-hidden-card .thumb-big {
-      opacity: 0.55;
-      color: rgba(255, 255, 255, 0.72);
+      opacity: 0.70;
+      color: rgba(255, 255, 255, 0.78);
     }
 
     .stack-card.is-hidden-card .strip-bar {
-      background: linear-gradient(180deg, rgba(20, 20, 26, 0.65), rgba(10, 10, 14, 0.86));
-      color: rgba(255, 255, 255, 0.48);
+      background: linear-gradient(180deg, rgba(20, 20, 26, 0.62), rgba(10, 10, 14, 0.86));
+      color: rgba(255, 255, 255, 0.56);
     }
 
     body.light .stack-card.is-hidden-card .strip-bar {
-      background: linear-gradient(180deg, rgba(226, 232, 240, 0.82), rgba(203, 213, 225, 0.90));
+      background: linear-gradient(180deg, rgba(226, 232, 240, 0.86), rgba(203, 213, 225, 0.92));
       color: #64748b;
-    }
-
-    .stack-card.is-hidden-card .strip-title {
-      text-decoration: line-through;
-      opacity: 0.72;
     }
 
     .card-action-btn.is-restore {
@@ -1443,22 +1446,17 @@
     }
 
     .grid-item.is-hidden-card {
-      opacity: 0.36;
-      filter: grayscale(1) brightness(0.72);
+      opacity: 0.50;
+      filter: grayscale(0.75) brightness(0.78);
     }
 
     body.light .grid-item.is-hidden-card {
-      opacity: 0.44;
-      filter: grayscale(1) contrast(0.80);
-    }
-
-    .grid-item.is-hidden-card .grid-title {
-      text-decoration: line-through;
-      opacity: 0.72;
+      opacity: 0.52;
+      filter: grayscale(0.75) brightness(0.92);
     }
 
     .grid-item.is-hidden-card:hover {
-      opacity: 0.78;
+      opacity: 0.80;
       filter: grayscale(0.35) brightness(0.92);
     }
 
@@ -1826,16 +1824,16 @@
       border-color: rgba(255, 255, 255, 0.78);
     }
 
-    body.light .expand-chip.active {
-      background: #14171f;
-      color: #ffffff;
-      border-color: #14171f;
-    }
-
     body.light .expand-chip {
       background: rgba(255, 255, 255, 0.74);
       border-color: rgba(15, 23, 42, 0.14);
       color: #334155;
+    }
+
+    body.light .expand-chip.active {
+      background: #14171f;
+      color: #ffffff;
+      border-color: #14171f;
     }
 
     .expand-scroll {
@@ -2359,7 +2357,9 @@
     }
 
     body.light .seg-btn {
-      background: rgba(255, 255, 255, 0.72);
+      background: rgba(255, 255, 255, 0.80);
+      border-color: rgba(15, 23, 42, 0.14);
+      color: #334155;
     }
 
     .seg-btn.active {
@@ -2367,6 +2367,12 @@
       color: #ffffff;
       border-color: rgba(255, 255, 255, 0.36);
       box-shadow: 0 6px 16px rgba(255, 46, 62, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.40);
+    }
+
+    body.light .seg-btn.active {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0)), rgba(255, 46, 62, 0.92);
+      color: #ffffff;
+      border-color: rgba(255, 46, 62, 0.42);
     }
 
     .range-input {
@@ -2407,9 +2413,10 @@
       color: #475569;
     }
 
-    .toggle-btn.on .toggle-badge {
+    .toggle-btn.on .toggle-badge,
+    body.light .toggle-btn.on .toggle-badge {
       background: var(--red);
-      color: #fff;
+      color: #ffffff;
     }
 
     .form-row {
@@ -3055,8 +3062,9 @@
     /* 4개 카테고리 균등 분배 + 상단 채널 칩 바 */
     .top-channel-strip-wrap {
       flex-shrink: 0;
+      position: relative;
       padding: 5px 14px 0;
-      z-index: 21;
+      z-index: 25;
     }
     #mainChannelStrip .expand-chip {
       padding: 5px 12px;
@@ -3141,10 +3149,20 @@
       text-decoration: none;
       line-height: 1;
     }
+    body.light .grid-act-btn {
+      background: rgba(255, 255, 255, 0.78);
+      border-color: rgba(15, 23, 42, 0.14);
+      color: #334155;
+    }
     .grid-act-btn.sel-active {
       background: rgba(59, 130, 246, 0.85);
       border-color: rgba(255, 255, 255, 0.45);
       color: #fff;
+    }
+    body.light .grid-act-btn.sel-active {
+      background: #2563eb;
+      border-color: #2563eb;
+      color: #ffffff;
     }
     .grid-act-btn.save-active {
       background: rgba(245, 158, 11, 0.25);
@@ -3152,16 +3170,13 @@
       color: #fbbf24;
     }
     body.light .grid-act-btn.save-active {
+      background: rgba(245, 158, 11, 0.24);
+      border-color: rgba(245, 158, 11, 0.55);
       color: #b45309;
     }
     .grid-act-btn.dim-active {
       background: rgba(255, 255, 255, 0.16);
       color: var(--text);
-    }
-    body.light .grid-act-btn {
-      background: rgba(255, 255, 255, 0.78);
-      border-color: rgba(15, 23, 42, 0.14);
-      color: #334155;
     }
     body.light .grid-act-btn.dim-active {
       background: rgba(15, 23, 42, 0.12);
@@ -3210,12 +3225,8 @@
       border-color: #3b82f6;
     }
     .short-card.is-hidden-card {
-      opacity: 0.36;
-      filter: grayscale(1) brightness(0.72);
-    }
-    .short-card.is-hidden-card .short-title {
-      text-decoration: line-through;
-      opacity: 0.75;
+      opacity: 0.52;
+      filter: saturate(0.25);
     }
     .short-actions {
       position: absolute;
@@ -3261,15 +3272,15 @@
       color: #111318;
       border-color: rgba(255, 255, 255, 0.8);
     }
-    body.light .expand-group-btn.active {
-      background: #14171f;
-      color: #fff;
-      border-color: #14171f;
-    }
     body.light .expand-group-btn {
       background: rgba(255, 255, 255, 0.74);
       border-color: rgba(15, 23, 42, 0.14);
       color: #334155;
+    }
+    body.light .expand-group-btn.active {
+      background: #14171f;
+      color: #fff;
+      border-color: #14171f;
     }
 
     /* 플로팅 선택 바 (z-index: 65, 펼쳐보기 위에서도 노출) */
@@ -3363,7 +3374,11 @@
       border-color: rgba(245, 158, 11, 0.5);
       color: #fbbf24;
     }
-    body.light .sel-btn.gold { color: #b45309; }
+    body.light .sel-btn.gold {
+      background: rgba(245, 158, 11, 0.22);
+      border-color: rgba(245, 158, 11, 0.52);
+      color: #b45309;
+    }
 
     /* 바로 재생 플레이어 모달 (심플 다크 프레임) */
     .player-card {
@@ -5014,9 +5029,6 @@
           card.className = cls.join(' ');
           card.style.zIndex = String(100 - pos);
           card.style.transform = `translate3d(0, ${(pos * step).toFixed(1)}px, 0) scale(${(1 - pos * 0.024).toFixed(4)})`;
-          if (v.isHidden) {
-            card.style.opacity = '0.78';
-          }
 
           const media = document.createElement('div');
           media.className = 'card-media';
@@ -6056,6 +6068,7 @@
       function renderAll() {
         updateModePill();
         renderDock();
+        el.appShell.classList.toggle('deck-mode', isDeckTab());
         if (state.tab === 'featured' || state.tab === 'collection') renderDeckView();
         else if (state.tab === 'radar') renderRadarView();
         else renderPostsView();
