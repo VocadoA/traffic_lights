@@ -646,11 +646,17 @@
       width: 100%;
       overflow-x: clip;
       overflow-y: visible;
+      clip-path: inset(-260px 0px 0px 0px);
       touch-action: none;
       user-select: none;
       -webkit-user-select: none;
       cursor: grab;
       z-index: 10;
+    }
+
+    #shortsSection {
+      position: relative;
+      z-index: 15;
     }
 
     .deck-carousel.dragging {
@@ -1665,6 +1671,23 @@
       transition: transform 0.28s cubic-bezier(0.22, 0.85, 0.28, 1), opacity 0.22s ease;
     }
 
+    .expand-chrome {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 15;
+      display: flex;
+      flex-direction: column;
+      background: rgba(16, 19, 30, 0.58);
+      backdrop-filter: blur(14px) saturate(165%);
+      -webkit-backdrop-filter: blur(14px) saturate(165%);
+    }
+
+    body.light .expand-chrome {
+      background: rgba(242, 246, 254, 0.68);
+    }
+
     .expand-close-handle {
       flex-shrink: 0;
       display: flex;
@@ -1675,7 +1698,7 @@
       touch-action: none;
       user-select: none;
       -webkit-user-select: none;
-      background: var(--dock-bg);
+      background: transparent;
     }
 
     .expand-close-handle:active {
@@ -1718,11 +1741,9 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding: 14px 16px 10px;
+      padding: 10px 16px 10px;
       border-bottom: 1px solid var(--glass-line);
-      background: var(--dock-bg);
-      backdrop-filter: blur(12px) saturate(150%);
-      -webkit-backdrop-filter: blur(12px) saturate(150%);
+      background: transparent;
     }
 
     .expand-title-wrap {
@@ -1761,16 +1782,10 @@
       flex-shrink: 0;
       padding: 10px 16px;
       border-bottom: 1px solid var(--border);
-      background: rgba(16, 18, 26, 0.80);
-      backdrop-filter: blur(12px) saturate(150%);
-      -webkit-backdrop-filter: blur(12px) saturate(150%);
+      background: transparent;
       display: flex;
       flex-direction: column;
       gap: 8px;
-    }
-
-    body.light .expand-filter-bar {
-      background: rgba(238, 243, 252, 0.76);
     }
 
     .expand-search-input {
@@ -1837,11 +1852,12 @@
     }
 
     .expand-scroll {
+      height: 100%;
       flex: 1;
       overflow-y: auto;
       overflow-x: hidden;
       touch-action: pan-y;
-      padding: 14px 16px calc(24px + env(safe-area-inset-bottom, 0px));
+      padding: calc(var(--expand-chrome-h, 152px) + 12px) 16px calc(24px + env(safe-area-inset-bottom, 0px));
       scrollbar-width: thin;
     }
 
@@ -2295,9 +2311,13 @@
     }
 
     .setting-value {
-      color: var(--red);
+      color: #3b82f6;
       font-weight: 800;
       font-size: 12px;
+    }
+
+    body.light .setting-value {
+      color: #2563eb;
     }
 
     .setting-help {
@@ -2363,21 +2383,27 @@
     }
 
     .seg-btn.active {
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0)), rgba(255, 46, 62, 0.88);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0)), rgba(37, 99, 235, 0.92);
       color: #ffffff;
-      border-color: rgba(255, 255, 255, 0.36);
-      box-shadow: 0 6px 16px rgba(255, 46, 62, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.40);
+      border-color: rgba(96, 165, 250, 0.55);
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.42);
     }
 
     body.light .seg-btn.active {
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0)), rgba(255, 46, 62, 0.92);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0)), rgba(37, 99, 235, 0.92);
       color: #ffffff;
-      border-color: rgba(255, 46, 62, 0.42);
+      border-color: rgba(96, 165, 250, 0.55);
+    }
+
+    #settingsModal .section-action-btn.is-active {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0)), rgba(37, 99, 235, 0.92);
+      border-color: rgba(96, 165, 250, 0.55);
+      color: #ffffff;
     }
 
     .range-input {
       width: 100%;
-      accent-color: var(--red);
+      accent-color: #3b82f6;
       cursor: pointer;
     }
 
@@ -2415,7 +2441,7 @@
 
     .toggle-btn.on .toggle-badge,
     body.light .toggle-btn.on .toggle-badge {
-      background: var(--red);
+      background: #2563eb;
       color: #ffffff;
     }
 
@@ -2959,7 +2985,7 @@
       background: rgba(255, 255, 255, 0.85);
     }
     .cfg-input:focus {
-      border-color: var(--red);
+      border-color: #3b82f6;
     }
 
     .cfg-list {
@@ -3004,6 +3030,37 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+    }
+
+    .cfg-item-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .cfg-mini-btn {
+      flex-shrink: 0;
+      padding: 4px 6px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--glass-line);
+      line-height: 1.1;
+      white-space: nowrap;
+    }
+
+    body.light .cfg-mini-btn {
+      background: rgba(255, 255, 255, 0.85);
+      border-color: rgba(15, 23, 42, 0.14);
+      color: #334155;
+    }
+
+    .cfg-mini-btn:disabled {
+      opacity: 0.32;
+      cursor: default;
     }
 
     .cfg-del-btn {
@@ -3695,31 +3752,33 @@
 
         <!-- 전체 채널 펼쳐보기 / 즐겨찾기 오버레이 -->
         <section id="expandOverlay" class="expand-overlay" aria-label="전체 영상 펼쳐보기" aria-hidden="true">
-          <div id="expandCloseHandle" class="expand-close-handle" role="button" tabindex="0" aria-label="아래로 밀어 닫기">
-            <span class="dock-handle-bar" aria-hidden="true"></span>
-          </div>
-          <div class="expand-header">
-            <div class="expand-title-wrap">
-              <h2 id="expandTitle" class="expand-title">전체 영상 펼쳐보기</h2>
-              <span id="expandCountBadge" class="expand-count-badge">0개</span>
+          <div id="expandChrome" class="expand-chrome">
+            <div id="expandCloseHandle" class="expand-close-handle" role="button" tabindex="0" aria-label="아래로 밀어 닫기">
+              <span class="dock-handle-bar" aria-hidden="true"></span>
             </div>
-            <div class="expand-header-actions">
-              <button id="btnExpandRefreshFavs" class="section-action-btn hidden" type="button">메타 갱신</button>
-              <button id="btnExpandCopyFavs" class="section-action-btn hidden" type="button">링크 복사</button>
-              <button id="btnExpandSearch" class="mini-icon-btn" type="button" aria-label="검색" title="검색" aria-expanded="false">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
-              </button>
-              <button id="btnExpandCols" class="section-action-btn" type="button">2열 보기</button>
-              <button id="btnCloseExpand" class="icon-circle-btn" type="button" aria-label="펼쳐보기 닫기">✕</button>
+            <div class="expand-header">
+              <div class="expand-title-wrap">
+                <h2 id="expandTitle" class="expand-title">전체 영상 펼쳐보기</h2>
+                <span id="expandCountBadge" class="expand-count-badge">0개</span>
+              </div>
+              <div class="expand-header-actions">
+                <button id="btnExpandRefreshFavs" class="section-action-btn hidden" type="button">메타 갱신</button>
+                <button id="btnExpandCopyFavs" class="section-action-btn hidden" type="button">링크 복사</button>
+                <button id="btnExpandSearch" class="mini-icon-btn" type="button" aria-label="검색" title="검색" aria-expanded="false">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+                </button>
+                <button id="btnExpandCols" class="section-action-btn" type="button">2열 보기</button>
+                <button id="btnCloseExpand" class="icon-circle-btn" type="button" aria-label="펼쳐보기 닫기">✕</button>
+              </div>
             </div>
-          </div>
-          <div class="expand-filter-bar">
-            <div id="expandGroupSeg" class="expand-group-seg">
-              <button id="expGroupFeatured" class="expand-group-btn active" type="button">핵심</button>
-              <button id="expGroupCollection" class="expand-group-btn" type="button">모아보기</button>
+            <div class="expand-filter-bar">
+              <div id="expandGroupSeg" class="expand-group-seg">
+                <button id="expGroupFeatured" class="expand-group-btn active" type="button">핵심</button>
+                <button id="expGroupCollection" class="expand-group-btn" type="button">모아보기</button>
+              </div>
+              <input id="expandSearchInput" class="expand-search-input hidden" type="search" placeholder="제목 또는 채널 검색..." aria-label="영상 검색" />
+              <div id="expandFilterChips" class="expand-chips-row"></div>
             </div>
-            <input id="expandSearchInput" class="expand-search-input hidden" type="search" placeholder="제목 또는 채널 검색..." aria-label="영상 검색" />
-            <div id="expandFilterChips" class="expand-chips-row"></div>
           </div>
           <div id="expandScroll" class="expand-scroll">
             <section id="expandShortsSection" class="radar-shorts-section hidden" style="padding:0 0 10px;">
@@ -4250,6 +4309,7 @@
         categoryDock: document.getElementById('categoryDock'),
         btnSettings: document.getElementById('btnSettings'),
         expandOverlay: document.getElementById('expandOverlay'),
+        expandChrome: document.getElementById('expandChrome'),
         expandCloseHandle: document.getElementById('expandCloseHandle'),
         expandTitle: document.getElementById('expandTitle'),
         expandCountBadge: document.getElementById('expandCountBadge'),
@@ -6188,6 +6248,12 @@
         (state.groups[grp] || []).forEach((ch) => addChip(`ch:${ch.id}`, ch.name));
       }
 
+      function syncExpandChromePadding() {
+        if (!el.expandChrome || !el.expandOverlay) return;
+        const h = el.expandChrome.offsetHeight;
+        if (h > 0) el.expandOverlay.style.setProperty('--expand-chrome-h', `${h}px`);
+      }
+
       function renderExpandOverlay() {
         if (!isExpandOpen()) return;
         const isFav = state.expandFilter === 'fav';
@@ -6222,9 +6288,11 @@
           empty.className = 'grid-empty-box';
           empty.textContent = isFav ? '즐겨찾기한 영상이 없습니다.' : '조건에 맞는 영상이 없습니다.';
           el.expandVideoGrid.appendChild(empty);
+          window.requestAnimationFrame(syncExpandChromePadding);
           return;
         }
         videos.forEach((v) => el.expandVideoGrid.appendChild(buildVideoGridCard(v, v.channelName)));
+        window.requestAnimationFrame(syncExpandChromePadding);
       }
 
       function stepExpandChannel(dir) {
@@ -6407,6 +6475,66 @@
           }
           info.appendChild(name);
           info.appendChild(url);
+
+          const actions = document.createElement('div');
+          actions.className = 'cfg-item-actions';
+
+          const upBtn = document.createElement('button');
+          upBtn.type = 'button';
+          upBtn.className = 'cfg-mini-btn';
+          upBtn.textContent = '↑';
+          upBtn.title = '위로 이동';
+          upBtn.disabled = idx === 0;
+          upBtn.addEventListener('click', () => {
+            if (idx <= 0) return;
+            const tmp = arr[idx - 1];
+            arr[idx - 1] = arr[idx];
+            arr[idx] = tmp;
+            el.cfgStatusNote.textContent = '순서 변경됨 — 저장을 눌러 반영하세요';
+            renderCfgList();
+          });
+
+          const downBtn = document.createElement('button');
+          downBtn.type = 'button';
+          downBtn.className = 'cfg-mini-btn';
+          downBtn.textContent = '↓';
+          downBtn.title = '아래로 이동';
+          downBtn.disabled = idx === arr.length - 1;
+          downBtn.addEventListener('click', () => {
+            if (idx >= arr.length - 1) return;
+            const tmp = arr[idx + 1];
+            arr[idx + 1] = arr[idx];
+            arr[idx] = tmp;
+            el.cfgStatusNote.textContent = '순서 변경됨 — 저장을 눌러 반영하세요';
+            renderCfgList();
+          });
+
+          actions.appendChild(upBtn);
+          actions.appendChild(downBtn);
+
+          if (state.cfgTab === 'featured' || state.cfgTab === 'collection') {
+            const isFeat = state.cfgTab === 'featured';
+            const targetKey = isFeat ? 'collection_channels' : 'featured_channels';
+            const targetLabel = isFeat ? '모아보기' : '핵심';
+            const moveBtn = document.createElement('button');
+            moveBtn.type = 'button';
+            moveBtn.className = 'cfg-mini-btn';
+            moveBtn.textContent = isFeat ? '→모아' : '→핵심';
+            moveBtn.title = `${targetLabel} 탭으로 이동`;
+            moveBtn.addEventListener('click', () => {
+              const targetArr = Array.isArray(state.cfgDraft[targetKey]) ? state.cfgDraft[targetKey] : (state.cfgDraft[targetKey] = []);
+              const entryKey = (x) => (typeof x === 'string' ? x : (x.id || x.url || '')).trim();
+              const k = entryKey(entry);
+              arr.splice(idx, 1);
+              if (!k || !targetArr.some((x) => entryKey(x) === k)) {
+                targetArr.push(entry);
+              }
+              el.cfgStatusNote.textContent = `${targetLabel}으로 이동됨 — 저장을 눌러 반영하세요`;
+              renderCfgList();
+            });
+            actions.appendChild(moveBtn);
+          }
+
           const del = document.createElement('button');
           del.type = 'button';
           del.className = 'cfg-del-btn';
@@ -6416,8 +6544,10 @@
             el.cfgStatusNote.textContent = '변경됨 — 저장을 눌러 반영하세요';
             renderCfgList();
           });
+          actions.appendChild(del);
+
           row.appendChild(info);
-          row.appendChild(del);
+          row.appendChild(actions);
           el.cfgList.appendChild(row);
         });
       }
@@ -6743,6 +6873,7 @@
         window.addEventListener('resize', () => {
           applyDevicePreset();
           syncSettingsUI();
+          syncExpandChromePadding();
           window.clearTimeout(rzTimer);
           rzTimer = window.setTimeout(resyncDeckGeometry, 100);
         });
@@ -6760,12 +6891,13 @@
             el.expandSearchInput.classList.remove('hidden');
             el.btnExpandSearch.classList.add('is-active');
             el.btnExpandSearch.setAttribute('aria-expanded', 'true');
-            window.requestAnimationFrame(() => el.expandSearchInput.focus());
+            window.requestAnimationFrame(() => { syncExpandChromePadding(); el.expandSearchInput.focus(); });
           }
         });
 
         el.btnExpandSearch.addEventListener('click', () => {
           toggleSearchInput(el.expandSearchInput, el.btnExpandSearch, () => { state.expandQuery = ''; renderExpandOverlay(); });
+          window.requestAnimationFrame(syncExpandChromePadding);
         });
 
         el.btnLiveRefresh.addEventListener('click', async () => {
