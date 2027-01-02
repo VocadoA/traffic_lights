@@ -5984,8 +5984,9 @@
           const ch = state.groups.featured.concat(state.groups.collection).find((c) => c.id === cid);
           if (ch) { vPool = ch.videos.slice(); sPool = ch.shorts.slice(); }
         }
-        const videos = sortHiddenLast(vPool.filter((v) => passesHardFilters(v) && matchQ(v)));
-        const shorts = state.filters.shortsMode === 'hide' ? [] : sortHiddenLast(sPool.filter(matchQ));
+        const byNewest = (a, b) => parsePubTs(b.publishedAt) - parsePubTs(a.publishedAt);
+        const videos = sortHiddenLast(vPool.filter((v) => passesHardFilters(v) && matchQ(v)).sort(byNewest));
+        const shorts = state.filters.shortsMode === 'hide' ? [] : sortHiddenLast(sPool.filter(matchQ).sort(byNewest));
         return { videos, shorts };
       }
 
