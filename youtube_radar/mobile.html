@@ -1671,7 +1671,7 @@
       transition: transform 0.28s cubic-bezier(0.22, 0.85, 0.28, 1), opacity 0.22s ease;
     }
 
-    .expand-chrome {
+    .expand-overlay > .expand-chrome {
       position: absolute;
       top: 0;
       left: 0;
@@ -1679,13 +1679,13 @@
       z-index: 15;
       display: flex;
       flex-direction: column;
-      background: rgba(16, 19, 30, 0.58);
-      backdrop-filter: blur(14px) saturate(165%);
-      -webkit-backdrop-filter: blur(14px) saturate(165%);
+      background: rgba(14, 17, 28, 0.42);
+      backdrop-filter: blur(12px) saturate(165%);
+      -webkit-backdrop-filter: blur(12px) saturate(165%);
     }
 
-    body.light .expand-chrome {
-      background: rgba(242, 246, 254, 0.68);
+    body.light .expand-overlay > .expand-chrome {
+      background: rgba(242, 246, 254, 0.56);
     }
 
     .expand-close-handle {
@@ -1724,7 +1724,7 @@
         radial-gradient(480px 380px at 115% 60%, rgba(20, 184, 166, 0.30), transparent 66%);
     }
 
-    .expand-overlay > * {
+    .expand-overlay > :not(.expand-chrome):not(.expand-scroll) {
       position: relative;
       z-index: 1;
     }
@@ -1851,13 +1851,14 @@
       border-color: #14171f;
     }
 
-    .expand-scroll {
-      height: 100%;
-      flex: 1;
+    .expand-overlay > .expand-scroll {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
       overflow-y: auto;
       overflow-x: hidden;
       touch-action: pan-y;
-      padding: calc(var(--expand-chrome-h, 152px) + 12px) 16px calc(24px + env(safe-area-inset-bottom, 0px));
+      padding: calc(var(--expand-chrome-h, 152px) + 10px) 16px calc(24px + env(safe-area-inset-bottom, 0px));
       scrollbar-width: thin;
     }
 
@@ -6288,10 +6289,12 @@
           empty.className = 'grid-empty-box';
           empty.textContent = isFav ? '즐겨찾기한 영상이 없습니다.' : '조건에 맞는 영상이 없습니다.';
           el.expandVideoGrid.appendChild(empty);
+          syncExpandChromePadding();
           window.requestAnimationFrame(syncExpandChromePadding);
           return;
         }
         videos.forEach((v) => el.expandVideoGrid.appendChild(buildVideoGridCard(v, v.channelName)));
+        syncExpandChromePadding();
         window.requestAnimationFrame(syncExpandChromePadding);
       }
 
