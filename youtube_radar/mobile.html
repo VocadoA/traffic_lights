@@ -37,7 +37,7 @@
       --btn-glass-shadow: 0 10px 26px rgba(0, 0, 0, 0.28),
         inset 0 1px 0 rgba(255, 255, 255, 0.32),
         inset 0 -1px 0 rgba(255, 255, 255, 0.05);
-      --card-panel-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.10), rgba(255, 255, 255, 0.04));
+      --card-panel-bg: linear-gradient(180deg, rgba(30, 35, 48, 0.92), rgba(20, 24, 35, 0.94));
       --dock-bg: rgba(16, 16, 22, 0.56);
       --sheet-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.05)), rgba(22, 22, 30, 0.68);
       --overlay-bg: rgba(5, 5, 8, 0.52);
@@ -62,7 +62,7 @@
       --btn-glass-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.58));
       --btn-glass-shadow: 0 6px 18px rgba(20, 23, 31, 0.08),
         inset 0 1px 0 rgba(255, 255, 255, 0.95);
-      --card-panel-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.82), rgba(255, 255, 255, 0.56));
+      --card-panel-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.95), rgba(244, 247, 252, 0.94));
       --dock-bg: rgba(244, 247, 252, 0.72);
       --sheet-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(246, 248, 253, 0.86));
       --overlay-bg: rgba(18, 22, 32, 0.34);
@@ -138,8 +138,6 @@
       border-radius: 999px;
       background: var(--btn-glass-bg);
       border: 1px solid var(--glass-line);
-      backdrop-filter: blur(18px) saturate(170%);
-      -webkit-backdrop-filter: blur(18px) saturate(170%);
       box-shadow: var(--btn-glass-shadow);
     }
 
@@ -168,8 +166,6 @@
       border-radius: 999px;
       background: var(--btn-glass-bg);
       border: 1px solid var(--glass-line);
-      backdrop-filter: blur(14px) saturate(160%);
-      -webkit-backdrop-filter: blur(14px) saturate(160%);
       color: var(--muted);
       font-size: 11px;
       font-weight: 700;
@@ -281,8 +277,6 @@
       border-radius: 999px;
       background: var(--btn-glass-bg);
       border: 1px solid var(--glass-line);
-      backdrop-filter: blur(12px) saturate(160%);
-      -webkit-backdrop-filter: blur(12px) saturate(160%);
       font-size: 10px;
       font-weight: 800;
       letter-spacing: 0.02em;
@@ -331,8 +325,6 @@
     .section-action-btn {
       background: var(--btn-glass-bg);
       border: 1px solid var(--glass-line);
-      backdrop-filter: blur(16px) saturate(170%);
-      -webkit-backdrop-filter: blur(16px) saturate(170%);
       box-shadow: var(--btn-glass-shadow);
     }
 
@@ -555,8 +547,6 @@
       border-radius: 999px;
       background: var(--btn-glass-bg);
       border: 1px solid var(--glass-line);
-      backdrop-filter: blur(14px) saturate(165%);
-      -webkit-backdrop-filter: blur(14px) saturate(165%);
       color: var(--text);
       font-size: 12px;
       font-weight: 700;
@@ -643,7 +633,7 @@
       top: 0;
       left: 50%;
       transform-origin: center top;
-      will-change: transform, filter, opacity;
+      will-change: transform, opacity;
       container-type: inline-size;
     }
 
@@ -671,18 +661,19 @@
       border-radius: 18px;
       overflow: hidden;
       container-type: inline-size;
-      will-change: transform, opacity, filter;
-      background: linear-gradient(160deg, rgba(255, 255, 255, 0.17), rgba(255, 255, 255, 0.05) 46%, rgba(255, 255, 255, 0.10));
-      border: 1px solid rgba(255, 255, 255, 0.36);
-      backdrop-filter: blur(20px) saturate(178%);
-      -webkit-backdrop-filter: blur(20px) saturate(178%);
-      box-shadow: 0 24px 52px rgba(0, 0, 0, 0.44),
-        0 7px 20px rgba(0, 0, 0, 0.34),
-        inset 0 1px 0 rgba(255, 255, 255, 0.52),
-        inset 0 -1px 0 rgba(255, 255, 255, 0.10),
-        inset 1px 0 0 rgba(255, 255, 255, 0.18),
-        inset -1px 0 0 rgba(255, 255, 255, 0.08);
+      will-change: transform, opacity;
+      background: linear-gradient(160deg, rgba(30, 35, 48, 0.96), rgba(18, 21, 31, 0.98));
+      border: 1px solid rgba(255, 255, 255, 0.34);
+      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.42),
+        inset 0 1px 0 rgba(255, 255, 255, 0.42);
       cursor: pointer;
+    }
+
+    body.light .stack-card {
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.97), rgba(242, 245, 252, 0.98));
+      border-color: rgba(20, 23, 31, 0.14);
+      box-shadow: 0 12px 26px rgba(20, 23, 31, 0.14),
+        inset 0 1px 0 rgba(255, 255, 255, 0.90);
     }
 
     .card-media {
@@ -701,10 +692,8 @@
       flex-direction: column;
       justify-content: center;
       gap: 2px;
-      background: rgba(14, 15, 22, 0.78);
+      background: rgba(14, 15, 22, 0.92);
       border-top: 1px solid rgba(255, 255, 255, 0.16);
-      backdrop-filter: blur(14px) saturate(160%);
-      -webkit-backdrop-filter: blur(14px) saturate(160%);
       color: var(--text);
     }
 
@@ -921,11 +910,9 @@
       align-items: center;
       padding: 4px 10px;
       border-radius: 999px;
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0)), rgba(255, 46, 62, 0.82);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0)), rgba(224, 38, 54, 0.88);
       border: 1px solid rgba(255, 255, 255, 0.38);
-      backdrop-filter: blur(10px) saturate(170%);
-      -webkit-backdrop-filter: blur(10px) saturate(170%);
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.45);
       color: #ffffff;
       font-size: 11px;
       font-weight: 800;
@@ -939,10 +926,8 @@
       gap: 4px;
       padding: 3px 7px;
       border-radius: 999px;
-      background: rgba(12, 12, 18, 0.56);
+      background: rgba(16, 18, 26, 0.84);
       border: 1px solid rgba(255, 255, 255, 0.28);
-      backdrop-filter: blur(10px) saturate(160%);
-      -webkit-backdrop-filter: blur(10px) saturate(160%);
       color: #ffccd2;
       font-size: 9.5px;
       font-weight: 800;
@@ -970,10 +955,8 @@
       border-radius: 50%;
       display: grid;
       place-items: center;
-      background: rgba(12, 12, 18, 0.44);
+      background: rgba(16, 18, 26, 0.82);
       border: 1px solid rgba(255, 255, 255, 0.28);
-      backdrop-filter: blur(10px) saturate(160%);
-      -webkit-backdrop-filter: blur(10px) saturate(160%);
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
       color: #ffffff;
       font-size: 12px;
@@ -995,10 +978,8 @@
       flex-shrink: 0;
       padding: 2px 7px;
       border-radius: 6px;
-      background: rgba(12, 12, 18, 0.46);
+      background: rgba(16, 18, 26, 0.86);
       border: 1px solid rgba(255, 255, 255, 0.24);
-      backdrop-filter: blur(10px) saturate(160%);
-      -webkit-backdrop-filter: blur(10px) saturate(160%);
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24);
       color: #ffffff;
       font-size: 10.5px;
@@ -1027,11 +1008,9 @@
       align-items: center;
       gap: 8px;
       padding: 0 4.5% 0 5.5%;
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(0, 0, 0, 0.50));
-      border-top: 1px solid rgba(255, 255, 255, 0.30);
-      backdrop-filter: blur(12px) saturate(160%);
-      -webkit-backdrop-filter: blur(12px) saturate(160%);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24);
+      background: linear-gradient(180deg, rgba(24, 28, 38, 0.82), rgba(10, 12, 18, 0.90));
+      border-top: 1px solid rgba(255, 255, 255, 0.26);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
       color: #ffffff;
       pointer-events: none;
     }
@@ -1094,8 +1073,6 @@
       border-radius: 18px;
       background: var(--card-panel-bg);
       border: 1px dashed var(--glass-line);
-      backdrop-filter: blur(18px) saturate(160%);
-      -webkit-backdrop-filter: blur(18px) saturate(160%);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -1287,8 +1264,6 @@
       border-radius: 16px;
       background: var(--card-panel-bg);
       border: 1px dashed var(--glass-line);
-      backdrop-filter: blur(16px) saturate(160%);
-      -webkit-backdrop-filter: blur(16px) saturate(160%);
       text-align: center;
       font-size: 12.5px;
       color: var(--muted);
@@ -1307,9 +1282,9 @@
       overflow: hidden;
       background: var(--card-panel-bg);
       border: 1px solid rgba(255, 255, 255, 0.24);
-      backdrop-filter: blur(20px) saturate(175%);
-      -webkit-backdrop-filter: blur(20px) saturate(175%);
-      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.30);
+      box-shadow: 0 10px 22px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+      content-visibility: auto;
+      contain-intrinsic-size: auto 205px;
       transition: transform 0.16s ease, border-color 0.16s ease;
     }
 
@@ -1636,8 +1611,6 @@
       user-select: none;
       -webkit-user-select: none;
       background: var(--dock-bg);
-      backdrop-filter: blur(22px) saturate(180%);
-      -webkit-backdrop-filter: blur(22px) saturate(180%);
     }
 
     .expand-close-handle:active {
@@ -1676,8 +1649,8 @@
       padding: 14px 16px 10px;
       border-bottom: 1px solid var(--glass-line);
       background: var(--dock-bg);
-      backdrop-filter: blur(22px) saturate(180%);
-      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      backdrop-filter: blur(12px) saturate(150%);
+      -webkit-backdrop-filter: blur(12px) saturate(150%);
     }
 
     .expand-title-wrap {
@@ -1716,12 +1689,14 @@
       flex-shrink: 0;
       padding: 10px 16px;
       border-bottom: 1px solid var(--border);
-      background: var(--dock-bg);
-      backdrop-filter: blur(18px) saturate(170%);
-      -webkit-backdrop-filter: blur(18px) saturate(170%);
+      background: rgba(16, 18, 26, 0.90);
       display: flex;
       flex-direction: column;
       gap: 8px;
+    }
+
+    body.light .expand-filter-bar {
+      background: rgba(244, 247, 252, 0.94);
     }
 
     .expand-search-input {
@@ -1762,8 +1737,6 @@
       border-radius: 999px;
       background: var(--btn-glass-bg);
       border: 1px solid var(--glass-line);
-      backdrop-filter: blur(12px) saturate(160%);
-      -webkit-backdrop-filter: blur(12px) saturate(160%);
       color: var(--muted);
       font-size: 11.5px;
       font-weight: 700;
@@ -1817,8 +1790,8 @@
       background: rgba(255, 255, 255, 0.90);
       color: #111318;
       border: 1px solid rgba(255, 255, 255, 0.72);
-      backdrop-filter: blur(18px) saturate(170%);
-      -webkit-backdrop-filter: blur(18px) saturate(170%);
+      backdrop-filter: blur(12px) saturate(150%);
+      -webkit-backdrop-filter: blur(12px) saturate(150%);
       box-shadow: 0 16px 38px rgba(0, 0, 0, 0.42), inset 0 1px 0 #ffffff;
       font-size: 12.5px;
       font-weight: 700;
@@ -1862,8 +1835,8 @@
       padding: 5px 12px calc(9px + env(safe-area-inset-bottom, 0px));
       background: var(--dock-bg);
       border-top: 1px solid var(--glass-line);
-      backdrop-filter: blur(24px) saturate(180%);
-      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      backdrop-filter: blur(12px) saturate(150%);
+      -webkit-backdrop-filter: blur(12px) saturate(150%);
       box-shadow: 0 -14px 38px rgba(0, 0, 0, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.22);
       z-index: 25;
     }
@@ -1959,8 +1932,6 @@
       background: var(--btn-glass-bg);
       color: var(--text);
       border: 1px solid var(--glass-line);
-      backdrop-filter: blur(14px) saturate(170%);
-      -webkit-backdrop-filter: blur(14px) saturate(170%);
       box-shadow: var(--btn-glass-shadow);
       transition: all 0.16s ease;
     }
@@ -2049,8 +2020,6 @@
       position: absolute;
       inset: 0;
       background: var(--overlay-bg);
-      backdrop-filter: blur(10px) saturate(140%);
-      -webkit-backdrop-filter: blur(10px) saturate(140%);
       display: none;
       align-items: flex-end;
       justify-content: center;
@@ -2074,8 +2043,8 @@
       border: 1px solid var(--glass-line);
       border-radius: 24px;
       padding: 18px;
-      backdrop-filter: blur(28px) saturate(180%);
-      -webkit-backdrop-filter: blur(28px) saturate(180%);
+      backdrop-filter: blur(12px) saturate(150%);
+      -webkit-backdrop-filter: blur(12px) saturate(150%);
       box-shadow: 0 -18px 60px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.34);
       scrollbar-width: thin;
     }
@@ -2627,8 +2596,6 @@
       color: var(--text);
       background: var(--btn-glass-bg);
       border: 1px solid var(--glass-line);
-      backdrop-filter: blur(16px) saturate(170%);
-      -webkit-backdrop-filter: blur(16px) saturate(170%);
       box-shadow: var(--btn-glass-shadow);
       transition: transform 0.14s ease;
       flex-shrink: 0;
@@ -2705,9 +2672,9 @@
       border-radius: 14px;
       background: var(--card-panel-bg);
       border: 1px solid var(--glass-line);
-      backdrop-filter: blur(18px) saturate(165%);
-      -webkit-backdrop-filter: blur(18px) saturate(165%);
-      box-shadow: var(--glass-shadow);
+      box-shadow: 0 10px 22px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+      content-visibility: auto;
+      contain-intrinsic-size: auto 180px;
       display: flex;
       flex-direction: column;
       gap: 7px;
@@ -3149,15 +3116,13 @@
       width: 24px;
       height: 24px;
       border-radius: 50%;
-      background: rgba(15, 23, 42, 0.66);
+      background: rgba(16, 18, 26, 0.84);
       border: 1px solid rgba(255, 255, 255, 0.36);
       color: #fff;
       font-size: 11px;
       font-weight: 800;
       display: grid;
       place-items: center;
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
     }
     .short-act-btn.sel-active { background: rgba(59, 130, 246, 0.92); }
     .short-act-btn.save-active { background: rgba(245, 158, 11, 0.92); color: #111318; }
@@ -3203,8 +3168,8 @@
       border-radius: 16px;
       background: rgba(18, 20, 28, 0.92);
       border: 1px solid rgba(255, 255, 255, 0.24);
-      backdrop-filter: blur(20px) saturate(180%);
-      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      backdrop-filter: blur(12px) saturate(150%);
+      -webkit-backdrop-filter: blur(12px) saturate(150%);
       box-shadow: 0 14px 34px rgba(0, 0, 0, 0.50);
       overflow-x: auto;
       scrollbar-width: none;
@@ -4881,12 +4846,8 @@
           card.className = cls.join(' ');
           card.style.zIndex = String(100 - pos);
           card.style.transform = `translate3d(0, ${(pos * step).toFixed(1)}px, 0) scale(${(1 - pos * 0.024).toFixed(4)})`;
-          let bright = Math.max(0.52, 1 - pos * 0.052);
           if (v.isHidden) {
-            bright *= 0.56;
-            card.style.filter = `brightness(${bright.toFixed(3)}) saturate(0.22)`;
-          } else {
-            card.style.filter = `brightness(${bright.toFixed(3)})`;
+            card.style.opacity = '0.78';
           }
 
           const media = document.createElement('div');
@@ -4953,8 +4914,10 @@
         if (!n) return;
         const geo = getCarouselGeometry();
         const activeCh = channelSlides[activeSlideIdx] ? channelSlides[activeSlideIdx].channel : undefined;
-        const step = getStackStep(activeCh);
-        el.deckBand.style.setProperty('--stack-step', `${step}px`);
+        const stepStr = `${getStackStep(activeCh)}px`;
+        if (el.deckBand.style.getPropertyValue('--stack-step') !== stepStr) {
+          el.deckBand.style.setProperty('--stack-step', stepStr);
+        }
 
         // 활성/이웃 슬라이드 높이를 부드럽게 보간해 쇼츠가 덜컥이지 않게 유지
         let stageH = geo.deckH;
@@ -4972,46 +4935,48 @@
           const h1 = computeSlideHeight(channelSlides[wrapMod(f + 1, n)]);
           stageH = h0 + (h1 - h0) * frac;
         }
-        el.deckCarousel.style.height = `${stageH.toFixed(1)}px`;
+        const stageHStr = `${stageH.toFixed(1)}px`;
+        if (el.deckCarousel.style.height !== stageHStr) {
+          el.deckCarousel.style.height = stageHStr;
+        }
 
+        const deckWStr = `${geo.deckW.toFixed(1)}px`;
         const nearestIdx = n === 2 ? clamp(Math.round(chPos), 0, 1) : wrapMod(Math.round(chPos), n);
         for (let i = 0; i < n; i += 1) {
           const slide = channelSlides[i];
           const d = wrapDelta(i - chPos, n);
           const absD = Math.abs(d);
           if (absD > 1.85) {
-            slide.el.style.visibility = 'hidden';
-            slide.el.style.pointerEvents = 'none';
+            if (slide.el.style.visibility !== 'hidden') slide.el.style.visibility = 'hidden';
+            if (slide.el.style.pointerEvents !== 'none') slide.el.style.pointerEvents = 'none';
             continue;
           }
-          slide.el.style.visibility = 'visible';
-          slide.el.style.pointerEvents = 'auto';
+          if (slide.el.style.visibility !== 'visible') slide.el.style.visibility = 'visible';
+          if (slide.el.style.pointerEvents !== 'auto') slide.el.style.pointerEvents = 'auto';
           const isCenter = i === activeSlideIdx && absD < 0.35;
           slide.el.classList.toggle('is-side', !isCenter);
 
           const t = clamp(absD, 0, 1);
           const scale = 1 - (1 - geo.sideScale) * t;
           const tx = d * geo.stride;
-          const bright = 1 - 0.14 * t;
-          const sat = 1 - 0.12 * t;
-          const opacity = absD > 1.2 ? clamp(1 - (absD - 1.2) / 0.65, 0, 1) : 1;
+          const opacity = absD > 1.2 ? clamp(1 - (absD - 1.2) / 0.65, 0, 1) : (1 - 0.22 * t);
+          const slideHStr = `${computeSlideHeight(slide).toFixed(1)}px`;
 
-          slide.el.style.width = `${geo.deckW.toFixed(1)}px`;
-          slide.el.style.height = `${computeSlideHeight(slide).toFixed(1)}px`;
+          if (slide.el.style.width !== deckWStr) slide.el.style.width = deckWStr;
+          if (slide.el.style.height !== slideHStr) slide.el.style.height = slideHStr;
           slide.el.style.zIndex = String(100 - Math.round(absD * 40));
           slide.el.style.transform = `translate3d(calc(-50% + ${tx.toFixed(1)}px), 0, 0) scale(${scale.toFixed(4)})`;
-          slide.el.style.filter = `brightness(${bright.toFixed(3)}) saturate(${sat.toFixed(3)})`;
           slide.el.style.opacity = opacity.toFixed(3);
         }
 
         if (nearestIdx !== lastSyncedChIdx) {
           lastSyncedChIdx = nearestIdx;
           state.channelIndex[state.tab] = nearestIdx;
-          syncChannelHeaderAndChrome(channelSlides[nearestIdx].channel);
+          syncChannelHeaderAndChrome(channelSlides[nearestIdx].channel, dragState.active || chRafId !== null);
         }
       }
 
-      function syncChannelHeaderAndChrome(channel) {
+      function syncChannelHeaderAndChrome(channel, lightOnly) {
         const list = isDeckTab() ? (state.groups[state.tab] || []) : [];
         if (!channel) return;
         const baseAll = sortHiddenLast((channel.videos || []).filter(passesHardFilters));
@@ -5025,6 +4990,13 @@
         el.channelMeta.textContent = subs ? `${subs} · ${countLabel}` : countLabel;
         el.btnPrevChannel.disabled = list.length <= 1;
         el.btnNextChannel.disabled = list.length <= 1;
+
+        if (lightOnly) {
+          const chips = el.mainChannelStrip.querySelectorAll('.expand-chip');
+          const activeIdx = list.findIndex((c) => c.id === channel.id);
+          chips.forEach((chip, i) => chip.classList.toggle('active', i === activeIdx));
+          return;
+        }
 
         renderMainChannelStrip(list, channel);
         renderSmartTabRow(el.mainSmartTabs, baseAll, state.mainSmartTab, (key) => {
@@ -5119,6 +5091,9 @@
           mountActiveDeckOnSlide(idx, false);
         }
         layoutChannelFrame();
+        if (channelSlides[idx]) {
+          syncChannelHeaderAndChrome(channelSlides[idx].channel, false);
+        }
       }
 
       function startChannelAnim() {
@@ -5262,50 +5237,47 @@
         const activeSlide = channelSlides[activeSlideIdx];
         const activeCh = activeSlide ? activeSlide.channel : undefined;
         const step = getStackStep(activeCh);
+        const stepStr = `${step}px`;
         const depth = getEffectiveStackCount(activeCh);
         const { deckH: h } = getDeckMetrics();
+        const hStr = `${h}px`;
         if (activeSlide) {
-          activeSlide.stage.style.height = `${h}px`;
-          activeSlide.stage.style.setProperty('--stack-step', `${step}px`);
+          if (activeSlide.stage.style.height !== hStr) activeSlide.stage.style.height = hStr;
+          if (activeSlide.stage.style.getPropertyValue('--stack-step') !== stepStr) {
+            activeSlide.stage.style.setProperty('--stack-step', stepStr);
+          }
         }
-        el.deckBand.style.setProperty('--stack-step', `${step}px`);
+        if (el.deckBand.style.getPropertyValue('--stack-step') !== stepStr) {
+          el.deckBand.style.setProperty('--stack-step', stepStr);
+        }
 
         deckPool.forEach((entry) => {
           const d = entry.index - deckPos;
           const card = entry.card;
           if (d < -1.15 || d > depth + 0.6) {
-            card.style.visibility = 'hidden';
-            card.style.pointerEvents = 'none';
+            if (card.style.visibility !== 'hidden') card.style.visibility = 'hidden';
+            if (card.style.pointerEvents !== 'none') card.style.pointerEvents = 'none';
             return;
           }
-          card.style.visibility = 'visible';
-          card.style.pointerEvents = 'auto';
+          if (card.style.visibility !== 'visible') card.style.visibility = 'visible';
+          if (card.style.pointerEvents !== 'auto') card.style.pointerEvents = 'auto';
 
-          let y, scale, rotate, opacity, bright, sat;
+          let y, scale, rotate, opacity;
           if (d >= 0) {
             y = d * step;
             scale = 1 - d * 0.024;
             rotate = 0;
             opacity = clamp(depth - d, 0, 1);
-            bright = Math.max(0.52, 1 - d * 0.052);
-            sat = Math.max(0.68, 1 - d * 0.032);
           } else {
             const t = -d;
             y = -t * h * 1.16;
             scale = 1 - t * 0.035;
             rotate = -4 * t;
             opacity = clamp((1.12 - t) / 0.34, 0, 1);
-            bright = 1;
-            sat = 1;
-          }
-          if (entry.video.isHidden) {
-            bright *= 0.56;
-            sat *= 0.22;
           }
           card.style.zIndex = String(1000 - Math.round(d * 10));
           card.style.transform = `translate3d(0, ${y.toFixed(1)}px, 0) scale(${scale.toFixed(4)}) rotate(${rotate.toFixed(2)}deg)`;
           card.style.opacity = opacity.toFixed(3);
-          card.style.filter = `brightness(${bright.toFixed(3)}) saturate(${sat.toFixed(3)})`;
 
           const stripT = clamp(d * 1.25, 0, 1);
           const frontFade = clamp(1 - d * 1.8, 0, 1);
@@ -6080,7 +6052,7 @@
         let idx = keys.indexOf(state.expandFilter);
         if (idx < 0) idx = 0;
         window.clearTimeout(expandSwipeAnimTimer);
-        el.expandVideoGrid.style.transition = 'transform 0.1s cubic-bezier(0.32, 0, 0.67, 0), opacity 0.09s ease';
+        el.expandVideoGrid.style.transition = 'transform 0.085s cubic-bezier(0.32, 0, 0.67, 0), opacity 0.08s ease';
         el.expandVideoGrid.style.transform = `translate3d(${dir > 0 ? -24 : 24}%, 0, 0)`;
         el.expandVideoGrid.style.opacity = '0.12';
         expandSwipeAnimTimer = window.setTimeout(() => {
@@ -6093,7 +6065,7 @@
           el.expandVideoGrid.style.transform = `translate3d(${dir > 0 ? 22 : -22}%, 0, 0)`;
           el.expandVideoGrid.style.opacity = '0.18';
           void el.expandVideoGrid.offsetWidth;
-          el.expandVideoGrid.style.transition = 'transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease';
+          el.expandVideoGrid.style.transition = 'transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.16s ease';
           el.expandVideoGrid.style.transform = 'translate3d(0, 0, 0)';
           el.expandVideoGrid.style.opacity = '1';
           expandSwipeAnimTimer = window.setTimeout(() => {
@@ -6101,8 +6073,8 @@
             el.expandVideoGrid.style.transform = '';
             el.expandVideoGrid.style.opacity = '';
             expandSwipeAnimTimer = null;
-          }, 250);
-        }, 95);
+          }, 200);
+        }, 85);
       }
 
       function openExpandOverlay(initialFilter) {
@@ -6426,63 +6398,128 @@
       }
 
       function attachHorizontalSwipe(surface, targetEl, getAllowed, onStep) {
-        let sw = { active: false, pid: null, startX: 0, startY: 0, dx: 0, axis: null };
+        let tsw = { active: false, startX: 0, startY: 0, startT: 0, dx: 0, axis: null };
+        let msw = { active: false, pid: null, startX: 0, startY: 0, startT: 0, dx: 0, axis: null };
         let suppressUntil = 0;
         let wAccum = 0, wReset = null, lastW = 0;
 
-        const finish = (cancelled) => {
-          if (!sw.active) return;
-          const { pid, axis, dx } = sw;
-          sw = { active: false, pid: null, startX: 0, startY: 0, dx: 0, axis: null };
-          if (pid !== null) {
-            try { if (surface.hasPointerCapture(pid)) surface.releasePointerCapture(pid); } catch (_) { /* 무시 */ }
+        const isSwipeBlockedTarget = (target) => Boolean(
+          target && target.closest && target.closest('.shorts-row, .expand-chips-row, input, textarea, select')
+        );
+
+        const snapBack = (node) => {
+          if (!node) return;
+          node.style.transition = 'transform 0.18s cubic-bezier(0.22, 0.8, 0.25, 1), opacity 0.18s ease';
+          node.style.transform = 'translate3d(0, 0, 0)';
+          node.style.opacity = '1';
+          window.setTimeout(() => {
+            node.style.transition = '';
+            node.style.transform = '';
+            node.style.opacity = '';
+          }, 200);
+        };
+
+        const applyDrag = (dx) => {
+          const node = targetEl();
+          if (!node) return;
+          const c = clamp(dx, -110, 110);
+          node.style.transition = 'none';
+          node.style.transform = `translate3d(${(c * 0.55).toFixed(1)}px, 0, 0)`;
+          node.style.opacity = clamp(1 - Math.abs(c) / 260, 0.55, 1).toFixed(3);
+        };
+
+        const shouldCommit = (dx, startT) => {
+          const dt = Math.max(1, Date.now() - startT);
+          return Math.abs(dx) >= 42 || (Math.abs(dx) >= 24 && Math.abs(dx) / dt >= 0.35);
+        };
+
+        // 모바일 터치 전용 (setPointerCapture 미사용 + 수평 잠금 시 preventDefault로 Android 취소 방지)
+        surface.addEventListener('touchstart', (e) => {
+          if (!getAllowed() || e.touches.length !== 1) return;
+          if (isSwipeBlockedTarget(e.target)) return;
+          const t = e.touches[0];
+          tsw = { active: true, startX: t.clientX, startY: t.clientY, startT: Date.now(), dx: 0, axis: null };
+        }, { passive: true });
+
+        surface.addEventListener('touchmove', (e) => {
+          if (!tsw.active || e.touches.length !== 1) return;
+          const t = e.touches[0];
+          const s = previewScale || 1;
+          const dx = (t.clientX - tsw.startX) / s;
+          const dy = (t.clientY - tsw.startY) / s;
+          tsw.dx = dx;
+          if (!tsw.axis && (Math.abs(dx) > 10 || Math.abs(dy) > 10)) {
+            if (Math.abs(dx) > Math.abs(dy) * 1.1) {
+              tsw.axis = 'x';
+              surface.classList.add('is-swiping');
+            } else {
+              tsw.axis = 'y';
+            }
           }
+          if (tsw.axis === 'x') {
+            if (e.cancelable) e.preventDefault();
+            applyDrag(dx);
+          }
+        }, { passive: false });
+
+        const finishTouch = () => {
+          if (!tsw.active) return;
+          const { axis, dx, startT } = tsw;
+          tsw = { active: false, startX: 0, startY: 0, startT: 0, dx: 0, axis: null };
           surface.classList.remove('is-swiping');
           if (axis === 'x') {
-            suppressUntil = Date.now() + 120;
-            const node = targetEl();
-            if (!cancelled && Math.abs(dx) >= 48) {
+            suppressUntil = Date.now() + 140;
+            if (shouldCommit(dx, startT)) {
               onStep(dx < 0 ? 1 : -1);
-            } else if (node) {
-              node.style.transition = 'transform 0.2s cubic-bezier(0.22, 0.8, 0.25, 1), opacity 0.2s ease';
-              node.style.transform = 'translate3d(0, 0, 0)';
-              node.style.opacity = '1';
-              window.setTimeout(() => { node.style.transition = ''; node.style.transform = ''; node.style.opacity = ''; }, 220);
+            } else {
+              snapBack(targetEl());
+            }
+          }
+        };
+        surface.addEventListener('touchend', finishTouch, { passive: true });
+        surface.addEventListener('touchcancel', finishTouch, { passive: true });
+
+        // 데스크톱 마우스 전용 (window 리스너, setPointerCapture 미사용)
+        const finishMouse = () => {
+          if (!msw.active) return;
+          const { axis, dx, startT } = msw;
+          msw = { active: false, pid: null, startX: 0, startY: 0, startT: 0, dx: 0, axis: null };
+          surface.classList.remove('is-swiping');
+          if (axis === 'x') {
+            suppressUntil = Date.now() + 140;
+            if (shouldCommit(dx, startT)) {
+              onStep(dx < 0 ? 1 : -1);
+            } else {
+              snapBack(targetEl());
             }
           }
         };
 
         surface.addEventListener('pointerdown', (e) => {
           if (!getAllowed()) return;
-          if (e.pointerType === 'mouse' && e.button !== 0) return;
-          sw = { active: true, pid: e.pointerId, startX: e.clientX, startY: e.clientY, dx: 0, axis: null };
+          if (e.pointerType !== 'mouse' || e.button !== 0) return;
+          if (isSwipeBlockedTarget(e.target)) return;
+          msw = { active: true, pid: e.pointerId, startX: e.clientX, startY: e.clientY, startT: Date.now(), dx: 0, axis: null };
         });
-        surface.addEventListener('pointermove', (e) => {
-          if (!sw.active || e.pointerId !== sw.pid) return;
+        window.addEventListener('pointermove', (e) => {
+          if (!msw.active || e.pointerId !== msw.pid) return;
           const s = previewScale || 1;
-          const dx = (e.clientX - sw.startX) / s;
-          const dy = (e.clientY - sw.startY) / s;
-          sw.dx = dx;
-          if (!sw.axis && (Math.abs(dx) > 10 || Math.abs(dy) > 10)) {
-            if (Math.abs(dx) > Math.abs(dy) * 1.15) {
-              sw.axis = 'x';
+          const dx = (e.clientX - msw.startX) / s;
+          const dy = (e.clientY - msw.startY) / s;
+          msw.dx = dx;
+          if (!msw.axis && (Math.abs(dx) > 10 || Math.abs(dy) > 10)) {
+            if (Math.abs(dx) > Math.abs(dy) * 1.1) {
+              msw.axis = 'x';
               surface.classList.add('is-swiping');
-              try { surface.setPointerCapture(e.pointerId); } catch (_) { /* 무시 */ }
-            } else sw.axis = 'y';
-          }
-          if (sw.axis === 'x') {
-            const node = targetEl();
-            if (node) {
-              const c = clamp(dx, -110, 110);
-              node.style.transition = 'none';
-              node.style.transform = `translate3d(${(c * 0.55).toFixed(1)}px, 0, 0)`;
-              node.style.opacity = clamp(1 - Math.abs(c) / 260, 0.55, 1).toFixed(3);
+            } else {
+              msw.axis = 'y';
             }
           }
+          if (msw.axis === 'x') applyDrag(dx);
         });
-        surface.addEventListener('pointerup', () => finish(false));
-        surface.addEventListener('pointercancel', () => finish(true));
-        surface.addEventListener('lostpointercapture', () => finish(true));
+        window.addEventListener('pointerup', finishMouse);
+        window.addEventListener('pointercancel', finishMouse);
+
         surface.addEventListener('click', (e) => {
           if (Date.now() < suppressUntil) { e.preventDefault(); e.stopPropagation(); }
         }, true);
