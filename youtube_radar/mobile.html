@@ -37,7 +37,7 @@
       --btn-glass-shadow: 0 10px 26px rgba(0, 0, 0, 0.28),
         inset 0 1px 0 rgba(255, 255, 255, 0.32),
         inset 0 -1px 0 rgba(255, 255, 255, 0.05);
-      --card-panel-bg: linear-gradient(180deg, rgba(30, 35, 48, 0.92), rgba(20, 24, 35, 0.94));
+      --card-panel-bg: linear-gradient(180deg, rgba(28, 34, 48, 0.80), rgba(18, 22, 34, 0.86));
       --dock-bg: rgba(16, 16, 22, 0.56);
       --sheet-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.05)), rgba(22, 22, 30, 0.68);
       --overlay-bg: rgba(5, 5, 8, 0.52);
@@ -46,25 +46,25 @@
     }
 
     body.light {
-      --bg: #e5e9f2;
-      --shell-bg: #eef1f7;
-      --surface: #ffffff;
-      --surface-2: #e7ebf4;
-      --text: #14171f;
-      --muted: #566074;
-      --border: rgba(20, 23, 31, 0.12);
+      --bg: #d9e2f1;
+      --shell-bg: #e2e9f6;
+      --surface: rgba(255, 255, 255, 0.86);
+      --surface-2: #dbe4f2;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: rgba(15, 23, 42, 0.14);
       --pill-bg: #14171f;
       --pill-text: #ffffff;
-      --glass-line: rgba(255, 255, 255, 0.72);
-      --glass-shadow: 0 14px 30px rgba(20, 23, 31, 0.10),
-        inset 0 1px 0 rgba(255, 255, 255, 0.90),
-        inset 0 -1px 0 rgba(20, 23, 31, 0.04);
-      --btn-glass-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.58));
-      --btn-glass-shadow: 0 6px 18px rgba(20, 23, 31, 0.08),
-        inset 0 1px 0 rgba(255, 255, 255, 0.95);
-      --card-panel-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.95), rgba(244, 247, 252, 0.94));
-      --dock-bg: rgba(244, 247, 252, 0.72);
-      --sheet-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(246, 248, 253, 0.86));
+      --glass-line: rgba(15, 23, 42, 0.14);
+      --glass-shadow: 0 12px 26px rgba(15, 23, 42, 0.11),
+        inset 0 1px 0 rgba(255, 255, 255, 0.96),
+        inset 0 -1px 0 rgba(15, 23, 42, 0.05);
+      --btn-glass-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.80), rgba(241, 246, 254, 0.58));
+      --btn-glass-shadow: 0 4px 14px rgba(15, 23, 42, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 0.96);
+      --card-panel-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.78), rgba(241, 246, 254, 0.68));
+      --dock-bg: rgba(242, 246, 254, 0.72);
+      --sheet-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.88), rgba(240, 245, 253, 0.80));
       --overlay-bg: rgba(18, 22, 32, 0.34);
       --shadow: 0 22px 50px rgba(20, 23, 31, 0.16);
     }
@@ -215,10 +215,10 @@
 
     body.light .app-shell::before {
       background:
-        radial-gradient(520px 340px at 50% -90px, rgba(255, 46, 62, 0.12), transparent 66%),
-        radial-gradient(460px 380px at -18% 22%, rgba(43, 75, 255, 0.13), transparent 66%),
-        radial-gradient(480px 400px at 118% 40%, rgba(17, 153, 142, 0.12), transparent 66%),
-        radial-gradient(480px 380px at 50% 112%, rgba(123, 47, 247, 0.11), transparent 66%);
+        radial-gradient(520px 340px at 50% -90px, rgba(255, 72, 92, 0.26), transparent 66%),
+        radial-gradient(460px 380px at -18% 22%, rgba(56, 114, 255, 0.28), transparent 66%),
+        radial-gradient(480px 400px at 118% 40%, rgba(20, 184, 166, 0.26), transparent 66%),
+        radial-gradient(480px 380px at 50% 112%, rgba(139, 92, 246, 0.24), transparent 66%);
     }
 
     .app-shell > * {
@@ -297,6 +297,12 @@
       background: rgba(59, 130, 246, 0.14);
     }
 
+    body.light .mode-pill.is-rss {
+      color: #1d4ed8;
+      background: rgba(59, 130, 246, 0.15);
+      border-color: rgba(59, 130, 246, 0.40);
+    }
+
     .mode-pill.is-rss .mode-dot {
       background: var(--blue);
     }
@@ -305,6 +311,12 @@
       color: #34d399;
       border-color: rgba(16, 185, 129, 0.42);
       background: rgba(16, 185, 129, 0.14);
+    }
+
+    body.light .mode-pill.is-api {
+      color: #047857;
+      background: rgba(16, 185, 129, 0.16);
+      border-color: rgba(16, 185, 129, 0.42);
     }
 
     .mode-pill.is-api .mode-dot {
@@ -662,7 +674,7 @@
       overflow: hidden;
       container-type: inline-size;
       will-change: transform, opacity;
-      background: linear-gradient(160deg, rgba(30, 35, 48, 0.96), rgba(18, 21, 31, 0.98));
+      background: linear-gradient(160deg, rgba(28, 34, 48, 0.86), rgba(16, 20, 30, 0.92));
       border: 1px solid rgba(255, 255, 255, 0.34);
       box-shadow: 0 14px 28px rgba(0, 0, 0, 0.42),
         inset 0 1px 0 rgba(255, 255, 255, 0.42);
@@ -670,10 +682,11 @@
     }
 
     body.light .stack-card {
-      background: linear-gradient(160deg, rgba(255, 255, 255, 0.97), rgba(242, 245, 252, 0.98));
-      border-color: rgba(20, 23, 31, 0.14);
-      box-shadow: 0 12px 26px rgba(20, 23, 31, 0.14),
-        inset 0 1px 0 rgba(255, 255, 255, 0.90);
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.84), rgba(238, 244, 253, 0.78));
+      border-color: rgba(255, 255, 255, 0.92);
+      box-shadow: 0 12px 26px rgba(15, 23, 42, 0.14),
+        0 0 0 1px rgba(15, 23, 42, 0.08),
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.98);
     }
 
     .card-media {
@@ -698,9 +711,9 @@
     }
 
     body.light .card-footer {
-      background: rgba(255, 255, 255, 0.90);
-      color: #14171f;
-      border-top-color: rgba(20, 23, 31, 0.10);
+      background: rgba(255, 255, 255, 0.82);
+      color: #0f172a;
+      border-top-color: rgba(15, 23, 42, 0.10);
     }
 
     .card-footer-title {
@@ -762,13 +775,7 @@
       line-height: 1.25;
     }
 
-    body.light .stack-card {
-      border-color: rgba(255, 255, 255, 0.78);
-      box-shadow: 0 18px 36px rgba(20, 23, 31, 0.16),
-        inset 0 1px 0 rgba(255, 255, 255, 0.90);
-    }
-
-    /* 대각선 유리 광택 오버레이 (카드 외곽 전체를 단일 유리판으로 통합) */
+    /* 유리 엣지 광택 오버레이 (썸네일 중앙 뿌연 느낌 제거) */
     .stack-card::after,
     .grid-item::after,
     .short-card::after,
@@ -779,11 +786,9 @@
       z-index: 4;
       pointer-events: none;
       border-radius: inherit;
-      background:
-        linear-gradient(115deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.09) 28%, rgba(255, 255, 255, 0) 50%),
-        linear-gradient(180deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0) 34%);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45),
-        inset 0 0 0 1px rgba(255, 255, 255, 0.10);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0) 12%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.48),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.12);
     }
 
     /* 카드 내부 배경 아트 / 실제 썸네일 */
@@ -793,11 +798,11 @@
       z-index: 1;
       background-size: cover;
       background-position: center;
-      opacity: 0.82;
+      opacity: 0.90;
     }
 
     .thumb-art.has-photo {
-      opacity: 0.92;
+      opacity: 1;
     }
 
     .thumb-art:not(.has-photo)::before {
@@ -823,7 +828,7 @@
     }
 
     .peek .thumb-art {
-      opacity: 0.86;
+      opacity: 0.96;
     }
 
     .thumb-big {
@@ -851,7 +856,22 @@
     }
 
     .stack-card.is-hidden-card .thumb-art {
-      opacity: 0.44;
+      opacity: 0.24;
+      filter: grayscale(1) brightness(0.72);
+    }
+
+    body.light .stack-card.is-hidden-card .thumb-art {
+      opacity: 0.28;
+      filter: grayscale(1) contrast(0.76);
+    }
+
+    .stack-card.is-hidden-card .card-footer {
+      opacity: 0.52;
+    }
+
+    .stack-card.is-hidden-card .card-footer-title {
+      text-decoration: line-through;
+      opacity: 0.72;
     }
 
     .stack-card.is-hidden-card .count-badge {
@@ -861,14 +881,29 @@
       box-shadow: none;
     }
 
+    body.light .stack-card.is-hidden-card .count-badge {
+      background: rgba(100, 116, 139, 0.85);
+      color: #ffffff;
+    }
+
     .stack-card.is-hidden-card .thumb-big {
-      opacity: 0.75;
-      color: rgba(255, 255, 255, 0.80);
+      opacity: 0.55;
+      color: rgba(255, 255, 255, 0.72);
     }
 
     .stack-card.is-hidden-card .strip-bar {
-      background: linear-gradient(180deg, rgba(20, 20, 26, 0.55), rgba(10, 10, 14, 0.82));
-      color: rgba(255, 255, 255, 0.58);
+      background: linear-gradient(180deg, rgba(20, 20, 26, 0.65), rgba(10, 10, 14, 0.86));
+      color: rgba(255, 255, 255, 0.48);
+    }
+
+    body.light .stack-card.is-hidden-card .strip-bar {
+      background: linear-gradient(180deg, rgba(226, 232, 240, 0.82), rgba(203, 213, 225, 0.90));
+      color: #64748b;
+    }
+
+    .stack-card.is-hidden-card .strip-title {
+      text-decoration: line-through;
+      opacity: 0.72;
     }
 
     .card-action-btn.is-restore {
@@ -1036,6 +1071,23 @@
       padding: 1px 6px;
       border-radius: 5px;
       font-variant-numeric: tabular-nums;
+    }
+
+    body.light .strip-bar {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.84), rgba(232, 239, 251, 0.92));
+      border-top: 1px solid rgba(15, 23, 42, 0.12);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.96);
+      color: #0f172a;
+    }
+
+    body.light .strip-title {
+      text-shadow: none;
+    }
+
+    body.light .strip-dur {
+      background: rgba(15, 23, 42, 0.09);
+      border-color: rgba(15, 23, 42, 0.14);
+      color: #334155;
     }
 
     /* 80%로 축소된 양옆 미니 덱 내부 비율 보정 */
@@ -1386,12 +1438,22 @@
     }
 
     .grid-item.is-hidden-card {
-      opacity: 0.50;
-      filter: grayscale(0.75) brightness(0.78);
+      opacity: 0.36;
+      filter: grayscale(1) brightness(0.72);
+    }
+
+    body.light .grid-item.is-hidden-card {
+      opacity: 0.44;
+      filter: grayscale(1) contrast(0.80);
+    }
+
+    .grid-item.is-hidden-card .grid-title {
+      text-decoration: line-through;
+      opacity: 0.72;
     }
 
     .grid-item.is-hidden-card:hover {
-      opacity: 0.80;
+      opacity: 0.78;
       filter: grayscale(0.35) brightness(0.92);
     }
 
@@ -1629,6 +1691,13 @@
         radial-gradient(460px 360px at 115% 60%, rgba(17, 153, 142, 0.18), transparent 66%);
     }
 
+    body.light .expand-overlay::before {
+      background:
+        radial-gradient(500px 300px at 50% -60px, rgba(255, 72, 92, 0.26), transparent 66%),
+        radial-gradient(460px 360px at -15% 30%, rgba(56, 114, 255, 0.28), transparent 66%),
+        radial-gradient(460px 360px at 115% 60%, rgba(20, 184, 166, 0.25), transparent 66%);
+    }
+
     .expand-overlay > * {
       position: relative;
       z-index: 1;
@@ -1689,14 +1758,16 @@
       flex-shrink: 0;
       padding: 10px 16px;
       border-bottom: 1px solid var(--border);
-      background: rgba(16, 18, 26, 0.90);
+      background: rgba(16, 18, 26, 0.80);
+      backdrop-filter: blur(12px) saturate(150%);
+      -webkit-backdrop-filter: blur(12px) saturate(150%);
       display: flex;
       flex-direction: column;
       gap: 8px;
     }
 
     body.light .expand-filter-bar {
-      background: rgba(244, 247, 252, 0.94);
+      background: rgba(238, 243, 252, 0.76);
     }
 
     .expand-search-input {
@@ -1754,6 +1825,12 @@
       background: #14171f;
       color: #ffffff;
       border-color: #14171f;
+    }
+
+    body.light .expand-chip {
+      background: rgba(255, 255, 255, 0.74);
+      border-color: rgba(15, 23, 42, 0.14);
+      color: #334155;
     }
 
     .expand-scroll {
@@ -2314,6 +2391,17 @@
       color: var(--muted);
     }
 
+    body.light .toggle-btn {
+      background: rgba(255, 255, 255, 0.74);
+      border-color: rgba(15, 23, 42, 0.14);
+      color: #0f172a;
+    }
+
+    body.light .toggle-badge {
+      background: rgba(15, 23, 42, 0.09);
+      color: #475569;
+    }
+
     .toggle-btn.on .toggle-badge {
       background: var(--red);
       color: #fff;
@@ -2519,6 +2607,13 @@
       color: #ff6b7c;
       font-size: 12.5px;
       font-weight: 800;
+    }
+
+    body.light .danger-outline-btn,
+    body.light .cfg-del-btn,
+    body.light .manage-del-btn,
+    body.light .preview-action-btn.danger {
+      color: #dc2626;
     }
 
     .panel-divider {
@@ -3058,6 +3153,15 @@
       background: rgba(255, 255, 255, 0.16);
       color: var(--text);
     }
+    body.light .grid-act-btn {
+      background: rgba(255, 255, 255, 0.78);
+      border-color: rgba(15, 23, 42, 0.14);
+      color: #334155;
+    }
+    body.light .grid-act-btn.dim-active {
+      background: rgba(15, 23, 42, 0.12);
+      color: #0f172a;
+    }
 
     /* 쇼츠 카드 내 미니 액션 (전 화면 120×196 풀블리드 통일) */
     .short-card {
@@ -3101,8 +3205,12 @@
       border-color: #3b82f6;
     }
     .short-card.is-hidden-card {
-      opacity: 0.52;
-      filter: saturate(0.25);
+      opacity: 0.36;
+      filter: grayscale(1) brightness(0.72);
+    }
+    .short-card.is-hidden-card .short-title {
+      text-decoration: line-through;
+      opacity: 0.75;
     }
     .short-actions {
       position: absolute;
@@ -3153,6 +3261,11 @@
       color: #fff;
       border-color: #14171f;
     }
+    body.light .expand-group-btn {
+      background: rgba(255, 255, 255, 0.74);
+      border-color: rgba(15, 23, 42, 0.14);
+      color: #334155;
+    }
 
     /* 플로팅 선택 바 (z-index: 65, 펼쳐보기 위에서도 노출) */
     .sel-bar {
@@ -3162,46 +3275,83 @@
       bottom: calc(96px + env(safe-area-inset-bottom, 0px));
       z-index: 65;
       display: flex;
-      align-items: center;
-      gap: 5px;
-      padding: 8px 10px;
-      border-radius: 16px;
+      flex-direction: column;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 18px;
       background: rgba(18, 20, 28, 0.92);
       border: 1px solid rgba(255, 255, 255, 0.24);
       backdrop-filter: blur(12px) saturate(150%);
       -webkit-backdrop-filter: blur(12px) saturate(150%);
       box-shadow: 0 14px 34px rgba(0, 0, 0, 0.50);
-      overflow-x: auto;
-      scrollbar-width: none;
     }
     body.light .sel-bar {
-      background: rgba(255, 255, 255, 0.94);
-      border-color: rgba(20, 23, 31, 0.16);
+      background: rgba(255, 255, 255, 0.88);
+      border-color: rgba(15, 23, 42, 0.14);
     }
-    .sel-bar::-webkit-scrollbar { display: none; }
+    .sel-bar-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+    }
     .sel-count {
-      font-size: 11.5px;
+      font-size: 13px;
       font-weight: 800;
       color: var(--text);
       white-space: nowrap;
-      margin-right: 2px;
-      flex-shrink: 0;
+    }
+    .sel-clear-btn {
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+      background: var(--btn-glass-bg);
+      border: 1px solid var(--glass-line);
+      white-space: nowrap;
+    }
+    body.light .sel-clear-btn {
+      background: rgba(15, 23, 42, 0.07);
+      border-color: rgba(15, 23, 42, 0.12);
+      color: #334155;
+    }
+    .sel-bar-actions {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 7px;
+      width: 100%;
     }
     .sel-btn {
-      flex-shrink: 0;
-      padding: 5px 8px;
-      border-radius: 999px;
-      font-size: 11px;
+      min-height: 40px;
+      padding: 9px 6px;
+      border-radius: 12px;
+      font-size: 12.5px;
       font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
       background: var(--btn-glass-bg);
       border: 1px solid var(--glass-line);
       color: var(--text);
       white-space: nowrap;
     }
+    body.light .sel-btn {
+      background: rgba(255, 255, 255, 0.80);
+      border-color: rgba(15, 23, 42, 0.14);
+      color: #0f172a;
+    }
     .sel-btn.primary {
       background: var(--red);
       border-color: transparent;
       color: #fff;
+    }
+    body.light .sel-btn.primary {
+      background: var(--red);
+      border-color: transparent;
+      color: #ffffff;
     }
     .sel-btn.gold {
       background: rgba(245, 158, 11, 0.24);
@@ -3320,6 +3470,15 @@
 
     /* 링크 내보내기 모달 */
     #exportModal { z-index: 75; }
+    #exportModal .cfg-footer-row {
+      display: flex;
+      gap: 8px;
+    }
+    #exportModal .cfg-footer-row > .seg-btn {
+      flex: 1;
+      min-height: 42px;
+      font-size: 13.5px;
+    }
     .export-ta {
       width: 100%;
       min-height: 150px;
@@ -3560,12 +3719,16 @@
 
         <!-- 다중 선택 플로팅 바 -->
         <div id="selBar" class="sel-bar hidden" role="toolbar" aria-label="선택 영상 작업">
-          <span id="selCount" class="sel-count">0개 선택</span>
-          <button id="selCopyBtn" class="sel-btn primary" type="button">링크 복사</button>
-          <button id="selExportBtn" class="sel-btn" type="button">내보내기</button>
-          <button id="selSaveBtn" class="sel-btn gold" type="button">★ 저장</button>
-          <button id="selHideBtn" class="sel-btn" type="button">× 숨김</button>
-          <button id="selClearBtn" class="sel-btn" type="button">해제</button>
+          <div class="sel-bar-top">
+            <span id="selCount" class="sel-count">0개 선택</span>
+            <button id="selClearBtn" class="sel-clear-btn" type="button">선택 해제</button>
+          </div>
+          <div class="sel-bar-actions">
+            <button id="selCopyBtn" class="sel-btn primary" type="button">링크 복사</button>
+            <button id="selExportBtn" class="sel-btn" type="button">내보내기</button>
+            <button id="selSaveBtn" class="sel-btn gold" type="button">★ 저장</button>
+            <button id="selHideBtn" class="sel-btn" type="button">× 숨김</button>
+          </div>
         </div>
 
         <!-- 5초 실행취소 / 안내 토스트 -->
