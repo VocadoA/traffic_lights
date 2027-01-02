@@ -1598,9 +1598,9 @@
 
     .short-card {
       position: relative;
-      flex: 0 0 120px;
-      width: 120px;
-      height: 196px;
+      flex: 0 0 var(--short-w, 120px);
+      width: var(--short-w, 120px);
+      height: var(--short-h, 196px);
       padding: 0;
       border-radius: 13px;
       overflow: hidden;
@@ -2663,7 +2663,7 @@
 
     /* Galaxy Z Fold 내부 스케일링 (좌우 미니덱 각 55% 풀폭 노출, 쇼츠 크기 전 기기 통일) */
     main.app-shell[data-device="fold"] .deck-meta {
-      width: min(304px, calc((100% - 28px) / 1.80));
+      width: min(348px, calc((100% - 28px) / 1.80));
     }
     main.app-shell[data-device="fold"] .card-footer {
       flex-basis: 50px;
@@ -4680,6 +4680,7 @@
           el.appShell.style.transform = '';
           previewScale = 1;
         }
+        syncShortsCardMetrics();
       }
 
       function getDeckMetrics() {
@@ -4689,7 +4690,7 @@
         let deckW;
         if (key === 'fold') {
           const shellW = isDesktopPresetMode() ? preset.width : window.innerWidth;
-          deckW = Math.min(304, (shellW - gapTotal) / 1.80);
+          deckW = Math.min(348, (shellW - gapTotal) / 1.80);
         } else if (isDesktopPresetMode()) {
           deckW = (preset.width - gapTotal) / 1.32;
         } else {
@@ -4721,13 +4722,40 @@
 
       function getStackStep(ch) {
         const key = getEffectiveDeviceProfile();
-        const { deckW } = getDeckMetrics();
+        const { deckW, deckH } = getDeckMetrics();
         const targetCh = ch !== undefined ? ch : getCurrentChannel().channel;
         const hasShorts = channelHasVisibleShorts(targetCh);
-        const maxBase = key === 'max' ? (hasShorts ? 28 : 30) : (hasShorts ? 24 : 26);
-        const base = clamp(deckW * 0.086, 20, maxBase);
+        let base;
+        if (hasShorts) {
+          base = clamp(deckW * 0.084, 20, key === 'max' ? 27 : 25);
+        } else {
+          const preset = DEVICE_PRESETS[key] || DEVICE_PRESETS.phone;
+          const shellH = isDesktopPresetMode() ? preset.height : window.innerHeight;
+          const depth = getEffectiveStackCount(targetCh);
+          const behind = Math.max(1, depth - 1);
+          const availH = Math.max(320, shellH - 270);
+          const ideal = (availH - deckH) / behind;
+          base = clamp(ideal, 28, 40);
+        }
         const mult = SPACING_MULT[state.settings.stackSpacing] || 1.0;
-        return Math.round(clamp(base * mult, 18, 42));
+        return Math.round(clamp(base * mult, 18, hasShorts ? 36 : 46));
+      }
+
+      function syncShortsCardMetrics() {
+        const key = getEffectiveDeviceProfile();
+        const preset = DEVICE_PRESETS[key] || DEVICE_PRESETS.phone;
+        const shellW = isDesktopPresetMode() ? preset.width : window.innerWidth;
+        const shellH = isDesktopPresetMode() ? preset.height : window.innerHeight;
+        const { deckW, deckH } = getDeckMetrics();
+        const stepWithShorts = Math.round(clamp(deckW * 0.084, 20, key === 'max' ? 27 : 25) * (SPACING_MULT[state.settings.stackSpacing] || 1.0));
+        const availShortH = shellH - (256 + deckH + 4 * stepWithShorts + 54);
+        const maxH = key === 'fold' ? 236 : (key === 'max' ? 224 : 204);
+        const maxWByViewport = key === 'fold' ? 144 : Math.floor((shellW - 36) / 2.95);
+        const targetH = Math.round(clamp(availShortH, 196, maxH));
+        const targetW = Math.round(clamp(targetH * 120 / 196, 120, Math.max(120, Math.min(144, maxWByViewport))));
+        const finalH = Math.round(clamp(targetW * 196 / 120, 196, maxH));
+        el.appShell.style.setProperty('--short-w', `${targetW}px`);
+        el.appShell.style.setProperty('--short-h', `${finalH}px`);
       }
 
       function getCardBackground(v) {
@@ -6156,6 +6184,7 @@
       }
 
       function resyncDeckGeometry() {
+        syncShortsCardMetrics();
         if (!isDeckTab() || !channelSlides.length) return;
         channelSlides.forEach((slide, i) => {
           if (i !== activeSlideIdx) renderSlidePreviewInto(slide.stage, slide.videos, slide.channel);
